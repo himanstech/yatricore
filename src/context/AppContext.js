@@ -376,12 +376,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      if (view === 'home') {
-        const slides = events.filter((e) => e.category === 'Group Trips');
-        if (slides.length > 1) {
-          setHeroIndex((prev) => (prev + 1) % slides.length);
-        }
-      } else if (view === 'category') {
+      if (view === 'category') {
         const slides = events.filter((ev) => {
           const matchCat = category === 'All' || ev.category === category;
           const matchLoc =

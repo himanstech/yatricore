@@ -54,9 +54,14 @@ export function Footer() {
 
         <div className="site-footer__grid">
           <div className="footer-brand">
-            <div className="footer-brand__logo">
+            <button
+              type="button"
+              onClick={() => navigate('home')}
+              className="footer-brand__logo"
+              aria-label="Go to YatraCore home"
+            >
               Yatra<span className="footer-brand__accent">Core</span>
-            </div>
+            </button>
             <p className="footer-brand__tagline">
               Curated trips &amp; experiences{' '}
               <span className="footer-brand__accent">near you</span>

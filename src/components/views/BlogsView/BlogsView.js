@@ -144,7 +144,7 @@ export function BlogsView() {
     return (
       <div className="blog-page">
         <SubPageHeader
-          title="YatraCore Blog"
+          title="Blogs"
           subtitle={post.category}
           onBack={backToListing}
           backLabel="Back to Blog"
@@ -300,7 +300,7 @@ export function BlogsView() {
   return (
     <div className="blog-page">
       <SubPageHeader
-        title="YatraCore Blog"
+        title="Blogs"
         subtitle="Travel stories, guides & weekend inspiration"
         onBack={() => navigate('home')}
         backLabel="Back to Explore"

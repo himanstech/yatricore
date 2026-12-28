@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -83,6 +83,54 @@ const TESTIMONIALS = [
     city: 'Kolkata',
     quote:
       'Transparent pricing with zero hidden costs. Our captain handled road conditions and acclimatization like a pro. Unforgettable winter trip!',
+  },
+  {
+    name: 'Kabir Mehta',
+    initials: 'KM',
+    trip: 'Hampi Heritage Weekend Escape',
+    city: 'Bengaluru',
+    quote:
+      'Sunset coracle ride and cycling around the ruins with such a warm group—hands down the best weekend trip I took this year.',
+  },
+  {
+    name: 'Sneha Chatterjee',
+    initials: 'SC',
+    trip: 'Park Street Heritage Food Walk',
+    city: 'Kolkata',
+    quote:
+      'Discovered hidden bakeries and stories even as a local! Relaxed pacing, amazing tastings, and genuinely nice people to explore with.',
+  },
+  {
+    name: 'Devansh Nair',
+    initials: 'DN',
+    trip: 'Marine Drive Sunset Kayaking',
+    city: 'Mumbai',
+    quote:
+      'Super well-organized safety briefing and gorgeous golden-hour skyline views. Booked two passes in under a minute with instant confirmation.',
+  },
+  {
+    name: 'Tanvi Joshi',
+    initials: 'TJ',
+    trip: 'Rooftop Acoustic Mixer',
+    city: 'Bengaluru',
+    quote:
+      'Moved to Bengaluru a month ago and knew nobody. The rooftop music night felt super welcoming—walked out with a weekend brunch plan.',
+  },
+  {
+    name: 'Arjun Verma',
+    initials: 'AV',
+    trip: 'Neon Bowling & Arcade Night',
+    city: 'Bengaluru',
+    quote:
+      'Fun competitive energy without feeling awkward. The host kept the leaderboard exciting and the arcade credits were a great bonus!',
+  },
+  {
+    name: 'Ishita Roy',
+    initials: 'IR',
+    trip: 'Private Karaoke Booths & Mocktails',
+    city: 'Mumbai',
+    quote:
+      'Booked a booth for my birthday squad—zero waiting, crisp sound, and the welcome mocktails hit right. Definitely doing this again.',
   },
 ];
 
@@ -204,24 +252,82 @@ export function HomeView() {
     setOpenFaqIdx(-1);
   };
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
+  const [testimonialDotCount, setTestimonialDotCount] = useState(TESTIMONIALS.length);
   const testimonialsRef = useRef(null);
+  const testimonialPausedRef = useRef(false);
+
+  const getTestimonialMetrics = () => {
+    const el = testimonialsRef.current;
+    if (!el || !el.firstElementChild) return null;
+    const width = window.innerWidth;
+    const visibleCount = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
+    const dotCount = Math.max(1, TESTIMONIALS.length - visibleCount + 1);
+    const gap = width >= 768 ? 16 : 12;
+    const cardWidth = el.firstElementChild.offsetWidth + gap;
+    const maxScrollLeft = Math.max(0, el.scrollWidth - el.clientWidth);
+    return { el, visibleCount, dotCount, cardWidth, maxScrollLeft };
+  };
+
+  useEffect(() => {
+    const updateDotCount = () => {
+      const m = getTestimonialMetrics();
+      if (!m) return;
+      setTestimonialDotCount(m.dotCount);
+      setActiveTestimonialIdx((prev) => Math.min(prev, m.dotCount - 1));
+    };
+    updateDotCount();
+    window.addEventListener('resize', updateDotCount);
+    return () => window.removeEventListener('resize', updateDotCount);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (testimonialPausedRef.current) return;
+      const m = getTestimonialMetrics();
+      if (!m || m.maxScrollLeft <= 4) return;
+      const atEnd = m.el.scrollLeft >= m.maxScrollLeft - 4;
+      const nextIdx = atEnd
+        ? 0
+        : Math.min(m.dotCount - 1, Math.round(m.el.scrollLeft / m.cardWidth) + 1);
+      const nextLeft =
+        nextIdx === m.dotCount - 1
+          ? m.maxScrollLeft
+          : Math.min(m.maxScrollLeft, m.el.children[nextIdx]?.offsetLeft || 0);
+      m.el.scrollTo({ left: nextLeft, behavior: 'smooth' });
+      setActiveTestimonialIdx(nextIdx);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleTestimonialsScroll = () => {
-    const el = testimonialsRef.current;
-    if (!el || !el.firstElementChild) return;
-    const cardWidth = el.firstElementChild.offsetWidth + 12;
-    const idx = Math.round(el.scrollLeft / cardWidth);
-    const clamped = Math.max(0, Math.min(TESTIMONIALS.length - 1, idx));
-    if (clamped !== activeTestimonialIdx) {
-      setActiveTestimonialIdx(clamped);
+    const m = getTestimonialMetrics();
+    if (!m) return;
+    let idx;
+    if (m.el.scrollLeft <= 4) {
+      idx = 0;
+    } else if (m.el.scrollLeft >= m.maxScrollLeft - 4) {
+      idx = m.dotCount - 1;
+    } else {
+      idx = Math.max(
+        0,
+        Math.min(m.dotCount - 1, Math.round(m.el.scrollLeft / m.cardWidth))
+      );
+    }
+    if (idx !== activeTestimonialIdx) {
+      setActiveTestimonialIdx(idx);
     }
   };
 
   const scrollToTestimonial = (idx) => {
-    const el = testimonialsRef.current;
-    setActiveTestimonialIdx(idx);
-    if (!el || !el.children[idx]) return;
-    el.scrollTo({ left: el.children[idx].offsetLeft, behavior: 'smooth' });
+    const m = getTestimonialMetrics();
+    if (!m) return;
+    const clamped = Math.max(0, Math.min(m.dotCount - 1, idx));
+    setActiveTestimonialIdx(clamped);
+    const targetLeft =
+      clamped === m.dotCount - 1
+        ? m.maxScrollLeft
+        : Math.min(m.maxScrollLeft, m.el.children[clamped]?.offsetLeft || 0);
+    m.el.scrollTo({ left: targetLeft, behavior: 'smooth' });
   };
 
   const handleNewsletterSubmit = (e) => {
@@ -236,6 +342,67 @@ export function HomeView() {
 
   const heroSlides = events.filter((e) => e.category === 'Group Trips');
   const activeIdx = heroSlides.length ? heroIndex % heroSlides.length : 0;
+
+  const heroPausedRef = useRef(false);
+  const heroDragStartXRef = useRef(null);
+  const heroDraggedRef = useRef(false);
+  const [heroDragging, setHeroDragging] = useState(false);
+
+  const shiftHero = (delta) => {
+    if (heroSlides.length <= 1) return;
+    setHeroIndex((prev) => (prev + delta + heroSlides.length) % heroSlides.length);
+  };
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      if (heroPausedRef.current) return;
+      setHeroIndex((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [heroIndex, heroSlides.length, setHeroIndex]);
+
+  const handleHeroPointerDown = (e) => {
+    if (e.target.closest('button')) return;
+    heroDragStartXRef.current = e.clientX;
+    heroDraggedRef.current = false;
+    setHeroDragging(true);
+    heroPausedRef.current = true;
+  };
+
+  const handleHeroPointerMove = (e) => {
+    if (heroDragStartXRef.current === null) return;
+    if (Math.abs(e.clientX - heroDragStartXRef.current) >= 8) {
+      heroDraggedRef.current = true;
+    }
+  };
+
+  const handleHeroPointerUp = (e) => {
+    if (heroDragStartXRef.current === null) return;
+    const diff = e.clientX - heroDragStartXRef.current;
+    heroDragStartXRef.current = null;
+    setHeroDragging(false);
+    heroPausedRef.current = false;
+    if (diff <= -50) {
+      shiftHero(1);
+    } else if (diff >= 50) {
+      shiftHero(-1);
+    }
+  };
+
+  const handleHeroPointerCancel = () => {
+    heroDragStartXRef.current = null;
+    setHeroDragging(false);
+    heroPausedRef.current = false;
+  };
+
+  const handleHeroSlideClick = (eventId) => {
+    if (heroDraggedRef.current) {
+      heroDraggedRef.current = false;
+      return;
+    }
+    openDetail(eventId);
+  };
   const groupExp = events.filter(
     (e) =>
       e.category === 'Group Experiences' &&
@@ -298,11 +465,24 @@ export function HomeView() {
 
   return (
     <>
-      <div className="home-hero">
+      <div
+        className={`home-hero ${heroDragging ? 'home-hero--dragging' : ''}`}
+        onMouseEnter={() => {
+          heroPausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          heroPausedRef.current = false;
+          handleHeroPointerCancel();
+        }}
+        onPointerDown={handleHeroPointerDown}
+        onPointerMove={handleHeroPointerMove}
+        onPointerUp={handleHeroPointerUp}
+        onPointerCancel={handleHeroPointerCancel}
+      >
         {heroSlides.map((s, idx) => (
           <div
             key={s.id}
-            onClick={() => openDetail(s.id)}
+            onClick={() => handleHeroSlideClick(s.id)}
             className={`home-hero__slide ${
               idx === activeIdx
                 ? 'home-hero__slide--active'
@@ -313,6 +493,8 @@ export function HomeView() {
             <img
               src={s.image}
               alt={s.title}
+              draggable={false}
+              onDragStart={(e) => e.preventDefault()}
               className="home-hero__img"
               onError={(e) => {
                 e.currentTarget.src = getPlaceholderImg(s.title, '1600x900');
@@ -335,7 +517,10 @@ export function HomeView() {
                 key={s.id}
                 type="button"
                 aria-label={`Slide ${idx + 1}`}
-                onClick={() => setHeroIndex(idx)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHeroIndex(idx);
+                }}
                 className={`home-hero__dot ${
                   idx === activeIdx ? 'home-hero__dot--active' : ''
                 }`}
@@ -477,7 +662,21 @@ export function HomeView() {
         </section>
 
         {/* Testimonials */}
-        <section className="home-testimonials">
+        <section
+          className="home-testimonials"
+          onMouseEnter={() => {
+            testimonialPausedRef.current = true;
+          }}
+          onMouseLeave={() => {
+            testimonialPausedRef.current = false;
+          }}
+          onTouchStart={() => {
+            testimonialPausedRef.current = true;
+          }}
+          onTouchEnd={() => {
+            testimonialPausedRef.current = false;
+          }}
+        >
           <div className="home-testimonials__header">
             <div className="home-why__titles">
               <div className="home-eyebrow home-eyebrow--pink">Testimonials</div>
@@ -509,11 +708,11 @@ export function HomeView() {
             ))}
           </div>
           <div className="home-testimonials__dots" aria-label="Testimonial slides">
-            {TESTIMONIALS.map((t, idx) => (
+            {Array.from({ length: testimonialDotCount }, (_, idx) => (
               <button
-                key={t.name}
+                key={idx}
                 type="button"
-                aria-label={`View testimonial ${idx + 1}`}
+                aria-label={`View slide ${idx + 1}`}
                 onClick={() => scrollToTestimonial(idx)}
                 className={`home-testimonials__dot ${
                   activeTestimonialIdx === idx

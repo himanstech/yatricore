@@ -1,13 +1,17 @@
 'use client';
 
 import {
+  BookOpen,
   Calendar,
   ChevronRight,
+  FileText,
   HelpCircle,
+  IndianRupee,
   Info,
   Mail,
   Pencil,
   Settings,
+  Shield,
 } from 'lucide-react';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
@@ -43,16 +47,51 @@ export function ProfileView() {
 
   const initials = getInitials(user.name);
 
-  const menuItems = [
-    { label: 'My Bookings', Icon: Calendar, action: () => navigate('bookings') },
+  const sections = [
     {
-      label: 'Account Settings',
-      Icon: Settings,
-      action: () => navigate('accountSettings'),
+      badge: 'Trips & Settings',
+      items: [
+        { label: 'My Bookings', Icon: Calendar, action: () => navigate('bookings') },
+        {
+          label: 'Account Settings',
+          Icon: Settings,
+          action: () => navigate('accountSettings'),
+        },
+      ],
     },
-    { label: 'Help & Support', Icon: HelpCircle, action: () => navigate('support') },
-    { label: 'Contact us', Icon: Mail, action: () => navigate('contact') },
-    { label: 'About us', Icon: Info, action: () => navigate('about') },
+    {
+      badge: 'Discover',
+      items: [
+        { label: 'About Us', Icon: Info, action: () => navigate('about') },
+        { label: 'Blogs', Icon: BookOpen, action: () => navigate('blogs') },
+      ],
+    },
+    {
+      badge: 'Support & Legal',
+      items: [
+        {
+          label: 'Help & Support',
+          Icon: HelpCircle,
+          action: () => navigate('support'),
+        },
+        { label: 'Contact Us', Icon: Mail, action: () => navigate('contact') },
+        {
+          label: 'Privacy Policy',
+          Icon: Shield,
+          action: () => navigate('privacy'),
+        },
+        {
+          label: 'Terms and Conditions',
+          Icon: FileText,
+          action: () => navigate('terms'),
+        },
+        {
+          label: 'Refund & Cancellation Policy',
+          Icon: IndianRupee,
+          action: () => navigate('refund'),
+        },
+      ],
+    },
   ];
 
   return (
@@ -105,26 +144,31 @@ export function ProfileView() {
           </div>
         </div>
 
-        <div className="profile-menu">
-          {menuItems.map(({ label, Icon, action }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={action}
-              className="profile-menu__row"
-            >
-              <span className="profile-menu__left">
-                <Icon size={16} className="profile-menu__icon" />
-                <span>{label}</span>
-              </span>
-              <ChevronRight
-                size={16}
-                strokeWidth={2.5}
-                className="profile-menu__chevron"
-              />
-            </button>
-          ))}
-        </div>
+        {sections.map(({ badge, items }) => (
+          <section key={badge} className="profile-section">
+            <div className="profile-section__badge">{badge}</div>
+            <div className="profile-menu">
+              {items.map(({ label, Icon, action }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={action}
+                  className="profile-menu__row"
+                >
+                  <span className="profile-menu__left">
+                    <Icon size={16} className="profile-menu__icon" />
+                    <span>{label}</span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={2.5}
+                    className="profile-menu__chevron"
+                  />
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
 
         <button type="button" onClick={signOutUser} className="profile-signout">
           Sign Out
