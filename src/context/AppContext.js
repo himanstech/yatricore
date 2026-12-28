@@ -13,18 +13,76 @@ import { getEventGstState, isGenderPricing } from '@/lib/helpers';
 
 const AppContext = createContext(null);
 
-export function AppProvider({ children }) {
+const VALID_VIEWS = new Set([
+  'home',
+  'category',
+  'detail',
+  'checkout',
+  'search',
+  'contact',
+  'about',
+  'blogs',
+  'terms',
+  'privacy',
+  'refund',
+  'support',
+  'bookings',
+  'editProfile',
+  'accountSettings',
+  'changePassword',
+  'customTrip',
+  'profile',
+]);
+
+function buildAppUrl(navState) {
+  if (typeof window === 'undefined') return '/';
+  const pathname = window.location.pathname || '/';
+  if (!navState || navState.view === 'home') return pathname;
+  const params = new URLSearchParams();
+  params.set('view', navState.view);
+  if (navState.view === 'category' && navState.category && navState.category !== 'All') {
+    params.set('cat', navState.category);
+  }
+  if ((navState.view === 'detail' || navState.view === 'checkout') && navState.selectedEventId) {
+    params.set('id', navState.selectedEventId);
+  }
+  return `${pathname}?${params.toString()}`;
+}
+
+function parseAppUrl() {
+  if (typeof window === 'undefined') {
+    return { view: 'home', category: 'All', selectedEventId: 'evt-4' };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawView = params.get('view') || 'home';
+  const view = VALID_VIEWS.has(rawView) ? rawView : 'home';
+  const category = params.get('cat') || 'All';
+  const selectedEventId = params.get('id') || 'evt-4';
+  return { view, category, selectedEventId };
+}
+
+export function AppProvider({
+  children,
+  initialView = 'home',
+  initialCategory = 'All',
+  initialEventId = 'evt-4',
+}) {
+  const safeInitialView = VALID_VIEWS.has(initialView) ? initialView : 'home';
+  const safeInitialCategory = initialCategory || 'All';
+  const safeInitialEventId = initialEventId || 'evt-4';
+
   const scrollerRef = useRef(null);
+  const hasHydratedRef = useRef(false);
   const historyIdxRef = useRef(0);
   const currentNavRef = useRef({
-    view: 'home',
-    category: 'All',
-    selectedEventId: 'evt-4',
+    view: safeInitialView,
+    category: safeInitialCategory,
+    selectedEventId: safeInitialEventId,
   });
 
-  const [view, setView] = useState('home');
+  const [view, setView] = useState(safeInitialView);
   const [location, setLocationState] = useState('Mumbai');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState(safeInitialCategory);
   const [homeAllFilter, setHomeAllFilter] = useState('All');
   const [subcategory, setSubcategory] = useState('All');
   const [catPage, setCatPage] = useState(1);
@@ -33,7 +91,7 @@ export function AppProvider({ children }) {
   const [recentSearches, setRecentSearches] = useState(INITIAL_RECENT_SEARCHES);
   const [heroIndex, setHeroIndex] = useState(0);
   const [catBannerIndex, setCatBannerIndex] = useState(0);
-  const [selectedEventId, setSelectedEventId] = useState('evt-4');
+  const [selectedEventId, setSelectedEventId] = useState(safeInitialEventId);
   const [pendingCheckoutEventId, setPendingCheckoutEventId] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
@@ -99,7 +157,7 @@ export function AppProvider({ children }) {
         window.history.pushState(
           { ycApp: true, idx: historyIdxRef.current, ...nextState },
           '',
-          window.location.pathname + window.location.search
+          buildAppUrl(nextState)
         );
       }
       currentNavRef.current = nextState;
@@ -122,25 +180,76 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (!window.history.state || !window.history.state.ycApp) {
-      window.history.replaceState(
-        { ycApp: true, idx: 0, ...currentNavRef.current },
-        '',
-        window.location.pathname + window.location.search
-      );
-      historyIdxRef.current = 0;
-    } else {
-      historyIdxRef.current = window.history.state.idx || 0;
+
+    // Restore persisted user, bookings & city so protected/account pages survive reload
+    try {
+      const savedLocation = window.localStorage.getItem('yc_location');
+      if (savedLocation) setLocationState(savedLocation);
+
+      const savedUser = window.localStorage.getItem('yc_user');
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && typeof parsedUser === 'object') {
+          setUser(parsedUser);
+          setCheckoutContact((prev) => ({
+            ...prev,
+            email: parsedUser.email || prev.email,
+            mobile: parsedUser.phone || prev.mobile,
+          }));
+        }
+      }
+
+      const savedBookings = window.localStorage.getItem('yc_bookings');
+      if (savedBookings) {
+        const parsedBookings = JSON.parse(savedBookings);
+        if (Array.isArray(parsedBookings)) setMyBookings(parsedBookings);
+      }
+    } catch {
+      // Ignore storage errors (private mode, quota, etc.)
+    } finally {
+      hasHydratedRef.current = true;
     }
+
+    // Restore current screen from URL query params (or history.state) on reload
+    const fromUrl = parseAppUrl();
+    const initialState =
+      window.history.state && window.history.state.ycApp
+        ? {
+            view: VALID_VIEWS.has(window.history.state.view)
+              ? window.history.state.view
+              : fromUrl.view,
+            category: window.history.state.category ?? fromUrl.category,
+            selectedEventId:
+              window.history.state.selectedEventId ?? fromUrl.selectedEventId,
+          }
+        : fromUrl;
+
+    const initialIdx =
+      window.history.state && window.history.state.ycApp
+        ? window.history.state.idx || 0
+        : 0;
+
+    historyIdxRef.current = initialIdx;
+    currentNavRef.current = initialState;
+    setCategory(initialState.category);
+    setSelectedEventId(initialState.selectedEventId);
+    setView(initialState.view);
+
+    window.history.replaceState(
+      { ycApp: true, idx: initialIdx, ...initialState },
+      '',
+      buildAppUrl(initialState)
+    );
 
     const onPopState = (e) => {
       const state = e.state;
+      const fallbackUrl = parseAppUrl();
       if (state && state.ycApp) {
         historyIdxRef.current = state.idx || 0;
         const nextState = {
-          view: state.view || 'home',
-          category: state.category ?? 'All',
-          selectedEventId: state.selectedEventId ?? 'evt-4',
+          view: VALID_VIEWS.has(state.view) ? state.view : fallbackUrl.view,
+          category: state.category ?? fallbackUrl.category,
+          selectedEventId: state.selectedEventId ?? fallbackUrl.selectedEventId,
         };
         currentNavRef.current = nextState;
         setCategory(nextState.category);
@@ -149,12 +258,10 @@ export function AppProvider({ children }) {
         scrollToTop();
       } else {
         historyIdxRef.current = 0;
-        currentNavRef.current = {
-          view: 'home',
-          category: currentNavRef.current.category,
-          selectedEventId: currentNavRef.current.selectedEventId,
-        };
-        setView('home');
+        currentNavRef.current = fallbackUrl;
+        setCategory(fallbackUrl.category);
+        setSelectedEventId(fallbackUrl.selectedEventId);
+        setView(fallbackUrl.view);
         scrollToTop();
       }
     };
@@ -162,6 +269,28 @@ export function AppProvider({ children }) {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, [scrollToTop]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      if (user) window.localStorage.setItem('yc_user', JSON.stringify(user));
+      else window.localStorage.removeItem('yc_user');
+    } catch {}
+  }, [user]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('yc_bookings', JSON.stringify(myBookings));
+    } catch {}
+  }, [myBookings]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('yc_location', location);
+    } catch {}
+  }, [location]);
 
   const setLocation = useCallback((city) => {
     setLocationState(city);

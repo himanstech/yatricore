@@ -1,6 +1,5 @@
 import { Inter } from 'next/font/google';
 import './globals.css';
-import { AppProvider } from '@/context/AppContext';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -53,7 +52,7 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <AppProvider>{children}</AppProvider>
+        {children}
       </body>
     </html>
   );
