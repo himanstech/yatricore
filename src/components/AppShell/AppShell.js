@@ -5,6 +5,7 @@ import {
   BookOpen,
   ChevronDown,
   Compass,
+  Info,
   MapPin,
   Search,
   User,
@@ -264,6 +265,13 @@ export function AppShell() {
       Icon: BookOpen,
       active: view === 'blogs',
       onClick: () => navigate('blogs'),
+    },
+    {
+      id: 'about',
+      label: 'About Us',
+      Icon: Info,
+      active: view === 'about',
+      onClick: () => navigate('about'),
     },
     {
       id: 'profile',
