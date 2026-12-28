@@ -1,0 +1,536 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { INITIAL_EVENTS, INITIAL_RECENT_SEARCHES } from '@/lib/data';
+import { getEventGstState, isGenderPricing } from '@/lib/helpers';
+
+const AppContext = createContext(null);
+
+export function AppProvider({ children }) {
+  const scrollerRef = useRef(null);
+
+  const [view, setView] = useState('home');
+  const [location, setLocationState] = useState('Mumbai');
+  const [category, setCategory] = useState('All');
+  const [homeAllFilter, setHomeAllFilter] = useState('All');
+  const [subcategory, setSubcategory] = useState('All');
+  const [catPage, setCatPage] = useState(1);
+  const catPerPage = 9;
+  const [search, setSearch] = useState('');
+  const [recentSearches, setRecentSearches] = useState(INITIAL_RECENT_SEARCHES);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [catBannerIndex, setCatBannerIndex] = useState(0);
+  const [selectedEventId, setSelectedEventId] = useState('evt-4');
+  const [pendingCheckoutEventId, setPendingCheckoutEventId] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('aarav.sen@yatracore.in');
+  const [ticketQty, setTicketQty] = useState(1);
+  const [paxCount, setPaxCount] = useState(1);
+  const [maleCount, setMaleCount] = useState(1);
+  const [femaleCount, setFemaleCount] = useState(0);
+  const [detailTab, setDetailTab] = useState('overview');
+  const [openItineraryIdx, setOpenItineraryIdx] = useState(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [checkoutContact, setCheckoutContact] = useState({
+    mobile: '+91 98765 43210',
+    email: '',
+    state: 'West Bengal',
+  });
+  const [bookingTab, setBookingTab] = useState('upcoming');
+  const [supportTab, setSupportTab] = useState('complaint');
+  const [user, setUser] = useState(null);
+  const [myBookings, setMyBookings] = useState([]);
+  const [customTripRequests, setCustomTripRequests] = useState([]);
+  const [lastCustomTripReceipt, setLastCustomTripReceipt] = useState(null);
+  const [customTripPreviewOpen, setCustomTripPreviewOpen] = useState(false);
+  const [events] = useState(INITIAL_EVENTS);
+  const [toasts, setToasts] = useState([]);
+
+  const showToast = useCallback((title, msg, type = 'info') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev, { id, title, msg, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3500);
+  }, []);
+
+  const scrollToTop = useCallback(() => {
+    if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+  }, []);
+
+  const navigate = useCallback(
+    (nextView) => {
+      setView(nextView);
+      scrollToTop();
+    },
+    [scrollToTop]
+  );
+
+  const setLocation = useCallback((city) => {
+    setLocationState(city);
+    setCatBannerIndex(0);
+  }, []);
+
+  const openCategoryPage = useCallback(
+    (cat) => {
+      setCategory(cat || 'All');
+      setSubcategory('All');
+      setCatPage(1);
+      setCatBannerIndex(0);
+      navigate('category');
+    },
+    [navigate]
+  );
+
+  const openDetail = useCallback(
+    (eventId) => {
+      setSelectedEventId(eventId);
+      setTicketQty(1);
+      setPaxCount(1);
+      setMaleCount(1);
+      setFemaleCount(0);
+      setDetailTab('overview');
+      setOpenItineraryIdx(0);
+      setOpenFaqIdx(0);
+      navigate('detail');
+    },
+    [navigate]
+  );
+
+  const selectMood = useCallback(
+    (cat) => {
+      if (cat === 'Custom Trips') {
+        setLastCustomTripReceipt(null);
+        setCustomTripPreviewOpen(false);
+        navigate('customTrip');
+        return;
+      }
+      openCategoryPage(cat);
+    },
+    [navigate, openCategoryPage]
+  );
+
+  const openAuthModal = useCallback((mode = 'login') => {
+    setAuthMode(mode);
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+  }, []);
+
+  const openDeleteModal = useCallback(() => setDeleteModalOpen(true), []);
+  const closeDeleteModal = useCallback(() => setDeleteModalOpen(false), []);
+
+  const proceedToCheckoutWithUser = useCallback(
+    (eventId, activeUser) => {
+      const ev = events.find((e) => e.id === eventId);
+      if (!ev) return;
+      setSelectedEventId(ev.id);
+      const initialQty = isGenderPricing(ev.category)
+        ? Math.max(1, maleCount + femaleCount)
+        : Math.max(1, paxCount);
+      setTicketQty(Math.min(ev.seatsLeft || 10, initialQty));
+      setSummaryOpen(false);
+      setCheckoutContact((prev) => ({
+        ...prev,
+        email: prev.email || activeUser.email || '',
+        mobile: prev.mobile || activeUser.phone || '+91 98765 43210',
+      }));
+      navigate('checkout');
+    },
+    [events, maleCount, femaleCount, paxCount, navigate]
+  );
+
+  const proceedToCheckout = useCallback(
+    (eventId) => {
+      const targetId = eventId || selectedEventId || 'evt-4';
+      const ev = events.find((e) => e.id === targetId);
+      if (!ev) return;
+      setSelectedEventId(ev.id);
+
+      if (!user) {
+        setPendingCheckoutEventId(ev.id);
+        openAuthModal('login');
+        showToast('Sign In Required', 'Please sign in to open the Checkout page.', 'info');
+        return;
+      }
+
+      proceedToCheckoutWithUser(ev.id, user);
+    },
+    [events, openAuthModal, proceedToCheckoutWithUser, selectedEventId, showToast, user]
+  );
+
+  const updateTicketQty = useCallback(
+    (delta) => {
+      const ev = events.find((e) => e.id === selectedEventId);
+      const maxSeats = Math.max(1, ev?.seatsLeft || 10);
+      setTicketQty((prev) => {
+        const next = prev + delta;
+        if (next < 1) {
+          showToast('Minimum 1 Ticket', 'At least 01 ticket is required.', 'info');
+          return prev;
+        }
+        if (next > maxSeats) {
+          showToast('Seat Limit Reached', `Only ${maxSeats} seats left for this event.`, 'error');
+          return prev;
+        }
+        return next;
+      });
+    },
+    [events, selectedEventId, showToast]
+  );
+
+  const completeCheckoutBooking = useCallback(
+    (eventId, qty, totalAmt) => {
+      const ev = events.find((e) => e.id === eventId);
+      if (!ev) return;
+      const newBooking = {
+        id: 'BKG-' + Math.floor(1000 + Math.random() * 9000),
+        eventTitle: ev.title,
+        city: ev.city,
+        date: ev.startDate,
+        pax: qty,
+        totalAmt,
+        contact: {
+          mobile: user?.phone || '+91 98765 43210',
+          email: user?.email || '',
+          state: getEventGstState(ev),
+        },
+        status: 'Confirmed',
+      };
+      setMyBookings((prev) => [newBooking, ...prev]);
+      showToast(
+        'Booking Confirmed!',
+        `${ev.title} (${String(qty).padStart(2, '0')} tickets) confirmed.`,
+        'success'
+      );
+      navigate('bookings');
+    },
+    [events, navigate, showToast, user]
+  );
+
+  const shareEvent = useCallback(
+    (title) => {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).catch(() => {});
+      }
+      showToast('Link Copied', `Share link for "${title}" copied to clipboard.`, 'success');
+    },
+    [showToast]
+  );
+
+  const onProfileClick = useCallback(() => {
+    if (user) navigate('profile');
+    else openAuthModal('login');
+  }, [navigate, openAuthModal, user]);
+
+  const signInUser = useCallback(
+    (nextUser, mode) => {
+      setUser(nextUser);
+      setCheckoutContact((prev) => ({
+        ...prev,
+        email: nextUser.email,
+        mobile: nextUser.phone || prev.mobile,
+      }));
+      setAuthModalOpen(false);
+      showToast(
+        mode === 'register' ? 'Account Created!' : 'Welcome Back!',
+        `Signed in as ${nextUser.name}.`,
+        'success'
+      );
+      if (pendingCheckoutEventId) {
+        const pendingId = pendingCheckoutEventId;
+        setPendingCheckoutEventId(null);
+        proceedToCheckoutWithUser(pendingId, nextUser);
+      }
+    },
+    [pendingCheckoutEventId, proceedToCheckoutWithUser, showToast]
+  );
+
+  const signOutUser = useCallback(() => {
+    setUser(null);
+    navigate('home');
+    showToast('Signed Out', 'You have been signed out.', 'info');
+  }, [navigate, showToast]);
+
+  const updateUserProfile = useCallback(
+    (patch) => {
+      setUser((prev) => {
+        if (!prev) return prev;
+        const updated = { ...prev, ...patch };
+        setCheckoutContact((c) => ({
+          ...c,
+          email: updated.email,
+          mobile: updated.phone || c.mobile,
+        }));
+        return updated;
+      });
+      showToast('Profile Updated', 'Your account details have been saved.', 'success');
+      navigate('profile');
+    },
+    [navigate, showToast]
+  );
+
+  const deleteUserAccount = useCallback(() => {
+    setUser(null);
+    setMyBookings([]);
+    setDeleteModalOpen(false);
+    navigate('home');
+    showToast('Account Deleted', 'Your YatraCore account has been permanently deleted.', 'info');
+  }, [navigate, showToast]);
+
+  const addRecentSearch = useCallback((raw) => {
+    const q = raw.trim();
+    if (!q) return;
+    setRecentSearches((prev) => [q, ...prev.filter((item) => item !== q)].slice(0, 6));
+  }, []);
+
+  const removeRecentSearch = useCallback((term) => {
+    setRecentSearches((prev) => prev.filter((item) => item !== term));
+  }, []);
+
+  const clearRecentSearches = useCallback(() => setRecentSearches([]), []);
+
+  const toggleItineraryDay = useCallback((idx) => {
+    setOpenItineraryIdx((prev) => (prev === idx ? -1 : idx));
+  }, []);
+
+  const toggleFaq = useCallback((idx) => {
+    setOpenFaqIdx((prev) => (prev === idx ? -1 : idx));
+  }, []);
+
+  const submitCustomTrip = useCallback(
+    (data) => {
+      const requestId = 'CT-' + Math.floor(10000 + Math.random() * 90000);
+      const submittedAt = new Date().toISOString();
+
+      const crmPayload = {
+        requestId,
+        source: 'YatraCore Website — Custom Trip Form',
+        crmStatus: 'New Lead Synced',
+        adminEmailTo: 'admin@yatracore.in',
+        submittedAt,
+        ...data,
+      };
+
+      const adminEmail = {
+        to: 'admin@yatracore.in',
+        from: 'noreply@yatracore.in',
+        subject: `[New Custom Trip Lead] ${requestId} — ${data.destination} (${data.travellers} pax)`,
+        body: [
+          'Hello YatraCore Admin Team,',
+          '',
+          'A new custom trip request has been submitted and synced to the CRM.',
+          '',
+          `Request ID: ${requestId}`,
+          `Submitted At: ${submittedAt}`,
+          `CRM Status: New Lead Synced`,
+          '',
+          '--- TRIP DETAILS ---',
+          `Destination: ${data.destination}`,
+          `Departure City: ${data.departureCity}`,
+          `Preferred Dates: ${data.startDate} to ${data.endDate}`,
+          `Travellers: ${data.travellers}`,
+          `Estimated Budget / Person: ${data.budgetPerPerson}`,
+          `Trip Styles: ${data.tripStyles.length ? data.tripStyles.join(', ') : 'Not specified'}`,
+          `Special Requests: ${data.specialRequests || 'None'}`,
+          '',
+          '--- CONTACT DETAILS ---',
+          `Name: ${data.contact.name}`,
+          `Email: ${data.contact.email}`,
+          `Mobile: ${data.contact.phone}`,
+        ].join('\n'),
+      };
+
+      setCustomTripRequests((prev) => [crmPayload, ...prev]);
+      setLastCustomTripReceipt({ crmPayload, adminEmail });
+      setCustomTripPreviewOpen(false);
+      console.info('POST /api/crm/leads ->', crmPayload);
+      console.info('POST /api/notifications/admin-email ->', adminEmail);
+      showToast(
+        'Custom Trip Request Sent',
+        'Synced to CRM & admin notified at admin@yatracore.in',
+        'success'
+      );
+      scrollToTop();
+    },
+    [scrollToTop, showToast]
+  );
+
+  const resetCustomTripForm = useCallback(() => {
+    setLastCustomTripReceipt(null);
+    setCustomTripPreviewOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (view === 'home') {
+        const slides = events.filter((e) => e.category === 'Group Trips');
+        if (slides.length > 1) {
+          setHeroIndex((prev) => (prev + 1) % slides.length);
+        }
+      } else if (view === 'category') {
+        const slides = events.filter((ev) => {
+          const matchCat = category === 'All' || ev.category === category;
+          const matchLoc =
+            ev.category === 'Group Trips' ||
+            ev.city.toLowerCase() === location.toLowerCase();
+          return matchCat && matchLoc;
+        });
+        if (slides.length > 1) {
+          setCatBannerIndex((prev) => (prev + 1) % slides.length);
+        }
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [category, events, location, view]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (view === 'detail') {
+      const ev = events.find((e) => e.id === selectedEventId);
+      if (ev) {
+        document.title = `${ev.title} — YatraCore`;
+        const metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc) metaDesc.setAttribute('content', ev.description);
+        const ld = document.getElementById('json-ld-schema');
+        if (ld) {
+          ld.textContent = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Event',
+            name: ev.title,
+            description: ev.description,
+            startDate: ev.startDate,
+            location: { '@type': 'Place', name: ev.city },
+            offers: {
+              '@type': 'Offer',
+              price: isGenderPricing(ev.category)
+                ? Math.min(ev.malePrice, ev.femalePrice)
+                : ev.price,
+              priceCurrency: 'INR',
+            },
+          });
+        }
+        return;
+      }
+    }
+    document.title = 'YatraCore — Discover Group Trips, Experiences & Things to Do';
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        'content',
+        'Discover curated group trips, local social experiences, and weekend things to do across India.'
+      );
+    }
+    const ld = document.getElementById('json-ld-schema');
+    if (ld) {
+      ld.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'YatraCore',
+        url: 'https://yatracore.in/',
+      });
+    }
+  }, [events, selectedEventId, view]);
+
+  return (
+    <AppContext.Provider
+      value={{
+        view,
+        location,
+        category,
+        homeAllFilter,
+        subcategory,
+        catPage,
+        catPerPage,
+        search,
+        recentSearches,
+        heroIndex,
+        catBannerIndex,
+        selectedEventId,
+        pendingCheckoutEventId,
+        authModalOpen,
+        authMode,
+        deleteModalOpen,
+        resetEmail,
+        ticketQty,
+        paxCount,
+        maleCount,
+        femaleCount,
+        detailTab,
+        openItineraryIdx,
+        openFaqIdx,
+        summaryOpen,
+        checkoutContact,
+        bookingTab,
+        supportTab,
+        user,
+        myBookings,
+        customTripRequests,
+        lastCustomTripReceipt,
+        customTripPreviewOpen,
+        events,
+        toasts,
+        scrollerRef,
+        setLocation,
+        setHomeAllFilter,
+        setSubcategory,
+        setCatPage,
+        setSearch,
+        addRecentSearch,
+        removeRecentSearch,
+        clearRecentSearches,
+        setHeroIndex,
+        setCatBannerIndex,
+        setDetailTab,
+        toggleItineraryDay,
+        toggleFaq,
+        setSummaryOpen,
+        setBookingTab,
+        setSupportTab,
+        setResetEmail,
+        setCustomTripPreviewOpen,
+        navigate,
+        openCategoryPage,
+        openDetail,
+        selectMood,
+        proceedToCheckout,
+        updateTicketQty,
+        completeCheckoutBooking,
+        shareEvent,
+        onProfileClick,
+        openAuthModal,
+        closeAuthModal,
+        openDeleteModal,
+        closeDeleteModal,
+        signInUser,
+        signOutUser,
+        updateUserProfile,
+        deleteUserAccount,
+        submitCustomTrip,
+        resetCustomTripForm,
+        showToast,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}

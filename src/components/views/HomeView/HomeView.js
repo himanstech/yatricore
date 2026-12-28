@@ -1,0 +1,640 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  Shield,
+  Users,
+  Zap,
+} from 'lucide-react';
+import { EventCard } from '@/components/EventCard/EventCard';
+import { useApp } from '@/context/AppContext';
+import { MOOD_CARDS } from '@/lib/data';
+import { getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
+import './HomeView.css';
+
+const WHY_ITEMS = [
+  {
+    title: 'Verified Trip Leads',
+    desc: 'Trained local captains and vetted hosts on every departure.',
+    tone: 'emerald',
+    Icon: Shield,
+  },
+  {
+    title: 'Solo-Friendly Groups',
+    desc: 'Over 65% of our travelers join solo and leave with a crew.',
+    tone: 'pink',
+    Icon: Users,
+  },
+  {
+    title: 'Transparent Pricing',
+    desc: 'No hidden surprises—clear GST & fee breakdown at checkout.',
+    tone: 'blue',
+    Icon: CheckCircle2,
+  },
+  {
+    title: 'Instant Confirmation',
+    desc: 'Secured Razorpay checkout with instant WhatsApp & email pass.',
+    tone: 'amber',
+    Icon: Zap,
+  },
+];
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: '01',
+    title: 'Pick your vibe',
+    desc: 'Browse group trips, weekend mixers, or city activities filtered by your city.',
+  },
+  {
+    step: '02',
+    title: 'Book in seconds',
+    desc: 'Select your tickets, see the full price breakdown, and pay securely via Razorpay.',
+  },
+  {
+    step: '03',
+    title: 'Show up & connect',
+    desc: 'Get instant confirmation, join the group chat, and meet your host on-site.',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: 'Priya Sharma',
+    initials: 'PS',
+    trip: 'Manali Snow Week',
+    city: 'Delhi',
+    quote:
+      'Joined completely solo and ended up making 8 close friends! The boutique stay, Volvo coordination, and Solang day were super smooth.',
+  },
+  {
+    name: 'Rohan Kulkarni',
+    initials: 'RK',
+    trip: 'Board Game & Chai Night',
+    city: 'Mumbai',
+    quote:
+      'Way better than typical clubbing. Great crowd in Bandra, fun trivia host, and unlimited masala chai. Already booked my next mixer.',
+  },
+  {
+    name: 'Ananya Mukherjee',
+    initials: 'AM',
+    trip: 'Spiti Winter 4x4 Overland',
+    city: 'Kolkata',
+    quote:
+      'Transparent pricing with zero hidden costs. Our captain handled road conditions and acclimatization like a pro. Unforgettable winter trip!',
+  },
+];
+
+const FAQ_CATEGORIES = [
+  'General',
+  'Group Trips',
+  'Group Experiences',
+  'Things to Do',
+  'Payments & Refunds',
+];
+
+const HOME_FAQS_BY_CATEGORY = {
+  General: [
+    {
+      q: 'Can I join a YatraCore group trip or mixer solo?',
+      a: 'Yes! Over 65% of our travelers and event guests join solo. Our trip captains and hosts run easy icebreakers on day one so you feel right at home.',
+    },
+    {
+      q: 'How will I receive my booking confirmation and updates?',
+      a: 'Instantly after payment via Razorpay, you will receive your booking pass on email and WhatsApp, plus access to the trip/event group chat closer to the date.',
+    },
+    {
+      q: 'Which cities does YatraCore currently operate in?',
+      a: 'We currently host experiences and departures across Mumbai, Delhi, Kolkata, and Bengaluru, with new routes and venues added every week.',
+    },
+    {
+      q: 'How can I reach support if I need help?',
+      a: 'Our support team is available from 9 AM to 9 PM IST via email at contactus@yatracore.in or through the Help & Support page inside your profile.',
+    },
+  ],
+  'Group Trips': [
+    {
+      q: 'What is usually included in a group trip package?',
+      a: 'Most departures include round-trip transfers (Volvo, Tempo Traveller, or 4x4 SUVs), curated stays, specified meals, and an experienced trip captain. Exact inclusions and exclusions are listed on each trip page.',
+    },
+    {
+      q: 'How does room sharing work for solo travelers?',
+      a: 'Solo travelers are paired with roommates of the same gender on a twin or triple sharing basis. You can also request a private room upgrade through our support team.',
+    },
+    {
+      q: 'Can I customize a trip for my college group or office team?',
+      a: 'Yes! Use the Plan a Custom Trip form to share your destination, preferred dates, group size, and budget, and our planners will send a tailored itinerary within 24 hours.',
+    },
+    {
+      q: 'What if weather affects a mountain departure like Manali or Spiti?',
+      a: 'Your safety comes first. In case of heavy snowfall or roadblocks, our trip captain adjusts the route or schedule safely and keeps everyone updated in real time.',
+    },
+  ],
+  'Group Experiences': [
+    {
+      q: 'Do I need to bring a friend to attend a mixer or social night?',
+      a: 'Not at all! Most guests come alone. Our hosts kick off with light icebreakers, games, or acoustic sessions so meeting new people feels natural and effortless.',
+    },
+    {
+      q: 'What happens after I reserve a spot for an experience?',
+      a: 'You receive an instant confirmation pass with the venue pin, reporting time, and host details. Just show your booking ID at entry.',
+    },
+    {
+      q: 'Are food and drinks included in the ticket price?',
+      a: 'Every experience clearly lists what is included—such as unlimited chai, light snacks, or welcome mocktails—along with any extra à la carte items excluded.',
+    },
+  ],
+  'Things to Do': [
+    {
+      q: 'Can I book passes for my whole group at once?',
+      a: 'Yes! During checkout you can add multiple passes up to the available seat count shown for the activity slot.',
+    },
+    {
+      q: 'Do outdoor activities like kayaking require prior experience?',
+      a: 'No prior experience is needed for beginner-friendly activities. Certified instructors provide a safety briefing and all required gear before you start.',
+    },
+    {
+      q: 'Can I reschedule my activity slot if my plans change?',
+      a: 'Reschedule windows vary by host and are listed under the Policy section on each activity page. Many local experiences allow changes 12–24 hours in advance.',
+    },
+  ],
+  'Payments & Refunds': [
+    {
+      q: 'Are there any hidden fees at checkout?',
+      a: 'Never. Before you pay, we show the exact breakdown including ticket price, platform fee, GST on fee, and rounding—zero surprises later.',
+    },
+    {
+      q: 'What is the cancellation and refund policy?',
+      a: 'Each trip and experience lists its specific cancellation window on its detail page. Eligible refunds are processed back to your original payment method within 5–7 business days.',
+    },
+    {
+      q: 'Which payment methods are supported?',
+      a: 'All bookings are processed securely via Razorpay and support UPI, credit/debit cards, net banking, and popular wallets.',
+    },
+    {
+      q: 'Do I get a GST invoice for my booking?',
+      a: 'Yes, your booking summary includes GST details and is sent to your registered email address immediately after confirmation.',
+    },
+  ],
+};
+
+export function HomeView() {
+  const {
+    events,
+    location,
+    heroIndex,
+    setHeroIndex,
+    homeAllFilter,
+    setHomeAllFilter,
+    openDetail,
+    openCategoryPage,
+    selectMood,
+    showToast,
+  } = useApp();
+
+  const [activeFaqCat, setActiveFaqCat] = useState('General');
+  const [openFaqIdx, setOpenFaqIdx] = useState(-1);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+
+  const activeFaqs = HOME_FAQS_BY_CATEGORY[activeFaqCat] || [];
+
+  const handleFaqCatChange = (cat) => {
+    setActiveFaqCat(cat);
+    setOpenFaqIdx(-1);
+  };
+  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
+  const testimonialsRef = useRef(null);
+
+  const handleTestimonialsScroll = () => {
+    const el = testimonialsRef.current;
+    if (!el || !el.firstElementChild) return;
+    const cardWidth = el.firstElementChild.offsetWidth + 12;
+    const idx = Math.round(el.scrollLeft / cardWidth);
+    const clamped = Math.max(0, Math.min(TESTIMONIALS.length - 1, idx));
+    if (clamped !== activeTestimonialIdx) {
+      setActiveTestimonialIdx(clamped);
+    }
+  };
+
+  const scrollToTestimonial = (idx) => {
+    const el = testimonialsRef.current;
+    setActiveTestimonialIdx(idx);
+    if (!el || !el.children[idx]) return;
+    el.scrollTo({ left: el.children[idx].offsetLeft, behavior: 'smooth' });
+  };
+
+  const handleNewsletterSubmit = (e) => {
+    e.preventDefault();
+    setNewsletterEmail('');
+    showToast(
+      'Subscribed!',
+      'You will get early access to new trips and mixers.',
+      'success'
+    );
+  };
+
+  const heroSlides = events.filter((e) => e.category === 'Group Trips');
+  const activeIdx = heroSlides.length ? heroIndex % heroSlides.length : 0;
+  const groupExp = events.filter(
+    (e) =>
+      e.category === 'Group Experiences' &&
+      e.city.toLowerCase() === location.toLowerCase()
+  );
+  const thingsToDo = events.filter(
+    (e) =>
+      e.category === 'Things to Do' &&
+      e.city.toLowerCase() === location.toLowerCase()
+  );
+  const groupTrips = events.filter((e) => e.category === 'Group Trips');
+
+  const allLocEvents = events.filter(
+    (e) =>
+      e.category === 'Group Trips' ||
+      e.city.toLowerCase() === location.toLowerCase()
+  );
+
+  const tabCounts = {
+    All: allLocEvents.length,
+    'Group Experiences': groupExp.length,
+    'Group Trips': groupTrips.length,
+    'Things to Do': thingsToDo.length,
+  };
+
+  const tabs = [
+    { key: 'All', label: 'All events' },
+    { key: 'Group Experiences', label: 'Group experiences' },
+    { key: 'Group Trips', label: 'Trips' },
+    { key: 'Things to Do', label: 'Things to do' },
+  ];
+
+  const gridItems =
+    homeAllFilter === 'All'
+      ? allLocEvents
+      : allLocEvents.filter((e) => e.category === homeAllFilter);
+
+  const renderRow = (title, items, catKey) => {
+    if (!items.length) return null;
+    return (
+      <section className="home-section">
+        <div className="home-section__header">
+          <h2 className="home-section__title">{title}</h2>
+          <button
+            type="button"
+            onClick={() => openCategoryPage(catKey)}
+            className="home-section__link"
+          >
+            See all →
+          </button>
+        </div>
+        <div className="home-row no-scrollbar">
+          {items.map((ev) => (
+            <EventCard key={ev.id} ev={ev} />
+          ))}
+        </div>
+      </section>
+    );
+  };
+
+  return (
+    <>
+      <div className="home-hero">
+        {heroSlides.map((s, idx) => (
+          <div
+            key={s.id}
+            onClick={() => openDetail(s.id)}
+            className={`home-hero__slide ${
+              idx === activeIdx
+                ? 'home-hero__slide--active'
+                : 'home-hero__slide--hidden'
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={s.image}
+              alt={s.title}
+              className="home-hero__img"
+              onError={(e) => {
+                e.currentTarget.src = getPlaceholderImg(s.title, '1600x900');
+              }}
+            />
+            <div className="home-hero__scrim" />
+            <div className="home-hero__content">
+              <span className="home-hero__badge">
+                {s.duration} · {s.city}
+              </span>
+              <h1 className="home-hero__title">{s.title}</h1>
+            </div>
+          </div>
+        ))}
+
+        {heroSlides.length > 1 && (
+          <div className="home-hero__dots">
+            {heroSlides.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-label={`Slide ${idx + 1}`}
+                onClick={() => setHeroIndex(idx)}
+                className={`home-hero__dot ${
+                  idx === activeIdx ? 'home-hero__dot--active' : ''
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="home-container">
+        <section className="home-section">
+          <h2 className="home-section__title">What are you in the mood for?</h2>
+          <div className="mood-grid">
+            {MOOD_CARDS.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => selectMood(m.key)}
+                className="mood-card"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.img} alt={m.title} className="mood-card__img" />
+                <div className={`mood-card__grad mood-card__grad--${m.theme}`} />
+                <div className="mood-card__body">
+                  <div className="mood-card__title">{m.title}</div>
+                  <div className="mood-card__sub">{m.sub}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {renderRow(
+          `Group Experiences in ${location}`,
+          groupExp,
+          'Group Experiences'
+        )}
+        {renderRow(`Things to Do in ${location}`, thingsToDo, 'Things to Do')}
+        {renderRow('Group Trips', groupTrips, 'Group Trips')}
+
+        <section className="home-all">
+          <h2 className="home-section__title">All events</h2>
+          <div className="home-all__tabs no-scrollbar">
+            {tabs.map((t) => {
+              const isActive = homeAllFilter === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setHomeAllFilter(t.key)}
+                  className={`home-all__tab ${
+                    isActive ? 'home-all__tab--active' : ''
+                  }`}
+                >
+                  {t.label}{' '}
+                  <span className="home-all__tab-count">{tabCounts[t.key]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="home-all__grid">
+            {gridItems.map((ev) => {
+              const fromPrice = getFromPrice(ev);
+              return (
+                <article
+                  key={ev.id}
+                  onClick={() => openDetail(ev.id)}
+                  className="home-square-card"
+                >
+                  <div className="home-square-card__media">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={ev.image}
+                      alt={ev.title}
+                      className="home-square-card__img"
+                      onError={(e) => {
+                        e.currentTarget.src = getPlaceholderImg(
+                          ev.title,
+                          '600x600'
+                        );
+                      }}
+                    />
+                  </div>
+                  <div className="home-square-card__meta">
+                    <h3 className="home-square-card__title">{ev.title}</h3>
+                    <div className="home-square-card__sub">
+                      {inr(fromPrice)} · {ev.seatsLeft} seats left
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+        </section>
+
+        {/* Why YatraCore */}
+        <section className="home-why">
+          <div className="home-why__header">
+            <div className="home-why__titles">
+              <div className="home-eyebrow home-eyebrow--pink">Why YatraCore</div>
+              <h2 className="home-lg-heading">Travel safer, meet better people</h2>
+            </div>
+          </div>
+
+          <div className="home-why__grid">
+            {WHY_ITEMS.map(({ title, desc, tone, Icon }) => (
+              <div key={title} className="home-why-card">
+                <div className={`home-why-card__icon home-why-card__icon--${tone}`}>
+                  <Icon size={16} />
+                </div>
+                <div className="home-why-card__title">{title}</div>
+                <p className="home-why-card__desc">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section className="home-how">
+          <div className="home-center-head">
+            <div className="home-eyebrow home-eyebrow--blue">How it works</div>
+            <h2 className="home-lg-heading">
+              From scrolling to packing in 3 steps
+            </h2>
+          </div>
+          <div className="home-how__grid">
+            {HOW_IT_WORKS_STEPS.map((s) => (
+              <div key={s.step} className="home-how__step">
+                <div className="home-how__num">{s.step}</div>
+                <div className="home-how__text">
+                  <h3 className="home-how__title">{s.title}</h3>
+                  <p className="home-how__desc">{s.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section className="home-testimonials">
+          <div className="home-testimonials__header">
+            <div className="home-why__titles">
+              <div className="home-eyebrow home-eyebrow--pink">Testimonials</div>
+              <h2 className="home-lg-heading">
+                Loved by solo travelers &amp; weekend squads
+              </h2>
+            </div>
+          </div>
+          <div
+            ref={testimonialsRef}
+            onScroll={handleTestimonialsScroll}
+            className="home-testimonials__grid no-scrollbar"
+          >
+            {TESTIMONIALS.map((t) => (
+              <article key={t.name} className="home-testimonial-card">
+                <div className="home-testimonial-card__top">
+                  <p className="home-testimonial-card__quote">“{t.quote}”</p>
+                </div>
+                <div className="home-testimonial-card__author">
+                  <div className="home-testimonial-card__avatar">{t.initials}</div>
+                  <div className="home-testimonial-card__author-text">
+                    <div className="home-testimonial-card__name">{t.name}</div>
+                    <div className="home-testimonial-card__trip">
+                      {t.trip} · {t.city}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="home-testimonials__dots" aria-label="Testimonial slides">
+            {TESTIMONIALS.map((t, idx) => (
+              <button
+                key={t.name}
+                type="button"
+                aria-label={`View testimonial ${idx + 1}`}
+                onClick={() => scrollToTestimonial(idx)}
+                className={`home-testimonials__dot ${
+                  activeTestimonialIdx === idx
+                    ? 'home-testimonials__dot--active'
+                    : ''
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Custom Trip Banner */}
+        <section className="home-custom-banner">
+          <div className="home-custom-banner__text">
+            <span className="home-custom-banner__badge">
+              Private Groups &amp; Offsites
+            </span>
+            <h2 className="home-custom-banner__title">
+              Planning a trip for your squad or team?
+            </h2>
+            <p className="home-custom-banner__desc">
+              Tell us your dates, budget, and vibe—our trip planners will craft a
+              custom itinerary within 24 hours.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => selectMood('Custom Trips')}
+            className="home-custom-banner__btn"
+          >
+            Plan a Custom Trip →
+          </button>
+        </section>
+
+        {/* FAQs */}
+        <section className="home-faqs">
+          <div className="home-center-head">
+            <div className="home-eyebrow home-eyebrow--pink">FAQs</div>
+            <h2 className="home-lg-heading">Frequently asked questions</h2>
+            <p className="home-faqs__sub">
+              Everything you need to know before booking your first YatraCore
+              trip or experience.
+            </p>
+          </div>
+          <div className="home-faqs__tabs no-scrollbar" role="tablist" aria-label="FAQ categories">
+            {FAQ_CATEGORIES.map((cat) => {
+              const isActive = activeFaqCat === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleFaqCatChange(cat)}
+                  className={`home-faqs__tab ${
+                    isActive ? 'home-faqs__tab--active' : ''
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+          <div className="home-faqs__list">
+            {activeFaqs.map((f, i) => {
+              const isOpen = openFaqIdx === i;
+              return (
+                <div
+                  key={`${activeFaqCat}-${f.q}`}
+                  className={`home-faq fade-in ${isOpen ? 'home-faq--open' : ''}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? -1 : i)}
+                    className="home-faq__trigger"
+                  >
+                    <span className="home-faq__q">{f.q}</span>
+                    <ChevronDown
+                      size={16}
+                      strokeWidth={2.5}
+                      className={`home-faq__chevron ${
+                        isOpen ? 'home-faq__chevron--open' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && <div className="home-faq__a">{f.a}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Newsletter Signup */}
+        <section className="home-newsletter">
+          <div className="home-newsletter__text">
+            <h2 className="home-newsletter__title">
+              Get weekly trip drops &amp; secret mixers
+            </h2>
+            <p className="home-newsletter__sub">
+              Join 8,000+ subscribers for early-bird seats and weekend guides in{' '}
+              {location}.
+            </p>
+          </div>
+          <form
+            onSubmit={handleNewsletterSubmit}
+            className="home-newsletter__form"
+          >
+            <input
+              type="email"
+              required
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              placeholder="Enter your email"
+              className="home-newsletter__input"
+            />
+            <button type="submit" className="home-newsletter__btn">
+              Subscribe
+            </button>
+          </form>
+        </section>
+      </div>
+    </>
+  );
+}

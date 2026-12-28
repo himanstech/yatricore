@@ -1,0 +1,462 @@
+'use client';
+
+import { useState } from 'react';
+import { Check, Search, Share2 } from 'lucide-react';
+import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
+import { useApp } from '@/context/AppContext';
+import { BLOG_CATEGORIES, BLOG_POSTS } from '@/lib/data';
+import './BlogsView.css';
+
+export function BlogsView() {
+  const { navigate, openDetail, openCategoryPage, showToast, scrollerRef } =
+    useApp();
+
+  const [mode, setMode] = useState('listing');
+  const [selectedPostId, setSelectedPostId] = useState('post-1');
+  const [category, setCategory] = useState('All Stories');
+  const [query, setQuery] = useState('');
+
+  const scrollTop = () => {
+    if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+  };
+
+  const openPost = (postId) => {
+    setSelectedPostId(postId);
+    setMode('single');
+    scrollTop();
+  };
+
+  const backToListing = () => {
+    setMode('listing');
+    scrollTop();
+  };
+
+  const handleTagClick = (tag) => {
+    setQuery(tag.replace('#', ''));
+    setCategory('All Stories');
+    setMode('listing');
+    scrollTop();
+  };
+
+  const handleShare = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).catch(() => {});
+    }
+    showToast('Link Copied', 'Article link copied to clipboard.', 'success');
+  };
+
+  const handleCta = (block) => {
+    if (block.targetEventId) {
+      openDetail(block.targetEventId);
+    } else if (block.targetCategory) {
+      openCategoryPage(block.targetCategory);
+    } else {
+      openCategoryPage('Group Trips');
+    }
+  };
+
+  if (mode === 'single') {
+    const post =
+      BLOG_POSTS.find((p) => p.id === selectedPostId) || BLOG_POSTS[0];
+    const related = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 2);
+
+    const renderBlock = (block, idx) => {
+      if (block.type === 'h2') {
+        return (
+          <h2 key={idx} className="blog-content__h2">
+            {block.text}
+          </h2>
+        );
+      }
+      if (block.type === 'p') {
+        return (
+          <p key={idx} className="blog-content__p">
+            {block.text}
+          </p>
+        );
+      }
+      if (block.type === 'list') {
+        return (
+          <ul key={idx} className="blog-content__list">
+            {block.items.map((item) => (
+              <li key={item} className="blog-content__list-item">
+                <span className="blog-content__bullet" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      if (block.type === 'table') {
+        return (
+          <div key={idx} className="blog-table-wrap">
+            <table className="blog-table">
+              <thead>
+                <tr>
+                  {block.headers.map((h) => (
+                    <th key={h} className="blog-table__th">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {block.rows.map((row) => (
+                  <tr key={row[0]} className="blog-table__tr">
+                    {row.map((cell, i) => (
+                      <td
+                        key={`${row[0]}-${i}`}
+                        className={`blog-table__td ${
+                          i === 0 ? 'blog-table__td--lead' : ''
+                        }`}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+      if (block.type === 'cta') {
+        return (
+          <div key={idx} className="blog-cta">
+            <div className="blog-cta__text">
+              <div className="blog-cta__title">{block.title}</div>
+              <div className="blog-cta__sub">{block.subtitle}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCta(block)}
+              className="blog-cta__btn"
+            >
+              {block.buttonLabel}
+            </button>
+          </div>
+        );
+      }
+      return null;
+    };
+
+    return (
+      <div className="blog-page">
+        <SubPageHeader
+          title="YatraCore Blog"
+          subtitle={post.category}
+          onBack={backToListing}
+          backLabel="Back to Blog"
+        />
+
+        <article className="blog-single fade-in">
+          <header className="blog-single__header">
+            <div className="blog-single__eyebrow">
+              {post.category} · {post.city}
+            </div>
+            <h1 className="blog-single__title">{post.title}</h1>
+            <p className="blog-single__excerpt">{post.excerpt}</p>
+            <div className="blog-single__meta-row">
+              <div className="blog-author">
+                <div className="blog-author__avatar">{post.author.initials}</div>
+                <div className="blog-author__text">
+                  <div className="blog-author__name">{post.author.name}</div>
+                  <div className="blog-author__date">
+                    {post.publishedDate} · {post.readTime}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="blog-share-btn"
+              >
+                <Share2 size={14} />
+                <span>Share</span>
+              </button>
+            </div>
+          </header>
+
+          <div
+            className="blog-single__cover"
+            style={{ backgroundColor: post.fallbackColor }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={post.coverImage}
+              alt={post.coverAlt}
+              className="blog-single__cover-img"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </div>
+
+          {post.keyTakeaways?.length > 0 && (
+            <section className="blog-takeaways">
+              <div className="blog-takeaways__header">
+                <span className="blog-takeaways__badge">
+                  <Check size={14} strokeWidth={2.5} />
+                </span>
+                <span>Key Takeaways</span>
+              </div>
+              <ul className="blog-takeaways__list">
+                {post.keyTakeaways.map((tip) => (
+                  <li key={tip} className="blog-takeaways__item">
+                    <Check
+                      size={16}
+                      strokeWidth={2.5}
+                      className="blog-takeaways__icon"
+                    />
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="blog-content">
+            {post.content.map((block, idx) => renderBlock(block, idx))}
+          </section>
+
+          <div className="blog-tags">
+            {post.tags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => handleTagClick(tag)}
+                className="blog-tag"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+
+          {related.length > 0 && (
+            <section className="blog-related">
+              <div className="blog-related__header">
+                <h3 className="blog-related__title">More from YatraCore Blog</h3>
+                <button
+                  type="button"
+                  onClick={backToListing}
+                  className="blog-related__all"
+                >
+                  View all →
+                </button>
+              </div>
+              <div className="blog-related__grid">
+                {related.map((r) => (
+                  <article
+                    key={r.id}
+                    onClick={() => openPost(r.id)}
+                    className="blog-related-card"
+                  >
+                    <div
+                      className="blog-related-card__media"
+                      style={{ backgroundColor: r.fallbackColor }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={r.coverImage}
+                        alt={r.coverAlt}
+                        className="blog-related-card__img"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                    <div className="blog-related-card__body">
+                      <div className="blog-related-card__cat">{r.category}</div>
+                      <div className="blog-related-card__title">{r.title}</div>
+                      <div className="blog-related-card__meta">
+                        {r.readTime} · {r.publishedDate}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+      </div>
+    );
+  }
+
+  const q = query.trim().toLowerCase();
+  const filtered = BLOG_POSTS.filter((p) => {
+    const matchCat = category === 'All Stories' || p.category === category;
+    const matchSearch =
+      !q ||
+      `${p.title} ${p.excerpt} ${p.category} ${p.city} ${p.tags.join(' ')}`
+        .toLowerCase()
+        .includes(q);
+    return matchCat && matchSearch;
+  });
+
+  const featured = filtered.find((p) => p.featured) || filtered[0] || null;
+  const gridPosts = featured ? filtered.filter((p) => p.id !== featured.id) : [];
+
+  return (
+    <div className="blog-page">
+      <SubPageHeader
+        title="YatraCore Blog"
+        subtitle="Travel stories, guides & weekend inspiration"
+        onBack={() => navigate('home')}
+        backLabel="Back to Explore"
+      />
+
+      <div className="blog-listing fade-in">
+        <div className="blog-hero">
+          <h1 className="blog-hero__title">YatraCore Blog</h1>
+          <p className="blog-hero__sub">
+            Curated travel stories, guides, and weekend trip inspiration for
+            groups &amp; solo travelers
+          </p>
+
+          <div className="blog-search-wrap">
+            <Search size={15} className="blog-search-icon" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search articles, guides, destinations..."
+              className="blog-search-input"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="blog-search-clear"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="blog-cats no-scrollbar">
+          {BLOG_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`blog-cat-pill ${
+                category === cat ? 'blog-cat-pill--active' : ''
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {!filtered.length ? (
+          <div className="blog-empty">
+            <div className="blog-empty__title">No articles found</div>
+            <p className="blog-empty__sub">
+              Try clearing your search or switching to &quot;All Stories&quot;.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setCategory('All Stories');
+              }}
+              className="blog-empty__btn"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <>
+            {featured && (
+              <article
+                onClick={() => openPost(featured.id)}
+                className="blog-featured"
+              >
+                <div
+                  className="blog-featured__media"
+                  style={{ backgroundColor: featured.fallbackColor }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={featured.coverImage}
+                    alt={featured.coverAlt}
+                    className="blog-featured__img"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="blog-featured__body">
+                  <div className="blog-featured__eyebrow">
+                    Featured · {featured.category}
+                  </div>
+                  <h2 className="blog-featured__title">{featured.title}</h2>
+                  <p className="blog-featured__excerpt">{featured.excerpt}</p>
+                  <div className="blog-featured__meta">
+                    <span className="blog-featured__avatar">
+                      {featured.author.initials}
+                    </span>
+                    <span className="blog-featured__author">
+                      {featured.author.name}
+                    </span>
+                    <span>·</span>
+                    <span>{featured.readTime}</span>
+                    <span>·</span>
+                    <span>{featured.publishedDate}</span>
+                  </div>
+                  <div className="blog-featured__cta-wrap">
+                    <span className="blog-featured__cta">Read Article →</span>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {gridPosts.length > 0 && (
+              <div className="blog-grid">
+                {gridPosts.map((post) => (
+                  <article
+                    key={post.id}
+                    onClick={() => openPost(post.id)}
+                    className="blog-card"
+                  >
+                    <div
+                      className="blog-card__media"
+                      style={{ backgroundColor: post.fallbackColor }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={post.coverImage}
+                        alt={post.coverAlt}
+                        className="blog-card__img"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                    <div className="blog-card__body">
+                      <div className="blog-card__top">
+                        <div className="blog-card__cat">{post.category}</div>
+                        <h3 className="blog-card__title">{post.title}</h3>
+                        <p className="blog-card__excerpt">{post.excerpt}</p>
+                      </div>
+                      <div className="blog-card__meta">
+                        <span className="blog-card__author">
+                          {post.author.name}
+                        </span>
+                        <span>·</span>
+                        <span className="blog-card__read">{post.readTime}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

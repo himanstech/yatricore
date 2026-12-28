@@ -1,0 +1,415 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import {
+  BookOpen,
+  ChevronDown,
+  Compass,
+  MapPin,
+  Search,
+  User,
+} from 'lucide-react';
+import { AuthModal } from '@/components/AuthModal/AuthModal';
+import { DeleteAccountModal } from '@/components/DeleteAccountModal/DeleteAccountModal';
+import { Footer } from '@/components/Footer/Footer';
+import { ToastContainer } from '@/components/ToastContainer/ToastContainer';
+import { AccountSettingsView } from '@/components/views/AccountSettingsView/AccountSettingsView';
+import { AboutView } from '@/components/views/AboutView/AboutView';
+import { BlogsView } from '@/components/views/BlogsView/BlogsView';
+import { BookingsView } from '@/components/views/BookingsView/BookingsView';
+import { CategoryView } from '@/components/views/CategoryView/CategoryView';
+import { ChangePasswordView } from '@/components/views/ChangePasswordView/ChangePasswordView';
+import { CheckoutView } from '@/components/views/CheckoutView/CheckoutView';
+import { ContactView } from '@/components/views/ContactView/ContactView';
+import { CustomTripView } from '@/components/views/CustomTripView/CustomTripView';
+import { DetailView } from '@/components/views/DetailView/DetailView';
+import { EditProfileView } from '@/components/views/EditProfileView/EditProfileView';
+import { HomeView } from '@/components/views/HomeView/HomeView';
+import { PrivacyView } from '@/components/views/PrivacyView/PrivacyView';
+import { ProfileView } from '@/components/views/ProfileView/ProfileView';
+import { RefundView } from '@/components/views/RefundView/RefundView';
+import { SearchView } from '@/components/views/SearchView/SearchView';
+import { SupportView } from '@/components/views/SupportView/SupportView';
+import { TermsView } from '@/components/views/TermsView/TermsView';
+import { useApp } from '@/context/AppContext';
+import { CITIES } from '@/lib/data';
+import './AppShell.css';
+
+const HIDE_HEADER_VIEWS = new Set([
+  'category',
+  'detail',
+  'checkout',
+  'search',
+  'contact',
+  'about',
+  'blogs',
+  'terms',
+  'privacy',
+  'refund',
+  'support',
+  'bookings',
+  'editProfile',
+  'accountSettings',
+  'changePassword',
+  'customTrip',
+  'profile',
+]);
+
+export function AppShell() {
+  const {
+    view,
+    location,
+    setLocation,
+    search,
+    setSearch,
+    navigate,
+    onProfileClick,
+    scrollerRef,
+  } = useApp();
+
+  const lastScrollYRef = useRef(0);
+  const [headerMode, setHeaderMode] = useState('top');
+  const [showBottomBar, setShowBottomBar] = useState(false);
+
+  useEffect(() => {
+    lastScrollYRef.current = 0;
+    setHeaderMode('top');
+    setShowBottomBar(false);
+  }, [view]);
+
+  useEffect(() => {
+    const handleScroll = (currentY, maxScroll) => {
+      const lastY = lastScrollYRef.current;
+      if (currentY <= 40) {
+        setHeaderMode('top');
+      } else if (currentY < lastY) {
+        setHeaderMode('solid');
+      } else if (currentY > lastY + 6) {
+        setHeaderMode('hidden');
+      }
+
+      const scrollPct = maxScroll > 0 ? currentY / maxScroll : 0;
+      setShowBottomBar(scrollPct >= 0.07);
+
+      lastScrollYRef.current = currentY;
+    };
+
+    const scrollerEl = scrollerRef.current;
+    const onScrollerScroll = () => {
+      if (!scrollerEl) return;
+      const maxScroll = Math.max(0, scrollerEl.scrollHeight - scrollerEl.clientHeight);
+      handleScroll(scrollerEl.scrollTop, maxScroll);
+    };
+    const onWindowScroll = () => {
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      handleScroll(window.scrollY || document.documentElement.scrollTop || 0, maxScroll);
+    };
+
+    scrollerEl?.addEventListener('scroll', onScrollerScroll, { passive: true });
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    return () => {
+      scrollerEl?.removeEventListener('scroll', onScrollerScroll);
+      window.removeEventListener('scroll', onWindowScroll);
+    };
+  }, [scrollerRef, view]);
+
+  const showHomeHeader = !HIDE_HEADER_VIEWS.has(view);
+
+  const renderScreen = () => {
+    switch (view) {
+      case 'home':
+        return (
+          <div className="fade-in">
+            <HomeView />
+            <Footer />
+          </div>
+        );
+      case 'category':
+        return (
+          <div className="fade-in">
+            <CategoryView headerMode={headerMode} />
+            <Footer />
+          </div>
+        );
+      case 'detail':
+        return (
+          <div className="fade-in">
+            <DetailView headerMode={headerMode} />
+            <Footer />
+          </div>
+        );
+      case 'checkout':
+        return (
+          <div className="fade-in">
+            <CheckoutView />
+          </div>
+        );
+      case 'search':
+        return (
+          <div className="fade-in">
+            <SearchView />
+          </div>
+        );
+      case 'contact':
+        return (
+          <div className="fade-in">
+            <ContactView />
+          </div>
+        );
+      case 'about':
+        return (
+          <div className="fade-in">
+            <AboutView />
+            <Footer />
+          </div>
+        );
+      case 'blogs':
+        return (
+          <div className="fade-in">
+            <BlogsView />
+            <Footer />
+          </div>
+        );
+      case 'terms':
+        return (
+          <div className="fade-in">
+            <TermsView />
+          </div>
+        );
+      case 'privacy':
+        return (
+          <div className="fade-in">
+            <PrivacyView />
+          </div>
+        );
+      case 'refund':
+        return (
+          <div className="fade-in">
+            <RefundView />
+          </div>
+        );
+      case 'support':
+        return (
+          <div className="fade-in">
+            <SupportView />
+          </div>
+        );
+      case 'bookings':
+        return (
+          <div className="fade-in">
+            <BookingsView />
+          </div>
+        );
+      case 'editProfile':
+        return (
+          <div className="fade-in">
+            <EditProfileView />
+          </div>
+        );
+      case 'accountSettings':
+        return (
+          <div className="fade-in">
+            <AccountSettingsView />
+          </div>
+        );
+      case 'changePassword':
+        return (
+          <div className="fade-in">
+            <ChangePasswordView />
+          </div>
+        );
+      case 'customTrip':
+        return (
+          <div className="fade-in">
+            <CustomTripView />
+          </div>
+        );
+      case 'profile':
+        return (
+          <div className="fade-in">
+            <ProfileView />
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const navTabs = [
+    {
+      id: 'home',
+      label: 'Explore',
+      Icon: Compass,
+      active:
+        view === 'home' ||
+        view === 'category' ||
+        view === 'detail' ||
+        view === 'checkout' ||
+        view === 'customTrip',
+      onClick: () => navigate('home'),
+    },
+    {
+      id: 'search',
+      label: 'Search',
+      Icon: Search,
+      active: view === 'search',
+      onClick: () => navigate('search'),
+    },
+    {
+      id: 'blogs',
+      label: 'Blogs',
+      Icon: BookOpen,
+      active: view === 'blogs',
+      onClick: () => navigate('blogs'),
+    },
+    {
+      id: 'profile',
+      label: 'Profile',
+      Icon: User,
+      active: view === 'profile',
+      onClick: onProfileClick,
+    },
+  ];
+
+  const hideBottomBar = view === 'detail' || view === 'checkout';
+
+  return (
+    <>
+      <ToastContainer />
+
+      <div className="app-stage">
+        <div id="app-frame" className="app-frame">
+          {showHomeHeader && (
+            <header
+              id="site-header"
+              className={`site-header site-header--${headerMode}`}
+            >
+              <div className="site-header__inner">
+                <button
+                  type="button"
+                  onClick={() => navigate('home')}
+                  className="site-header__brand"
+                >
+                  <span className="site-header__logo">
+                    Yatra<span className="site-header__logo-accent">Core</span>
+                  </span>
+                  <span className="site-header__tagline">
+                    Trips, Experiences &amp; More
+                  </span>
+                </button>
+
+                <div className="site-header__desktop-right">
+                  <div className="site-header__search-wrap">
+                    <Search className="site-header__search-icon" size={16} />
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        if (view !== 'search') navigate('search');
+                      }}
+                      placeholder="Search trips, workshops..."
+                      className="site-header__search-input"
+                    />
+                  </div>
+
+                  <div className="location-picker">
+                    <MapPin className="location-picker__pin" size={14} />
+                    <select
+                      aria-label="Select location"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      className="location-picker__select"
+                    >
+                      {CITIES.map((city) => (
+                        <option key={city} value={city} className="location-picker__option">
+                          {city}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="location-picker__chevron"
+                      size={14}
+                      strokeWidth={2.5}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={onProfileClick}
+                    aria-label="Profile or Sign In"
+                    className="site-header__profile-btn"
+                  >
+                    <User size={16} />
+                  </button>
+                </div>
+
+                <div className="site-header__mobile-right">
+                  <div className="location-picker">
+                    <MapPin className="location-picker__pin" size={14} />
+                    <select
+                      aria-label="Select location"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      className="location-picker__select"
+                    >
+                      {CITIES.map((city) => (
+                        <option key={city} value={city} className="location-picker__option">
+                          {city}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="location-picker__chevron"
+                      size={14}
+                      strokeWidth={2.5}
+                    />
+                  </div>
+                </div>
+              </div>
+            </header>
+          )}
+
+          <main
+            ref={scrollerRef}
+            id="screen-content"
+            className="app-main no-scrollbar"
+          >
+            {renderScreen()}
+          </main>
+
+          {!hideBottomBar && (
+            <nav
+              id="mobile-bottom-bar"
+              className={`mobile-bottom-bar ${
+                showBottomBar
+                  ? 'mobile-bottom-bar--visible'
+                  : 'mobile-bottom-bar--hidden'
+              }`}
+            >
+              {navTabs.map(({ id, label, Icon, active, onClick }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={onClick}
+                  className={`mobile-bottom-bar__tab ${
+                    active ? 'mobile-bottom-bar__tab--active' : ''
+                  }`}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
+        </div>
+      </div>
+
+      <AuthModal />
+      <DeleteAccountModal />
+    </>
+  );
+}

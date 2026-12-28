@@ -1,0 +1,246 @@
+'use client';
+
+import { useEffect } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
+import { useApp } from '@/context/AppContext';
+import {
+  calcPaymentBreakdown,
+  fmtDate,
+  fmtTimeAMPM,
+  getEventGstState,
+  getFromPrice,
+  getPlaceholderImg,
+  inr,
+  inrExact,
+} from '@/lib/helpers';
+import './CheckoutView.css';
+
+export function CheckoutView() {
+  const {
+    events,
+    selectedEventId,
+    user,
+    ticketQty,
+    updateTicketQty,
+    summaryOpen,
+    setSummaryOpen,
+    navigate,
+    openAuthModal,
+    completeCheckoutBooking,
+  } = useApp();
+
+  useEffect(() => {
+    if (!user) {
+      openAuthModal('login');
+    }
+  }, [openAuthModal, user]);
+
+  const ev = events.find((e) => e.id === selectedEventId) || events[0];
+  if (!ev) return null;
+
+  if (!user) {
+    return (
+      <div className="checkout-signin-msg">
+        Please sign in to access checkout.
+      </div>
+    );
+  }
+
+  const qty = Math.max(1, ticketQty || 1);
+  const qtyLabel = String(qty).padStart(2, '0');
+  const unitPrice = getFromPrice(ev);
+  const breakdown = calcPaymentBreakdown(unitPrice, qty);
+
+  const isTrip = ev.category === 'Group Trips';
+  const isThingToDo = ev.category === 'Things to Do';
+
+  const badgeMod = isTrip
+    ? 'checkout-badge--trip'
+    : isThingToDo
+      ? 'checkout-badge--activity'
+      : 'checkout-badge--exp';
+  const badgeText = isTrip
+    ? 'Group Trip · Tour'
+    : isThingToDo
+      ? 'Things to Do · Activity Pass'
+      : 'Group Experience · Event';
+  const qtyTitle = isTrip ? 'Travellers' : isThingToDo ? 'Passes' : 'Ticket Qty';
+  const dateLabel = isTrip
+    ? 'Start Date & Departure City'
+    : isThingToDo
+      ? 'Activity Date & Slot'
+      : 'Event Date & Time';
+  const dateTimeText = isTrip
+    ? `${fmtDate(ev.startDate)} · Departure: ${ev.city}`
+    : `${fmtDate(ev.startDate)}${ev.startTime ? ` · ${fmtTimeAMPM(ev.startTime)}` : ''}`;
+  const locLabel = isTrip
+    ? 'Destination / Route'
+    : isThingToDo
+      ? 'Meeting Point / Venue'
+      : 'Event Venue';
+  const locationText = ev.venue || `${ev.city}, India`;
+
+  const profileMobile = user.phone || '+91 98765 43210';
+  const profileEmail = user.email || '';
+  const eventGstState = getEventGstState(ev);
+
+  return (
+    <div className="checkout-page">
+      <SubPageHeader
+        title="Checkout"
+        subtitle={`Review ${isTrip ? 'tour' : isThingToDo ? 'activity' : 'event'} & confirm booking`}
+        onBack={() => navigate('detail')}
+        backLabel="Back to event"
+      />
+
+      <div className="checkout-container">
+        <section className="checkout-card">
+          <div className="checkout-card__top">
+            <div className="checkout-event">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ev.image}
+                alt={ev.title}
+                className="checkout-event__img"
+                onError={(e) => {
+                  e.currentTarget.src = getPlaceholderImg('YC', '200x200');
+                }}
+              />
+              <div className="checkout-event__info">
+                <span className={`checkout-badge ${badgeMod}`}>
+                  {badgeText}
+                </span>
+                <h1 className="checkout-event__title">{ev.title}</h1>
+              </div>
+            </div>
+
+            <div className="checkout-qty">
+              <div className="checkout-qty__label">{qtyTitle}</div>
+              <div className="checkout-qty__box">
+                <button
+                  type="button"
+                  onClick={() => updateTicketQty(-1)}
+                  aria-label="Remove ticket"
+                  className="checkout-qty__btn"
+                >
+                  −
+                </button>
+                <span className="checkout-qty__val tabular-nums">{qtyLabel}</span>
+                <button
+                  type="button"
+                  onClick={() => updateTicketQty(1)}
+                  aria-label="Add ticket"
+                  className="checkout-qty__btn"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="checkout-card__meta">
+            <div>
+              <div className="checkout-meta__label">{dateLabel}</div>
+              <div className="checkout-meta__val">{dateTimeText}</div>
+            </div>
+            <div>
+              <div className="checkout-meta__label">{locLabel}</div>
+              <div className="checkout-meta__val">{locationText}</div>
+            </div>
+          </div>
+        </section>
+
+        <section className="checkout-summary">
+          <button
+            type="button"
+            onClick={() => setSummaryOpen(!summaryOpen)}
+            className="checkout-summary__trigger"
+          >
+            <div>
+              <div className="checkout-summary__eyebrow">Payment Summary</div>
+              <div className="checkout-summary__title">Grand total</div>
+            </div>
+            <div className="checkout-summary__right">
+              <span className="checkout-summary__total tabular-nums">
+                {inr(breakdown.amountPaid)}
+              </span>
+              <ChevronDown
+                size={16}
+                strokeWidth={2.5}
+                className={`checkout-summary__chevron ${
+                  summaryOpen ? 'checkout-summary__chevron--open' : ''
+                }`}
+              />
+            </div>
+          </button>
+
+          {summaryOpen && (
+            <div className="checkout-summary__body fade-in">
+              <div className="checkout-summary__row">
+                <span>Ticket price</span>
+                <span className="checkout-summary__val tabular-nums">
+                  {inrExact(breakdown.ticketPrice)}
+                </span>
+              </div>
+              <div className="checkout-summary__row">
+                <span>Spotlyte fee (5%)</span>
+                <span className="checkout-summary__val tabular-nums">
+                  {inrExact(breakdown.spotlyteFee)}
+                </span>
+              </div>
+              <div className="checkout-summary__row">
+                <span>GST on fee (18%)</span>
+                <span className="checkout-summary__val tabular-nums">
+                  {inrExact(breakdown.gstOnFee)}
+                </span>
+              </div>
+              <div className="checkout-summary__row">
+                <span>Round off</span>
+                <span className="checkout-summary__val tabular-nums">
+                  {breakdown.roundOff >= 0 ? '+' : ''}
+                  {inrExact(breakdown.roundOff)}
+                </span>
+              </div>
+              <div className="checkout-summary__total-row">
+                <span>Amount paid</span>
+                <span className="checkout-summary__paid tabular-nums">
+                  {inrExact(breakdown.amountPaid)}
+                </span>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="checkout-contact">
+          <div className="checkout-contact__title">Send Booking Details to</div>
+          <div className="checkout-contact__line">
+            {profileMobile} &bull; {profileEmail} &bull; {eventGstState}
+          </div>
+        </section>
+      </div>
+
+      <div className="checkout-bar">
+        <div className="checkout-bar__inner">
+          <div>
+            <div className="checkout-bar__label">
+              {qtyLabel} {qty === 1 ? 'ticket' : 'tickets'} · incl. fees &amp; GST
+            </div>
+            <div className="checkout-bar__price tabular-nums">
+              {inr(breakdown.amountPaid)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              completeCheckoutBooking(ev.id, qty, breakdown.amountPaid)
+            }
+            className="checkout-bar__cta"
+          >
+            Book Now
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
