@@ -24,8 +24,11 @@
 }
 
 .refund-item {
-  border-left: 2px solid var(--color-purple);
-  padding-left: 14px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-pink);
+  border-radius: 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;

@@ -325,6 +325,7 @@
   height: 20px;
   border-radius: 9999px;
   background-color: var(--color-pink);
+  flex-shrink: 0;
 }
 
 .detail-heading {

@@ -299,9 +299,14 @@ export function DetailView({ headerMode = 'top' }) {
 
         <div className="detail-grid">
           <div ref={mainRef} className="detail-main no-scrollbar">
-            <section id="detail-sec-overview" className="detail-card">
-              <h2 className="detail-card__title">About this experience</h2>
-              <p className="detail-card__text">{ev.description}</p>
+            <section id="detail-sec-overview" className="detail-section">
+              <div className="detail-heading-row">
+                <span className="detail-heading-bar" />
+                <h2 className="detail-heading">About this experience</h2>
+              </div>
+              <div className="detail-card">
+                <p className="detail-card__text">{ev.description}</p>
+              </div>
             </section>
 
             {ev.dayList && ev.dayList.length > 0 && (
@@ -361,7 +366,10 @@ export function DetailView({ headerMode = 'top' }) {
 
             {(ev.inclusions?.length || ev.exclusions?.length) && (
               <section id="detail-sec-inclusions" className="detail-inclusions">
-                <h2 className="detail-heading">Inclusion &amp; Exclusion</h2>
+                <div className="detail-heading-row">
+                  <span className="detail-heading-bar" />
+                  <h2 className="detail-heading">Inclusion &amp; Exclusion</h2>
+                </div>
                 {ev.inclusions && ev.inclusions.length > 0 && (
                   <div className="detail-list-group">
                     <h3 className="detail-list-group__title">
@@ -442,9 +450,14 @@ export function DetailView({ headerMode = 'top' }) {
             )}
 
             {ev.policy && (
-              <section id="detail-sec-policy" className="detail-card">
-                <h2 className="detail-card__title">Cancellation Policy</h2>
-                <p className="detail-card__text">{ev.policy}</p>
+              <section id="detail-sec-policy" className="detail-section">
+                <div className="detail-heading-row">
+                  <span className="detail-heading-bar" />
+                  <h2 className="detail-heading">Cancellation Policy</h2>
+                </div>
+                <div className="detail-card">
+                  <p className="detail-card__text">{ev.policy}</p>
+                </div>
               </section>
             )}
           </div>
@@ -478,7 +491,10 @@ export function DetailView({ headerMode = 'top' }) {
 
         {similarEvents.length > 0 && (
           <section className="detail-similar">
-            <h2 className="detail-heading">Similar {ev.category}</h2>
+            <div className="detail-heading-row">
+              <span className="detail-heading-bar" />
+              <h2 className="detail-heading">Similar {ev.category}</h2>
+            </div>
             <div className="detail-similar__row no-scrollbar">
               {similarEvents.map((item) => (
                 <EventCard key={item.id} ev={item} />

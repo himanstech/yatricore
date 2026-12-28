@@ -448,7 +448,7 @@ export function HomeView() {
 
   const tabs = [
     { key: 'All', label: 'All events' },
-    { key: 'Group Trips', label: 'Trips' },
+    { key: 'Group Trips', label: 'Group Trips' },
     { key: 'Group Experiences', label: 'Group experiences' },
     { key: 'Things to Do', label: 'Things to do' },
   ];
