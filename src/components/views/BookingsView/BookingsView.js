@@ -6,7 +6,7 @@ import { fmtDate, inr } from '@/lib/helpers';
 import './BookingsView.css';
 
 export function BookingsView() {
-  const { myBookings, bookingTab, setBookingTab, navigate } = useApp();
+  const { myBookings, bookingTab, setBookingTab, navigate, goBack } = useApp();
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -25,7 +25,7 @@ export function BookingsView() {
     <div className="bookings-page">
       <SubPageHeader
         title="My Bookings"
-        onBack={() => navigate('profile')}
+        onBack={() => goBack('profile')}
         backLabel="Back to Profile"
       />
 

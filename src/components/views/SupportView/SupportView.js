@@ -6,7 +6,7 @@ import { useApp } from '@/context/AppContext';
 import './SupportView.css';
 
 export function SupportView() {
-  const { supportTab, setSupportTab, navigate, showToast } = useApp();
+  const { supportTab, setSupportTab, navigate, goBack, showToast } = useApp();
   const [subject, setSubject] = useState('');
   const [details, setDetails] = useState('');
   const isComplaint = supportTab !== 'suggestion';
@@ -28,7 +28,7 @@ export function SupportView() {
     <div className="support-page">
       <SubPageHeader
         title="Help & Support"
-        onBack={() => navigate('profile')}
+        onBack={() => goBack('profile')}
       />
       <div className="support-container">
         <div className="support-tabs">

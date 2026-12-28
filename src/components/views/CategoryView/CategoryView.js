@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
+import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
@@ -12,6 +14,8 @@ import {
 } from '@/lib/helpers';
 import './CategoryView.css';
 
+const ITEMS_STEP = 6;
+
 export function CategoryView({ headerMode = 'top' }) {
   const {
     events,
@@ -20,16 +24,19 @@ export function CategoryView({ headerMode = 'top' }) {
     subcategory,
     setSubcategory,
     search,
-    catPage,
-    setCatPage,
-    catPerPage,
     catBannerIndex,
     setCatBannerIndex,
-    navigate,
+    goBack,
     openDetail,
   } = useApp();
 
+  const [visibleCount, setVisibleCount] = useState(ITEMS_STEP);
+
   const cat = category || 'All';
+
+  useEffect(() => {
+    setVisibleCount(ITEMS_STEP);
+  }, [cat, subcategory, location, search]);
   const baseForCat = events.filter((ev) => {
     const matchCat = cat === 'All' || ev.category === cat;
     const matchLoc =
@@ -71,10 +78,8 @@ export function CategoryView({ headerMode = 'top' }) {
         : `${cat} in ${location}`;
 
   const totalItems = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / catPerPage));
-  const safePage = Math.min(Math.max(1, catPage), totalPages);
-  const startIdx = (safePage - 1) * catPerPage;
-  const paginated = filtered.slice(startIdx, startIdx + catPerPage);
+  const shownCount = Math.min(visibleCount, totalItems);
+  const visibleItems = filtered.slice(0, shownCount);
 
   return (
     <div className="cat-page">
@@ -84,7 +89,7 @@ export function CategoryView({ headerMode = 'top' }) {
             <div className="cat-topbar__inner">
               <button
                 type="button"
-                onClick={() => navigate('home')}
+                onClick={() => goBack('home')}
                 aria-label="Back to Explore"
                 className="cat-topbar__back"
               >
@@ -176,7 +181,7 @@ export function CategoryView({ headerMode = 'top' }) {
                 type="button"
                 onClick={() => {
                   setSubcategory(sc);
-                  setCatPage(1);
+                  setVisibleCount(ITEMS_STEP);
                 }}
                 className={`cat-subtab ${
                   subcategory === sc ? 'cat-subtab--active' : ''
@@ -189,15 +194,15 @@ export function CategoryView({ headerMode = 'top' }) {
         )}
 
         <div className="cat-grid">
-          {paginated.length > 0 ? (
-            paginated.map((ev) => {
+          {visibleItems.length > 0 ? (
+            visibleItems.map((ev) => {
               const gender = isGenderPricing(ev.category);
               const fromPrice = getFromPrice(ev);
               return (
                 <article
                   key={ev.id}
                   onClick={() => openDetail(ev.id)}
-                  className="cat-card"
+                  className="cat-card fade-in"
                 >
                   <div className="cat-card__media">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -250,47 +255,13 @@ export function CategoryView({ headerMode = 'top' }) {
           )}
         </div>
 
-        {totalPages > 1 && (
-          <div className="cat-pagination">
-            <div className="cat-pagination__info">
-              Showing{' '}
-              <strong>
-                {startIdx + 1}–{Math.min(startIdx + catPerPage, totalItems)}
-              </strong>{' '}
-              of <strong>{totalItems}</strong> events
-            </div>
-            <div className="cat-pagination__controls">
-              <button
-                type="button"
-                onClick={() => setCatPage(safePage - 1)}
-                disabled={safePage <= 1}
-                className="cat-page-btn"
-              >
-                ← Prev
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setCatPage(p)}
-                  className={`cat-page-num ${
-                    p === safePage ? 'cat-page-num--active' : ''
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setCatPage(safePage + 1)}
-                disabled={safePage >= totalPages}
-                className="cat-page-btn"
-              >
-                Next →
-              </button>
-            </div>
-          </div>
-        )}
+        <SeeMoreButton
+          shownCount={shownCount}
+          totalItems={totalItems}
+          step={ITEMS_STEP}
+          onShowMore={() => setVisibleCount((prev) => prev + ITEMS_STEP)}
+          onShowLess={() => setVisibleCount(ITEMS_STEP)}
+        />
       </div>
     </div>
   );

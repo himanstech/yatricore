@@ -18,6 +18,7 @@ export function CustomTripView() {
     submitCustomTrip,
     resetCustomTripForm,
     navigate,
+    goBack,
   } = useApp();
 
   const [fullName, setFullName] = useState(user?.name || '');
@@ -70,7 +71,7 @@ export function CustomTripView() {
         <SubPageHeader
           title="Plan a Custom Trip"
           subtitle="Custom itinerary request sent to CRM & Admin"
-          onBack={() => navigate('home')}
+          onBack={() => goBack('home')}
           backLabel="Back to Explore"
         />
 
@@ -216,7 +217,7 @@ export function CustomTripView() {
       <SubPageHeader
         title="Plan a Custom Trip"
         subtitle="Custom itinerary request sent to CRM & Admin"
-        onBack={() => navigate('home')}
+        onBack={() => goBack('home')}
         backLabel="Back to Explore"
       />
 

@@ -15,7 +15,7 @@ export function SearchView() {
     addRecentSearch,
     removeRecentSearch,
     clearRecentSearches,
-    navigate,
+    goBack,
     openDetail,
   } = useApp();
 
@@ -39,7 +39,7 @@ export function SearchView() {
         <form onSubmit={handleSubmit} className="search-header__form">
           <button
             type="button"
-            onClick={() => navigate('home')}
+            onClick={() => goBack('home')}
             aria-label="Back"
             className="search-header__back"
           >

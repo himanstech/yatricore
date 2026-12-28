@@ -8,7 +8,7 @@ import { getInitials } from '@/lib/helpers';
 import './EditProfileView.css';
 
 export function EditProfileView() {
-  const { user, navigate, openAuthModal, updateUserProfile } = useApp();
+  const { user, navigate, goBack, openAuthModal, updateUserProfile } = useApp();
 
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '+91 98765 43210');
@@ -22,7 +22,7 @@ export function EditProfileView() {
       <div className="edit-profile-page">
         <SubPageHeader
           title="Edit Account Info"
-          onBack={() => navigate('profile')}
+          onBack={() => goBack('profile')}
           backLabel="Back to Profile"
         />
         <div className="edit-profile-container">
@@ -70,7 +70,7 @@ export function EditProfileView() {
     <div className="edit-profile-page">
       <SubPageHeader
         title="Edit Account Info"
-        onBack={() => navigate('profile')}
+        onBack={() => goBack('profile')}
         backLabel="Back to Profile"
       />
 
@@ -162,7 +162,7 @@ export function EditProfileView() {
         <div className="edit-actions">
           <button
             type="button"
-            onClick={() => navigate('profile')}
+            onClick={() => goBack('profile')}
             className="edit-btn-cancel"
           >
             Cancel

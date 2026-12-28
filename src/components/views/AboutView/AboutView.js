@@ -45,13 +45,13 @@ const PILLARS = [
 ];
 
 export function AboutView() {
-  const { navigate, openCategoryPage, selectMood } = useApp();
+  const { goBack, openCategoryPage, selectMood } = useApp();
 
   return (
     <div className="about-page">
       <SubPageHeader
         title="About us"
-        onBack={() => navigate('home')}
+        onBack={() => goBack('home')}
         backLabel="Back to Home"
       />
 

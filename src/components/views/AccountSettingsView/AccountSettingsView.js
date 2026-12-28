@@ -6,13 +6,13 @@ import { useApp } from '@/context/AppContext';
 import './AccountSettingsView.css';
 
 export function AccountSettingsView() {
-  const { navigate, openDeleteModal } = useApp();
+  const { navigate, goBack, openDeleteModal } = useApp();
 
   return (
     <div className="acc-settings-page">
       <SubPageHeader
         title="Account Settings"
-        onBack={() => navigate('profile')}
+        onBack={() => goBack('profile')}
         backLabel="Back to Profile"
       />
 

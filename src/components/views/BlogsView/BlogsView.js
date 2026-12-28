@@ -1,20 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Search, Share2 } from 'lucide-react';
+import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import { BLOG_CATEGORIES, BLOG_POSTS } from '@/lib/data';
 import './BlogsView.css';
 
+const BLOGS_STEP = 6;
+
 export function BlogsView() {
-  const { navigate, openDetail, openCategoryPage, showToast, scrollerRef } =
+  const { goBack, openDetail, openCategoryPage, showToast, scrollerRef } =
     useApp();
 
   const [mode, setMode] = useState('listing');
   const [selectedPostId, setSelectedPostId] = useState('post-1');
   const [category, setCategory] = useState('All Stories');
   const [query, setQuery] = useState('');
+  const [visiblePosts, setVisiblePosts] = useState(BLOGS_STEP);
+
+  useEffect(() => {
+    setVisiblePosts(BLOGS_STEP);
+  }, [category, query]);
 
   const scrollTop = () => {
     if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
@@ -296,13 +304,15 @@ export function BlogsView() {
 
   const featured = filtered.find((p) => p.featured) || filtered[0] || null;
   const gridPosts = featured ? filtered.filter((p) => p.id !== featured.id) : [];
+  const shownGridCount = Math.min(visiblePosts, gridPosts.length);
+  const visibleGridPosts = gridPosts.slice(0, shownGridCount);
 
   return (
     <div className="blog-page">
       <SubPageHeader
         title="Blogs"
         subtitle="Travel stories, guides & weekend inspiration"
-        onBack={() => navigate('home')}
+        onBack={() => goBack('home')}
         backLabel="Back to Explore"
       />
 
@@ -414,45 +424,56 @@ export function BlogsView() {
               </article>
             )}
 
-            {gridPosts.length > 0 && (
-              <div className="blog-grid">
-                {gridPosts.map((post) => (
-                  <article
-                    key={post.id}
-                    onClick={() => openPost(post.id)}
-                    className="blog-card"
-                  >
-                    <div
-                      className="blog-card__media"
-                      style={{ backgroundColor: post.fallbackColor }}
+            {visibleGridPosts.length > 0 && (
+              <>
+                <div className="blog-grid">
+                  {visibleGridPosts.map((post) => (
+                    <article
+                      key={post.id}
+                      onClick={() => openPost(post.id)}
+                      className="blog-card fade-in"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={post.coverImage}
-                        alt={post.coverAlt}
-                        className="blog-card__img"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    </div>
-                    <div className="blog-card__body">
-                      <div className="blog-card__top">
-                        <div className="blog-card__cat">{post.category}</div>
-                        <h3 className="blog-card__title">{post.title}</h3>
-                        <p className="blog-card__excerpt">{post.excerpt}</p>
+                      <div
+                        className="blog-card__media"
+                        style={{ backgroundColor: post.fallbackColor }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={post.coverImage}
+                          alt={post.coverAlt}
+                          className="blog-card__img"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
                       </div>
-                      <div className="blog-card__meta">
-                        <span className="blog-card__author">
-                          {post.author.name}
-                        </span>
-                        <span>·</span>
-                        <span className="blog-card__read">{post.readTime}</span>
+                      <div className="blog-card__body">
+                        <div className="blog-card__top">
+                          <div className="blog-card__cat">{post.category}</div>
+                          <h3 className="blog-card__title">{post.title}</h3>
+                          <p className="blog-card__excerpt">{post.excerpt}</p>
+                        </div>
+                        <div className="blog-card__meta">
+                          <span className="blog-card__author">
+                            {post.author.name}
+                          </span>
+                          <span>·</span>
+                          <span className="blog-card__read">{post.readTime}</span>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                    </article>
+                  ))}
+                </div>
+                <SeeMoreButton
+                  shownCount={shownGridCount}
+                  totalItems={gridPosts.length}
+                  step={BLOGS_STEP}
+                  onShowMore={() =>
+                    setVisiblePosts((prev) => prev + BLOGS_STEP)
+                  }
+                  onShowLess={() => setVisiblePosts(BLOGS_STEP)}
+                />
+              </>
             )}
           </>
         )}

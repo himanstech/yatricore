@@ -5,13 +5,13 @@ import { useApp } from '@/context/AppContext';
 import './TermsView.css';
 
 export function TermsView() {
-  const { navigate } = useApp();
+  const { goBack } = useApp();
   return (
     <div className="terms-page">
       <SubPageHeader
         title="Terms & Conditions"
-        onBack={() => navigate('about')}
-        backLabel="Back to About us"
+        onBack={() => goBack('profile')}
+        backLabel="Back"
       />
       <div className="terms-container">
         <div className="terms-item">

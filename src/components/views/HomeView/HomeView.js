@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Shield,
   Users,
   Zap,
@@ -244,6 +246,22 @@ export function HomeView() {
   const [activeFaqCat, setActiveFaqCat] = useState('General');
   const [openFaqIdx, setOpenFaqIdx] = useState(-1);
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [homeAllPage, setHomeAllPage] = useState(1);
+  const [homeAllPerPage, setHomeAllPerPage] = useState(8);
+  const homeAllRef = useRef(null);
+
+  useEffect(() => {
+    const updateAllPerPage = () => {
+      setHomeAllPerPage(window.innerWidth < 768 ? 6 : 8);
+    };
+    updateAllPerPage();
+    window.addEventListener('resize', updateAllPerPage);
+    return () => window.removeEventListener('resize', updateAllPerPage);
+  }, []);
+
+  useEffect(() => {
+    setHomeAllPage(1);
+  }, [homeAllFilter, location]);
 
   const activeFaqs = HOME_FAQS_BY_CATEGORY[activeFaqCat] || [];
 
@@ -430,8 +448,8 @@ export function HomeView() {
 
   const tabs = [
     { key: 'All', label: 'All events' },
-    { key: 'Group Experiences', label: 'Group experiences' },
     { key: 'Group Trips', label: 'Trips' },
+    { key: 'Group Experiences', label: 'Group experiences' },
     { key: 'Things to Do', label: 'Things to do' },
   ];
 
@@ -439,6 +457,35 @@ export function HomeView() {
     homeAllFilter === 'All'
       ? allLocEvents
       : allLocEvents.filter((e) => e.category === homeAllFilter);
+
+  const totalAllItems = gridItems.length;
+  const totalAllPages = Math.max(1, Math.ceil(totalAllItems / homeAllPerPage));
+  const safeAllPage = Math.min(Math.max(1, homeAllPage), totalAllPages);
+  const allStartIdx = (safeAllPage - 1) * homeAllPerPage;
+  const allEndIdx = Math.min(allStartIdx + homeAllPerPage, totalAllItems);
+  const allProgressPct = totalAllItems ? (allEndIdx / totalAllItems) * 100 : 0;
+  const paginatedAllItems = gridItems.slice(allStartIdx, allEndIdx);
+
+  const getPaginationItems = () => {
+    if (totalAllPages <= 5) {
+      return Array.from({ length: totalAllPages }, (_, i) => i + 1);
+    }
+    const items = [1];
+    if (safeAllPage > 3) items.push('ellipsis-start');
+    const start = Math.max(2, safeAllPage - 1);
+    const end = Math.min(totalAllPages - 1, safeAllPage + 1);
+    for (let p = start; p <= end; p++) items.push(p);
+    if (safeAllPage < totalAllPages - 2) items.push('ellipsis-end');
+    items.push(totalAllPages);
+    return items;
+  };
+
+  const handleHomeAllPageChange = (page) => {
+    const next = Math.min(Math.max(1, page), totalAllPages);
+    if (next === safeAllPage) return;
+    setHomeAllPage(next);
+    homeAllRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const renderRow = (title, items, catKey) => {
     if (!items.length) return null;
@@ -561,7 +608,7 @@ export function HomeView() {
         {renderRow(`Things to Do in ${location}`, thingsToDo, 'Things to Do')}
         {renderRow('Group Trips', groupTrips, 'Group Trips')}
 
-        <section className="home-all">
+        <section ref={homeAllRef} className="home-all">
           <h2 className="home-section__title">All events</h2>
           <div className="home-all__tabs no-scrollbar">
             {tabs.map((t) => {
@@ -570,7 +617,10 @@ export function HomeView() {
                 <button
                   key={t.key}
                   type="button"
-                  onClick={() => setHomeAllFilter(t.key)}
+                  onClick={() => {
+                    setHomeAllFilter(t.key);
+                    setHomeAllPage(1);
+                  }}
                   className={`home-all__tab ${
                     isActive ? 'home-all__tab--active' : ''
                   }`}
@@ -583,13 +633,13 @@ export function HomeView() {
           </div>
 
           <div className="home-all__grid">
-            {gridItems.map((ev) => {
+            {paginatedAllItems.map((ev) => {
               const fromPrice = getFromPrice(ev);
               return (
                 <article
                   key={ev.id}
                   onClick={() => openDetail(ev.id)}
-                  className="home-square-card"
+                  className="home-square-card fade-in"
                 >
                   <div className="home-square-card__media">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -616,6 +666,71 @@ export function HomeView() {
             })}
           </div>
 
+          {totalAllPages > 1 && (
+            <nav className="home-all__pagination" aria-label="Events pagination">
+              <div className="home-all__pagination-dock">
+                <button
+                  type="button"
+                  aria-label="Previous page"
+                  onClick={() => handleHomeAllPageChange(safeAllPage - 1)}
+                  disabled={safeAllPage <= 1}
+                  className="home-all__page-nav"
+                >
+                  <ChevronLeft size={16} strokeWidth={2.2} />
+                </button>
+                <span className="home-all__page-divider" aria-hidden="true" />
+                <div className="home-all__page-numbers">
+                  {getPaginationItems().map((item) =>
+                    typeof item === 'string' ? (
+                      <span
+                        key={item}
+                        className="home-all__page-ellipsis"
+                        aria-hidden="true"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handleHomeAllPageChange(item)}
+                        aria-label={`Page ${item}`}
+                        aria-current={item === safeAllPage ? 'page' : undefined}
+                        className={`home-all__page-num tabular-nums ${
+                          item === safeAllPage
+                            ? 'home-all__page-num--active'
+                            : ''
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+                </div>
+                <span className="home-all__page-divider" aria-hidden="true" />
+                <button
+                  type="button"
+                  aria-label="Next page"
+                  onClick={() => handleHomeAllPageChange(safeAllPage + 1)}
+                  disabled={safeAllPage >= totalAllPages}
+                  className="home-all__page-nav"
+                >
+                  <ChevronRight size={16} strokeWidth={2.2} />
+                </button>
+              </div>
+              <div className="home-all__pagination-meta">
+                <div className="home-all__progress-track" aria-hidden="true">
+                  <div
+                    className="home-all__progress-fill"
+                    style={{ width: `${allProgressPct}%` }}
+                  />
+                </div>
+                <span className="home-all__pagination-info tabular-nums">
+                  {allStartIdx + 1}–{allEndIdx} of {totalAllItems} events
+                </span>
+              </div>
+            </nav>
+          )}
         </section>
 
         {/* Why YatraCore */}

@@ -5,13 +5,13 @@ import { useApp } from '@/context/AppContext';
 import './RefundView.css';
 
 export function RefundView() {
-  const { navigate } = useApp();
+  const { goBack } = useApp();
   return (
     <div className="refund-page">
       <SubPageHeader
         title="Refund & Cancellation Policy"
-        onBack={() => navigate('about')}
-        backLabel="Back to About us"
+        onBack={() => goBack('profile')}
+        backLabel="Back"
       />
       <div className="refund-container">
         <div className="refund-item">

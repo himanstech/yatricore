@@ -17,13 +17,13 @@ import { getInitials } from '@/lib/helpers';
 import './ProfileView.css';
 
 export function ProfileView() {
-  const { user, myBookings, location, navigate, openAuthModal, signOutUser } =
+  const { user, myBookings, location, navigate, goBack, openAuthModal, signOutUser } =
     useApp();
 
   if (!user) {
     return (
       <div className="profile-page">
-        <SubPageHeader title="Profile" onBack={() => navigate('home')} />
+        <SubPageHeader title="Profile" onBack={() => goBack('home')} />
         <div className="profile-container">
           <div className="profile-empty">
             <div className="profile-empty__title">Sign in to YatraCore</div>
@@ -87,7 +87,7 @@ export function ProfileView() {
 
   return (
     <div className="profile-page">
-      <SubPageHeader title="Profile" onBack={() => navigate('home')} />
+      <SubPageHeader title="Profile" onBack={() => goBack('home')} />
 
       <div className="profile-container">
         <div className="profile-card">

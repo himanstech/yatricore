@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import './ContactView.css';
 
 export function ContactView() {
-  const { navigate } = useApp();
+  const { goBack } = useApp();
   const issues = [
     {
       title: 'Account Issues',
@@ -29,7 +29,7 @@ export function ContactView() {
     <div className="contact-page">
       <SubPageHeader
         title="Contact Our Support Team"
-        onBack={() => navigate('profile')}
+        onBack={() => goBack('profile')}
       />
       <div className="contact-container">
         <section className="contact-section">

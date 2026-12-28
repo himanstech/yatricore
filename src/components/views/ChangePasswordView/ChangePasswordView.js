@@ -7,7 +7,7 @@ import { useApp } from '@/context/AppContext';
 import './ChangePasswordView.css';
 
 export function ChangePasswordView() {
-  const { user, navigate, openAuthModal, showToast } = useApp();
+  const { user, navigate, goBack, openAuthModal, showToast } = useApp();
 
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -22,7 +22,7 @@ export function ChangePasswordView() {
       <div className="cp-page">
         <SubPageHeader
           title="Change Password"
-          onBack={() => navigate('accountSettings')}
+          onBack={() => goBack('accountSettings')}
           backLabel="Back to Account Settings"
         />
         <div className="cp-container">
@@ -71,7 +71,7 @@ export function ChangePasswordView() {
     <div className="cp-page">
       <SubPageHeader
         title="Change Password"
-        onBack={() => navigate('accountSettings')}
+        onBack={() => goBack('accountSettings')}
         backLabel="Back to Account Settings"
       />
 

@@ -15,6 +15,12 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const scrollerRef = useRef(null);
+  const historyIdxRef = useRef(0);
+  const currentNavRef = useRef({
+    view: 'home',
+    category: 'All',
+    selectedEventId: 'evt-4',
+  });
 
   const [view, setView] = useState('home');
   const [location, setLocationState] = useState('Mumbai');
@@ -70,12 +76,92 @@ export function AppProvider({ children }) {
   }, []);
 
   const navigate = useCallback(
-    (nextView) => {
+    (nextView, meta = {}) => {
+      const nextState = {
+        view: nextView,
+        category:
+          meta.category !== undefined
+            ? meta.category
+            : currentNavRef.current.category,
+        selectedEventId:
+          meta.selectedEventId !== undefined
+            ? meta.selectedEventId
+            : currentNavRef.current.selectedEventId,
+      };
+      const prev = currentNavRef.current;
+      const changed =
+        nextState.view !== prev.view ||
+        nextState.category !== prev.category ||
+        nextState.selectedEventId !== prev.selectedEventId;
+
+      if (changed && typeof window !== 'undefined') {
+        historyIdxRef.current += 1;
+        window.history.pushState(
+          { ycApp: true, idx: historyIdxRef.current, ...nextState },
+          '',
+          window.location.pathname + window.location.search
+        );
+      }
+      currentNavRef.current = nextState;
       setView(nextView);
       scrollToTop();
     },
     [scrollToTop]
   );
+
+  const goBack = useCallback(
+    (fallback = 'home') => {
+      if (typeof window !== 'undefined' && historyIdxRef.current > 0) {
+        window.history.back();
+        return;
+      }
+      navigate(fallback);
+    },
+    [navigate]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!window.history.state || !window.history.state.ycApp) {
+      window.history.replaceState(
+        { ycApp: true, idx: 0, ...currentNavRef.current },
+        '',
+        window.location.pathname + window.location.search
+      );
+      historyIdxRef.current = 0;
+    } else {
+      historyIdxRef.current = window.history.state.idx || 0;
+    }
+
+    const onPopState = (e) => {
+      const state = e.state;
+      if (state && state.ycApp) {
+        historyIdxRef.current = state.idx || 0;
+        const nextState = {
+          view: state.view || 'home',
+          category: state.category ?? 'All',
+          selectedEventId: state.selectedEventId ?? 'evt-4',
+        };
+        currentNavRef.current = nextState;
+        setCategory(nextState.category);
+        setSelectedEventId(nextState.selectedEventId);
+        setView(nextState.view);
+        scrollToTop();
+      } else {
+        historyIdxRef.current = 0;
+        currentNavRef.current = {
+          view: 'home',
+          category: currentNavRef.current.category,
+          selectedEventId: currentNavRef.current.selectedEventId,
+        };
+        setView('home');
+        scrollToTop();
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [scrollToTop]);
 
   const setLocation = useCallback((city) => {
     setLocationState(city);
@@ -84,11 +170,12 @@ export function AppProvider({ children }) {
 
   const openCategoryPage = useCallback(
     (cat) => {
-      setCategory(cat || 'All');
+      const nextCat = cat || 'All';
+      setCategory(nextCat);
       setSubcategory('All');
       setCatPage(1);
       setCatBannerIndex(0);
-      navigate('category');
+      navigate('category', { category: nextCat });
     },
     [navigate]
   );
@@ -103,7 +190,7 @@ export function AppProvider({ children }) {
       setDetailTab('overview');
       setOpenItineraryIdx(0);
       setOpenFaqIdx(0);
-      navigate('detail');
+      navigate('detail', { selectedEventId: eventId });
     },
     [navigate]
   );
@@ -498,6 +585,7 @@ export function AppProvider({ children }) {
         setResetEmail,
         setCustomTripPreviewOpen,
         navigate,
+        goBack,
         openCategoryPage,
         openDetail,
         selectMood,

@@ -5,13 +5,13 @@ import { useApp } from '@/context/AppContext';
 import './PrivacyView.css';
 
 export function PrivacyView() {
-  const { navigate } = useApp();
+  const { goBack } = useApp();
   return (
     <div className="privacy-page">
       <SubPageHeader
         title="Privacy Policy"
-        onBack={() => navigate('about')}
-        backLabel="Back to About us"
+        onBack={() => goBack('profile')}
+        backLabel="Back"
       />
       <div className="privacy-container">
         <div className="privacy-item">

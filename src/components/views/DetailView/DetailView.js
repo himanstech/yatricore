@@ -30,6 +30,7 @@ export function DetailView({ headerMode = 'top' }) {
     paxCount,
     user,
     navigate,
+    goBack,
     shareEvent,
     proceedToCheckout,
     scrollerRef,
@@ -246,8 +247,8 @@ export function DetailView({ headerMode = 'top' }) {
           <div className="detail-topbar__inner">
             <button
               type="button"
-              onClick={() => navigate('home')}
-              aria-label="Back to Explore"
+              onClick={() => goBack('home')}
+              aria-label="Back"
               className="detail-topbar__btn"
             >
               <ChevronLeft size={20} strokeWidth={2.5} />

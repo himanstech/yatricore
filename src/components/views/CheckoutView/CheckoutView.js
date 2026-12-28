@@ -25,7 +25,7 @@ export function CheckoutView() {
     updateTicketQty,
     summaryOpen,
     setSummaryOpen,
-    navigate,
+    goBack,
     openAuthModal,
     completeCheckoutBooking,
   } = useApp();
@@ -90,7 +90,7 @@ export function CheckoutView() {
       <SubPageHeader
         title="Checkout"
         subtitle={`Review ${isTrip ? 'tour' : isThingToDo ? 'activity' : 'event'} & confirm booking`}
-        onBack={() => navigate('detail')}
+        onBack={() => goBack('detail')}
         backLabel="Back to event"
       />
 
