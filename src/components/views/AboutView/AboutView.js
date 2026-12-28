@@ -51,8 +51,8 @@ export function AboutView() {
     <div className="about-page">
       <SubPageHeader
         title="About us"
-        onBack={() => navigate('profile')}
-        backLabel="Back to Profile"
+        onBack={() => navigate('home')}
+        backLabel="Back to Home"
       />
 
       {/* Hero Section */}

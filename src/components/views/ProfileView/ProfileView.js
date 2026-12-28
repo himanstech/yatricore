@@ -1,13 +1,11 @@
 'use client';
 
 import {
-  BookOpen,
   Calendar,
   ChevronRight,
   FileText,
   HelpCircle,
   IndianRupee,
-  Info,
   Mail,
   Pencil,
   Settings,
@@ -57,13 +55,6 @@ export function ProfileView() {
           Icon: Settings,
           action: () => navigate('accountSettings'),
         },
-      ],
-    },
-    {
-      badge: 'Discover',
-      items: [
-        { label: 'About Us', Icon: Info, action: () => navigate('about') },
-        { label: 'Blogs', Icon: BookOpen, action: () => navigate('blogs') },
       ],
     },
     {
