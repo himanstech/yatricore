@@ -378,6 +378,51 @@ export function AppProvider({ children }) {
     showToast('Account Deleted', 'Your YatraCore account has been permanently deleted.', 'info');
   }, [navigate, showToast]);
 
+  const requestBookingCancellation = useCallback(
+    (bookingId, { reason, note }) => {
+      const requestId = 'CNL-' + Math.floor(10000 + Math.random() * 90000);
+      const requestedAt = new Date().toISOString();
+      const cancelRequest = { requestId, reason, note, requestedAt };
+
+      setMyBookings((prev) =>
+        prev.map((b) =>
+          b.id === bookingId
+            ? { ...b, status: 'Cancellation Requested', cancelRequest }
+            : b
+        )
+      );
+      console.info('POST /api/bookings/cancel-request ->', {
+        bookingId,
+        ...cancelRequest,
+      });
+      showToast(
+        'Cancellation Requested',
+        `Request ${requestId} submitted for ${bookingId}.`,
+        'info'
+      );
+      return cancelRequest;
+    },
+    [showToast]
+  );
+
+  const withdrawCancellationRequest = useCallback(
+    (bookingId) => {
+      setMyBookings((prev) =>
+        prev.map((b) =>
+          b.id === bookingId
+            ? { ...b, status: 'Confirmed', cancelRequest: null }
+            : b
+        )
+      );
+      showToast(
+        'Request Withdrawn',
+        `Your booking ${bookingId} remains confirmed.`,
+        'success'
+      );
+    },
+    [showToast]
+  );
+
   const addRecentSearch = useCallback((raw) => {
     const q = raw.trim();
     if (!q) return;
@@ -592,6 +637,8 @@ export function AppProvider({ children }) {
         proceedToCheckout,
         updateTicketQty,
         completeCheckoutBooking,
+        requestBookingCancellation,
+        withdrawCancellationRequest,
         shareEvent,
         onProfileClick,
         openAuthModal,

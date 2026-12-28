@@ -86,6 +86,16 @@
   color: var(--color-emerald-soft);
 }
 
+.booking-card__status--pending {
+  background-color: rgba(251, 191, 36, 0.14);
+  color: var(--color-amber);
+}
+
+.booking-card__status--cancelled {
+  background-color: rgba(244, 63, 94, 0.14);
+  color: var(--color-rose-soft);
+}
+
 .booking-card__status--past {
   background-color: rgba(51, 65, 85, 0.6);
   color: var(--color-slate-300);
@@ -108,14 +118,56 @@
   color: var(--color-slate-400);
 }
 
+.booking-cancel-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.booking-cancel-note__icon {
+  color: var(--color-amber);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.booking-cancel-note__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.booking-cancel-note__title {
+  font-weight: 700;
+  color: var(--color-amber-soft);
+}
+
+.booking-cancel-note__sub {
+  color: var(--color-slate-300);
+}
+
 .booking-card__footer {
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--color-border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   font-size: 12px;
   font-weight: 700;
+}
+
+.booking-card__paid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .booking-card__label {
@@ -123,6 +175,43 @@
 }
 
 .booking-card__amount {
+  color: var(--color-white);
+  font-size: 14px;
+}
+
+.booking-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.booking-action-btn--cancel {
+  color: var(--color-rose-soft);
+  background-color: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.booking-action-btn--cancel:hover {
+  background-color: rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: var(--color-white);
+}
+
+.booking-action-btn--withdraw {
+  color: var(--color-slate-200);
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-border);
+}
+
+.booking-action-btn--withdraw:hover {
+  border-color: var(--color-pink);
   color: var(--color-white);
 }
 

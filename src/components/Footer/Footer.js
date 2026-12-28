@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import './Footer.css';
 
 export function Footer() {
-  const { openCategoryPage, selectMood, navigate, showToast } = useApp();
+  const { openCategoryPage, selectMood, navigate } = useApp();
 
   return (
     <footer className="site-footer">
@@ -110,21 +110,6 @@ export function Footer() {
                   className="footer-col__link"
                 >
                   Plan a Custom Trip
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    showToast(
-                      'Host Onboarding',
-                      'Launch your own experience coming soon!',
-                      'info'
-                    )
-                  }
-                  className="footer-col__link"
-                >
-                  Launch Your Experience
                 </button>
               </li>
             </ul>

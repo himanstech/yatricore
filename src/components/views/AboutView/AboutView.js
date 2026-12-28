@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import {
   Compass,
   Star,
@@ -11,11 +12,49 @@ import { useApp } from '@/context/AppContext';
 import './AboutView.css';
 
 const STATS = [
-  { value: '12,000+', label: 'Happy Travelers' },
-  { value: '250+', label: 'Curated Trips' },
-  { value: '4 Cities', label: 'Active Hubs' },
-  { value: '4.9 ★', label: 'Avg. Experience Rating' },
+  { target: 12000, suffix: '+', label: 'Happy Travelers', duration: 1400 },
+  { target: 250, suffix: '+', label: 'Curated Trips', duration: 1200 },
+  { target: 4, suffix: ' Cities', label: 'Active Hubs', duration: 900 },
+  { target: 2400, suffix: '+', label: 'Verified Reviews', duration: 1300 },
 ];
+
+function StatCounter({ target, suffix, duration = 1200, start }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!start) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setCount(target);
+      return;
+    }
+
+    let rafId;
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.round(eased * target));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [duration, start, target]);
+
+  return (
+    <>
+      {count.toLocaleString('en-US')}
+      {suffix}
+    </>
+  );
+}
 
 const PILLARS = [
   {
@@ -46,6 +85,27 @@ const PILLARS = [
 
 export function AboutView() {
   const { goBack, openCategoryPage, selectMood } = useApp();
+  const statsRef = useRef(null);
+  const [statsVisible, setStatsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = statsRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setStatsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setStatsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="about-page">
@@ -85,10 +145,17 @@ export function AboutView() {
 
       <div className="about-container">
         {/* Stats Strip */}
-        <section className="about-stats">
+        <section ref={statsRef} className="about-stats">
           {STATS.map((s) => (
             <div key={s.label} className="about-stat">
-              <div className="about-stat__value">{s.value}</div>
+              <div className="about-stat__value tabular-nums">
+                <StatCounter
+                  target={s.target}
+                  suffix={s.suffix}
+                  duration={s.duration}
+                  start={statsVisible}
+                />
+              </div>
               <div className="about-stat__label">{s.label}</div>
             </div>
           ))}

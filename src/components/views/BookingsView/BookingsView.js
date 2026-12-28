@@ -1,12 +1,23 @@
 'use client';
 
+import { useState } from 'react';
+import { Clock, RotateCcw } from 'lucide-react';
+import { CancelBookingModal } from '@/components/CancelBookingModal/CancelBookingModal';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import { fmtDate, inr } from '@/lib/helpers';
 import './BookingsView.css';
 
 export function BookingsView() {
-  const { myBookings, bookingTab, setBookingTab, navigate, goBack } = useApp();
+  const {
+    myBookings,
+    bookingTab,
+    setBookingTab,
+    navigate,
+    goBack,
+    withdrawCancellationRequest,
+  } = useApp();
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -53,35 +64,94 @@ export function BookingsView() {
 
         {list.length > 0 ? (
           <div className="bookings-list">
-            {list.map((b) => (
-              <div key={b.id} className="booking-card">
-                <div className="booking-card__top">
-                  <span className="booking-card__id">{b.id}</span>
-                  <span
-                    className={`booking-card__status ${
-                      bookingTab === 'upcoming'
-                        ? 'booking-card__status--upcoming'
-                        : 'booking-card__status--past'
-                    }`}
-                  >
-                    {bookingTab === 'upcoming'
-                      ? b.status || 'Confirmed'
-                      : 'Completed'}
-                  </span>
+            {list.map((b) => {
+              const isUpcoming = bookingTab === 'upcoming';
+              const isCancelPending = b.status === 'Cancellation Requested';
+              const isCancelled = b.status === 'Cancelled';
+              const statusClass = !isUpcoming
+                ? 'booking-card__status--past'
+                : isCancelled
+                  ? 'booking-card__status--cancelled'
+                  : isCancelPending
+                    ? 'booking-card__status--pending'
+                    : 'booking-card__status--upcoming';
+              const statusLabel = !isUpcoming
+                ? 'Completed'
+                : isCancelPending
+                  ? 'Cancel Requested'
+                  : b.status || 'Confirmed';
+
+              return (
+                <div key={b.id} className="booking-card">
+                  <div className="booking-card__top">
+                    <span className="booking-card__id">{b.id}</span>
+                    <span className={`booking-card__status ${statusClass}`}>
+                      {statusLabel}
+                    </span>
+                  </div>
+                  <div className="booking-card__title">{b.eventTitle}</div>
+                  <div className="booking-card__meta">
+                    {b.city} · {fmtDate(b.date)} · {String(b.pax).padStart(2, '0')}{' '}
+                    {b.pax === 1 ? 'ticket' : 'tickets'}
+                  </div>
+
+                  {isUpcoming && isCancelPending && b.cancelRequest && (
+                    <div className="booking-cancel-note">
+                      <Clock
+                        size={14}
+                        strokeWidth={2.2}
+                        className="booking-cancel-note__icon"
+                      />
+                      <div className="booking-cancel-note__body">
+                        <div className="booking-cancel-note__title">
+                          Request{' '}
+                          <span className="tabular-nums">
+                            {b.cancelRequest.requestId}
+                          </span>{' '}
+                          under review
+                        </div>
+                        <div className="booking-cancel-note__sub">
+                          Reason: {b.cancelRequest.reason}
+                          {b.cancelRequest.note
+                            ? ` — ${b.cancelRequest.note}`
+                            : ''}
+                          . Refunds take 5–7 business days once approved.
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="booking-card__footer">
+                    <div className="booking-card__paid">
+                      <span className="booking-card__label">Amount Paid</span>
+                      <span className="booking-card__amount tabular-nums">
+                        {inr(b.totalAmt)}
+                      </span>
+                    </div>
+                    {isUpcoming && !isCancelled && (
+                      isCancelPending ? (
+                        <button
+                          type="button"
+                          onClick={() => withdrawCancellationRequest(b.id)}
+                          className="booking-action-btn booking-action-btn--withdraw"
+                        >
+                          <RotateCcw size={13} strokeWidth={2.3} />
+                          <span>Withdraw</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setCancelTarget(b)}
+                          className="booking-action-btn booking-action-btn--cancel"
+                        >
+                          Request Cancellation
+                        </button>
+                      )
+                    )}
+                  </div>
                 </div>
-                <div className="booking-card__title">{b.eventTitle}</div>
-                <div className="booking-card__meta">
-                  {b.city} · {fmtDate(b.date)} · {String(b.pax).padStart(2, '0')}{' '}
-                  {b.pax === 1 ? 'ticket' : 'tickets'}
-                </div>
-                <div className="booking-card__footer">
-                  <span className="booking-card__label">Amount Paid</span>
-                  <span className="booking-card__amount tabular-nums">
-                    {inr(b.totalAmt)}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="bookings-empty">
@@ -105,6 +175,11 @@ export function BookingsView() {
           </div>
         )}
       </div>
+
+      <CancelBookingModal
+        booking={cancelTarget}
+        onClose={() => setCancelTarget(null)}
+      />
     </div>
   );
 }
