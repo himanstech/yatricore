@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { useApp } from '@/context/AppContext';
 import {
@@ -16,7 +15,7 @@ import './CategoryView.css';
 
 const ITEMS_STEP = 6;
 
-export function CategoryView({ headerMode = 'top' }) {
+export function CategoryView() {
   const {
     events,
     category,
@@ -26,7 +25,6 @@ export function CategoryView({ headerMode = 'top' }) {
     search,
     catBannerIndex,
     setCatBannerIndex,
-    goBack,
     openDetail,
   } = useApp();
 
@@ -70,12 +68,6 @@ export function CategoryView({ headerMode = 'top' }) {
   const activeBannerIdx = bannerSlides.length
     ? catBannerIndex % bannerSlides.length
     : 0;
-  const bannerTitle =
-    cat === 'All'
-      ? `All Events in ${location}`
-      : cat === 'Group Trips'
-        ? 'Group Trips'
-        : `${cat} in ${location}`;
 
   const totalItems = filtered.length;
   const shownCount = Math.min(visibleCount, totalItems);
@@ -85,25 +77,6 @@ export function CategoryView({ headerMode = 'top' }) {
     <div className="cat-page">
       {bannerSlides.length > 0 && (
         <div className="cat-banner">
-          <div id="cat-top-bar" className={`cat-topbar cat-topbar--${headerMode}`}>
-            <div className="cat-topbar__inner">
-              <button
-                type="button"
-                onClick={() => goBack('home')}
-                aria-label="Back to Explore"
-                className="cat-topbar__back"
-              >
-                <ChevronLeft size={16} strokeWidth={2.5} />
-              </button>
-              <div className="cat-topbar__text">
-                <div className="cat-topbar__title">{bannerTitle}</div>
-                {cat !== 'Group Trips' && (
-                  <div className="cat-topbar__city">{location}</div>
-                )}
-              </div>
-            </div>
-          </div>
-
           {bannerSlides.map((s, idx) => {
             const fromPrice = getFromPrice(s);
             return (

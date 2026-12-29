@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { REMEMBER_EMAIL_KEY } from '@/lib/api';
+import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 import './AuthModal.css';
 
 export function AuthModal() {
@@ -23,6 +25,7 @@ export function AuthModal() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [forgotInput, setForgotInput] = useState(resetEmail);
   const [otp, setOtp] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -34,12 +37,23 @@ export function AuthModal() {
   const [showNewPw, setShowNewPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
 
+  useBodyScrollLock(authModalOpen);
+
   useEffect(() => {
     setForgotInput(resetEmail);
     setResetError('');
     setShowAuthPw(false);
     setShowNewPw(false);
     setShowConfirmPw(false);
+    if (authModalOpen && authMode === 'login' && typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem(REMEMBER_EMAIL_KEY);
+        if (saved) {
+          setEmail((prev) => prev || saved);
+          setRememberMe(true);
+        }
+      } catch {}
+    }
   }, [authMode, authModalOpen, resetEmail]);
 
   if (!authModalOpen) return null;
@@ -125,9 +139,18 @@ export function AuthModal() {
           phone: phone.trim(),
           password,
         })
-      : await loginUser(trimmedEmail, password);
+      : await loginUser(trimmedEmail, password, rememberMe);
     setSubmitting(false);
-    if (!res.ok) setResetError(res.error);
+    if (!res.ok) {
+      setResetError(res.error);
+      return;
+    }
+    if (!isReg && typeof window !== 'undefined') {
+      try {
+        if (rememberMe) window.localStorage.setItem(REMEMBER_EMAIL_KEY, trimmedEmail);
+        else window.localStorage.removeItem(REMEMBER_EMAIL_KEY);
+      } catch {}
+    }
   };
 
   return (
@@ -294,7 +317,7 @@ export function AuthModal() {
                     type="email"
                     required
                     inputMode="email"
-                    autoComplete="email"
+                    autoComplete={isReg ? 'email' : 'username'}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
@@ -336,6 +359,17 @@ export function AuthModal() {
                     </button>
                   </div>
                 </div>
+                {!isReg && (
+                  <label className="auth-remember">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="auth-remember__check"
+                    />
+                    <span>Remember me</span>
+                  </label>
+                )}
               </>
             )}
           </div>

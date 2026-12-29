@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
 import './SearchView.css';
@@ -123,14 +123,6 @@ export function SearchView() {
     <div className="search-page">
       <div className="search-header">
         <form onSubmit={handleSubmit} className="search-header__form">
-          <button
-            type="button"
-            onClick={() => goBack('home')}
-            aria-label="Back"
-            className="search-header__back"
-          >
-            <ChevronLeft size={16} strokeWidth={2.5} />
-          </button>
           <div className="search-header__input-wrap">
             <Search size={15} className="search-header__icon" />
             <input

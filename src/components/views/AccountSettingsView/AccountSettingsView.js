@@ -6,7 +6,7 @@ import { useApp } from '@/context/AppContext';
 import './AccountSettingsView.css';
 
 export function AccountSettingsView() {
-  const { navigate, goBack, openDeleteModal } = useApp();
+  const { goBack, openDeleteModal, openChangePasswordModal } = useApp();
 
   return (
     <div className="acc-settings-page">
@@ -20,7 +20,7 @@ export function AccountSettingsView() {
         <div className="acc-settings-list">
           <button
             type="button"
-            onClick={() => navigate('changePassword')}
+            onClick={openChangePasswordModal}
             className="acc-settings-row"
           >
             <span className="acc-settings-row__left">

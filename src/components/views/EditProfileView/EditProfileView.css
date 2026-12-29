@@ -170,13 +170,23 @@
 
 .edit-actions {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+
+@media (min-width: 400px) {
+  .edit-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
 }
 
 .edit-btn-cancel {
-  flex: 1;
+  width: 100%;
   height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
   border-radius: 9999px;
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -191,8 +201,10 @@
 }
 
 .edit-btn-save {
-  flex: 1;
+  width: 100%;
   height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
   border-radius: 9999px;
   background-color: var(--color-pink);
   font-size: 12px;
@@ -204,4 +216,12 @@
 
 .edit-btn-save:hover {
   background-color: var(--color-pink-hover);
+}
+
+@media (min-width: 400px) {
+  .edit-btn-cancel,
+  .edit-btn-save {
+    flex: 1;
+    width: auto;
+  }
 }

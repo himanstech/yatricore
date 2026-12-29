@@ -14,17 +14,17 @@ export function BlogsView() {
     blogs: BLOG_POSTS,
     blogCategories,
     catalogLoading,
+    selectedBlogId,
+    navigate,
     goBack,
     openDetail,
     openCategoryPage,
     showToast,
-    scrollerRef,
   } = useApp();
 
   const categoryOptions = ['All Stories', ...(blogCategories || [])];
 
-  const [mode, setMode] = useState('listing');
-  const [selectedPostId, setSelectedPostId] = useState('');
+  const mode = selectedBlogId ? 'single' : 'listing';
   const [category, setCategory] = useState('All Stories');
   const [query, setQuery] = useState('');
   const [visiblePosts, setVisiblePosts] = useState(BLOGS_STEP);
@@ -33,27 +33,18 @@ export function BlogsView() {
     setVisiblePosts(BLOGS_STEP);
   }, [category, query]);
 
-  const scrollTop = () => {
-    if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
-  };
-
   const openPost = (postId) => {
-    setSelectedPostId(postId);
-    setMode('single');
-    scrollTop();
+    navigate('blogs', { selectedBlogId: postId });
   };
 
   const backToListing = () => {
-    setMode('listing');
-    scrollTop();
+    navigate('blogs', { selectedBlogId: '' });
   };
 
   const handleTagClick = (tag) => {
     setQuery(tag.replace('#', ''));
     setCategory('All Stories');
-    setMode('listing');
-    scrollTop();
+    navigate('blogs', { selectedBlogId: '' });
   };
 
   const handleShare = () => {
@@ -75,7 +66,8 @@ export function BlogsView() {
 
   if (mode === 'single') {
     const post =
-      BLOG_POSTS.find((p) => p.id === selectedPostId) || BLOG_POSTS[0];
+      BLOG_POSTS.find((p) => p.id === selectedBlogId || p.slug === selectedBlogId) ||
+      BLOG_POSTS[0];
     if (!post) {
       return (
         <div className="blog-page">

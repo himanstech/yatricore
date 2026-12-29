@@ -223,19 +223,23 @@ function buildAppUrl(navState) {
   if ((navState.view === 'detail' || navState.view === 'checkout') && navState.selectedEventId) {
     params.set('id', navState.selectedEventId);
   }
+  if (navState.view === 'blogs' && navState.selectedBlogId) {
+    params.set('post', navState.selectedBlogId);
+  }
   return `${pathname}?${params.toString()}`;
 }
 
 function parseAppUrl() {
   if (typeof window === 'undefined') {
-    return { view: 'home', category: 'All', selectedEventId: '' };
+    return { view: 'home', category: 'All', selectedEventId: '', selectedBlogId: '' };
   }
   const params = new URLSearchParams(window.location.search);
   const rawView = params.get('view') || 'home';
   const view = VALID_VIEWS.has(rawView) ? rawView : 'home';
   const category = params.get('cat') || 'All';
   const selectedEventId = params.get('id') || '';
-  return { view, category, selectedEventId };
+  const selectedBlogId = params.get('post') || '';
+  return { view, category, selectedEventId, selectedBlogId };
 }
 
 export function AppProvider({
@@ -243,10 +247,12 @@ export function AppProvider({
   initialView = 'home',
   initialCategory = 'All',
   initialEventId = '',
+  initialBlogId = '',
 }) {
   const safeInitialView = VALID_VIEWS.has(initialView) ? initialView : 'home';
   const safeInitialCategory = initialCategory || 'All';
   const safeInitialEventId = initialEventId || '';
+  const safeInitialBlogId = initialBlogId || '';
 
   const scrollerRef = useRef(null);
   const hasHydratedRef = useRef(false);
@@ -255,6 +261,7 @@ export function AppProvider({
     view: safeInitialView,
     category: safeInitialCategory,
     selectedEventId: safeInitialEventId,
+    selectedBlogId: safeInitialBlogId,
   });
 
   const [view, setView] = useState(safeInitialView);
@@ -269,10 +276,12 @@ export function AppProvider({
   const [heroIndex, setHeroIndex] = useState(0);
   const [catBannerIndex, setCatBannerIndex] = useState(0);
   const [selectedEventId, setSelectedEventId] = useState(safeInitialEventId);
+  const [selectedBlogId, setSelectedBlogId] = useState(safeInitialBlogId);
   const [pendingCheckoutEventId, setPendingCheckoutEventId] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [ticketQty, setTicketQty] = useState(1);
   const [paxCount, setPaxCount] = useState(1);
@@ -336,12 +345,19 @@ export function AppProvider({
           meta.selectedEventId !== undefined
             ? meta.selectedEventId
             : currentNavRef.current.selectedEventId,
+        selectedBlogId:
+          meta.selectedBlogId !== undefined
+            ? meta.selectedBlogId
+            : nextView === 'blogs'
+            ? ''
+            : currentNavRef.current.selectedBlogId,
       };
       const prev = currentNavRef.current;
       const changed =
         nextState.view !== prev.view ||
         nextState.category !== prev.category ||
-        nextState.selectedEventId !== prev.selectedEventId;
+        nextState.selectedEventId !== prev.selectedEventId ||
+        nextState.selectedBlogId !== prev.selectedBlogId;
 
       if (changed && typeof window !== 'undefined') {
         historyIdxRef.current += 1;
@@ -355,6 +371,9 @@ export function AppProvider({
         setSearch('');
       }
       currentNavRef.current = nextState;
+      setCategory(nextState.category);
+      setSelectedEventId(nextState.selectedEventId);
+      setSelectedBlogId(nextState.selectedBlogId);
       setView(nextView);
       scrollToTop();
     },
@@ -564,6 +583,7 @@ export function AppProvider({
               : fromUrl.view,
             category: window.history.state.category ?? fromUrl.category,
             selectedEventId: window.history.state.selectedEventId ?? fromUrl.selectedEventId,
+            selectedBlogId: window.history.state.selectedBlogId ?? fromUrl.selectedBlogId,
           }
         : fromUrl;
 
@@ -576,6 +596,7 @@ export function AppProvider({
     currentNavRef.current = initialState;
     setCategory(initialState.category);
     setSelectedEventId(initialState.selectedEventId);
+    setSelectedBlogId(initialState.selectedBlogId);
     setView(initialState.view);
 
     window.history.replaceState(
@@ -593,6 +614,7 @@ export function AppProvider({
           view: VALID_VIEWS.has(state.view) ? state.view : fallbackUrl.view,
           category: state.category ?? fallbackUrl.category,
           selectedEventId: state.selectedEventId ?? fallbackUrl.selectedEventId,
+          selectedBlogId: state.selectedBlogId ?? fallbackUrl.selectedBlogId,
         };
         if (currentNavRef.current.view === 'search' && nextState.view !== 'search') {
           setSearch('');
@@ -600,6 +622,7 @@ export function AppProvider({
         currentNavRef.current = nextState;
         setCategory(nextState.category);
         setSelectedEventId(nextState.selectedEventId);
+        setSelectedBlogId(nextState.selectedBlogId);
         setView(nextState.view);
         scrollToTop();
       } else {
@@ -610,6 +633,7 @@ export function AppProvider({
         currentNavRef.current = fallbackUrl;
         setCategory(fallbackUrl.category);
         setSelectedEventId(fallbackUrl.selectedEventId);
+        setSelectedBlogId(fallbackUrl.selectedBlogId);
         setView(fallbackUrl.view);
         scrollToTop();
       }
@@ -693,6 +717,9 @@ export function AppProvider({
 
   const openDeleteModal = useCallback(() => setDeleteModalOpen(true), []);
   const closeDeleteModal = useCallback(() => setDeleteModalOpen(false), []);
+
+  const openChangePasswordModal = useCallback(() => setChangePasswordModalOpen(true), []);
+  const closeChangePasswordModal = useCallback(() => setChangePasswordModalOpen(false), []);
 
   const proceedToCheckoutWithUser = useCallback(
     (eventId, activeUser) => {
@@ -802,8 +829,8 @@ export function AppProvider({
   }, [navigate, openAuthModal, user]);
 
   const finishAuthSuccess = useCallback(
-    async (nextUser, token, mode) => {
-      if (token) setUserToken(token);
+    async (nextUser, token, mode, remember = true) => {
+      if (token) setUserToken(token, remember);
       setUser(nextUser);
       setCheckoutContact((prev) => ({
         ...prev,
@@ -834,11 +861,11 @@ export function AppProvider({
   );
 
   const loginUser = useCallback(
-    async (email, password) => {
+    async (email, password, remember = true) => {
       try {
         const res = await authApi.login(email, password);
         const nextUser = normalizeUser(res?.user);
-        await finishAuthSuccess(nextUser, res?.token, 'login');
+        await finishAuthSuccess(nextUser, res?.token, 'login', remember);
         return { ok: true };
       } catch (err) {
         return { ok: false, error: err.message || 'Login failed.' };
@@ -907,7 +934,10 @@ export function AppProvider({
           res?.message || 'Your account password has been changed successfully.',
           'success'
         );
-        navigate('accountSettings');
+        setChangePasswordModalOpen(false);
+        if (currentNavRef.current.view === 'changePassword') {
+          navigate('accountSettings');
+        }
         return { ok: true };
       } catch (err) {
         return { ok: false, error: err.message || 'Password update failed.' };
@@ -1306,10 +1336,12 @@ export function AppProvider({
         heroIndex,
         catBannerIndex,
         selectedEventId,
+        selectedBlogId,
         pendingCheckoutEventId,
         authModalOpen,
         authMode,
         deleteModalOpen,
+        changePasswordModalOpen,
         resetEmail,
         ticketQty,
         paxCount,
@@ -1382,6 +1414,8 @@ export function AppProvider({
         closeAuthModal,
         openDeleteModal,
         closeDeleteModal,
+        openChangePasswordModal,
+        closeChangePasswordModal,
         loginUser,
         registerUser,
         forgotPasswordRequest,

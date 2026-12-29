@@ -3,21 +3,35 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, '');
 
 export const USER_TOKEN_KEY = 'yc_user_token';
+export const REMEMBER_EMAIL_KEY = 'yc_remember_email';
 
 export function getUserToken() {
   if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(USER_TOKEN_KEY);
+    return (
+      window.localStorage.getItem(USER_TOKEN_KEY) ||
+      window.sessionStorage.getItem(USER_TOKEN_KEY)
+    );
   } catch {
     return null;
   }
 }
 
-export function setUserToken(token) {
+export function setUserToken(token, remember = true) {
   if (typeof window === 'undefined') return;
   try {
-    if (token) window.localStorage.setItem(USER_TOKEN_KEY, token);
-    else window.localStorage.removeItem(USER_TOKEN_KEY);
+    if (token) {
+      if (remember) {
+        window.localStorage.setItem(USER_TOKEN_KEY, token);
+        window.sessionStorage.removeItem(USER_TOKEN_KEY);
+      } else {
+        window.sessionStorage.setItem(USER_TOKEN_KEY, token);
+        window.localStorage.removeItem(USER_TOKEN_KEY);
+      }
+    } else {
+      window.localStorage.removeItem(USER_TOKEN_KEY);
+      window.sessionStorage.removeItem(USER_TOKEN_KEY);
+    }
   } catch {}
 }
 

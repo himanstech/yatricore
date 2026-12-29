@@ -263,7 +263,6 @@
 
 .app-main {
   flex: 1;
-  overflow-y: auto;
   background-color: var(--color-bg-dark);
   color: var(--color-white);
 }

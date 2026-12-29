@@ -11,6 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import { AuthModal } from '@/components/AuthModal/AuthModal';
+import { ChangePasswordModal } from '@/components/ChangePasswordModal/ChangePasswordModal';
 import { DeleteAccountModal } from '@/components/DeleteAccountModal/DeleteAccountModal';
 import { Footer } from '@/components/Footer/Footer';
 import { ToastContainer } from '@/components/ToastContainer/ToastContainer';
@@ -75,7 +76,7 @@ export function AppShell() {
       }
 
       const scrollPct = maxScroll > 0 ? currentY / maxScroll : 0;
-      setShowBottomBar(scrollPct >= 0.07);
+      setShowBottomBar(scrollPct >= 0.02);
 
       lastScrollYRef.current = currentY;
     };
@@ -407,6 +408,7 @@ export function AppShell() {
       </div>
 
       <AuthModal />
+      <ChangePasswordModal />
       <DeleteAccountModal />
     </>
   );

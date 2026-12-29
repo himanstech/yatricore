@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 import './DeleteAccountModal.css';
 
 export function DeleteAccountModal() {
   const { deleteModalOpen, closeDeleteModal, deleteUserAccount } = useApp();
   const [confirmText, setConfirmText] = useState('');
+
+  useBodyScrollLock(deleteModalOpen);
 
   useEffect(() => {
     if (deleteModalOpen) setConfirmText('');

@@ -14,6 +14,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 0;
+  overscroll-behavior: contain;
 }
 
 @media (min-width: 640px) {
@@ -291,4 +292,23 @@
 
 .auth-link--bold {
   font-weight: 700;
+}
+
+.auth-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-slate-300);
+  cursor: pointer;
+  user-select: none;
+  width: fit-content;
+}
+
+.auth-remember__check {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-pink);
+  cursor: pointer;
 }

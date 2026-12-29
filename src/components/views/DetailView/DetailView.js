@@ -251,6 +251,7 @@ export function DetailView({ headerMode = 'top' }) {
             e.currentTarget.src = getPlaceholderImg(ev.title, '1600x1000');
           }}
         />
+        <div className="detail-hero__scrim" />
 
         <div className="detail-hero__content">
           <div className="detail-hero__meta">
