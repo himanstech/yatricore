@@ -488,12 +488,13 @@ export function HomeView() {
     homeAllRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const renderRow = (title, items, catKey) => {
+  const renderRow = (title, subtitle, items, catKey) => {
     if (!items.length) return null;
     return (
       <section className="home-section">
         <SectionHeading
           title={title}
+          subtitle={subtitle}
           actionLabel="See all →"
           onAction={() => openCategoryPage(catKey)}
         />
@@ -584,7 +585,10 @@ export function HomeView() {
 
       <div className="home-container">
         <section className="home-section">
-          <SectionHeading title="What are you in the mood for?" />
+          <SectionHeading
+            title="What are you in the mood for?"
+            subtitle="Pick a vibe and jump into curated trips, socials, or weekend plans."
+          />
           <div className="mood-grid">
             {MOOD_CARDS.map((m) => (
               <button
@@ -607,14 +611,28 @@ export function HomeView() {
 
         {renderRow(
           `Group Experiences in ${location}`,
+          'Social mixers, workshops, and icebreakers made for solo guests & squads.',
           groupExp,
           'Group Experiences'
         )}
-        {renderRow(`Things to Do in ${location}`, thingsToDo, 'Things to Do')}
-        {renderRow('Group Trips', groupTrips, 'Group Trips')}
+        {renderRow(
+          `Things to Do in ${location}`,
+          'Handpicked activities, food walks, and adventures around the city.',
+          thingsToDo,
+          'Things to Do'
+        )}
+        {renderRow(
+          'Group Trips',
+          'Planned weekend escapes and expeditions with verified trip captains.',
+          groupTrips,
+          'Group Trips'
+        )}
 
         <section ref={homeAllRef} className="home-all">
-          <SectionHeading title="All events" />
+          <SectionHeading
+            title="All events"
+            subtitle="Browse every upcoming departure, mixer, and activity in one place."
+          />
           <div className="home-all__tabs no-scrollbar">
             {tabs.map((t) => {
               const isActive = homeAllFilter === t.key;
@@ -744,6 +762,7 @@ export function HomeView() {
             eyebrow="Why YatraCore"
             eyebrowTone="pink"
             title="Travel safer, meet better people"
+            subtitle="Every trip and mixer is vetted for safety, comfort, and great company."
           />
 
           <div className="home-why__grid">
@@ -765,6 +784,7 @@ export function HomeView() {
             eyebrow="How it works"
             eyebrowTone="blue"
             title="From scrolling to packing in 3 steps"
+            subtitle="Simple booking, transparent pricing, and instant pass delivery."
           />
           <div className="home-how__grid">
             {HOW_IT_WORKS_STEPS.map((s) => (
@@ -799,6 +819,7 @@ export function HomeView() {
             eyebrow="Testimonials"
             eyebrowTone="pink"
             title="Loved by solo travelers & weekend squads"
+            subtitle="Real stories from guests who showed up solo and left with a crew."
           />
           <div
             ref={testimonialsRef}

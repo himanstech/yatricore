@@ -224,7 +224,7 @@ export function CheckoutView() {
         <div className="checkout-bar__inner">
           <div>
             <div className="checkout-bar__label">
-              {qtyLabel} {qty === 1 ? 'ticket' : 'tickets'} · incl. fees &amp; GST
+              {qtyLabel} {qty === 1 ? 'ticket' : 'tickets'} · incl. taxes
             </div>
             <div className="checkout-bar__price tabular-nums">
               {inr(breakdown.amountPaid)}

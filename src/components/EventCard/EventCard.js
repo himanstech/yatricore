@@ -1,12 +1,29 @@
 'use client';
 
+import { MapPin } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
+import {
+  fmtDate,
+  fmtTimeAMPM,
+  getFromPrice,
+  getPlaceholderImg,
+  inr,
+} from '@/lib/helpers';
 import './EventCard.css';
 
 export function EventCard({ ev }) {
   const { openDetail } = useApp();
   const fromPrice = getFromPrice(ev);
+
+  const highlights = ev.dayList?.length
+    ? ev.dayList.slice(0, 3).map((d, idx) => ({
+        label: d.title,
+        meta: `Day ${idx + 1}`,
+      }))
+    : (ev.inclusions || []).slice(0, 3).map((item) => ({
+        label: item,
+        meta: '',
+      }));
 
   return (
     <article onClick={() => openDetail(ev.id)} className="event-card">
@@ -17,28 +34,63 @@ export function EventCard({ ev }) {
           alt={ev.title}
           className="event-card__img"
           onError={(e) => {
-            e.currentTarget.src = getPlaceholderImg(ev.title, '800x500');
+            e.currentTarget.src = getPlaceholderImg(ev.title, '800x600');
           }}
         />
-        <div className="event-card__seats">{ev.seatsLeft} seats left</div>
-      </div>
-      <div className="event-card__body">
-        <div className="event-card__meta">
-          <div className="event-card__sub">
-            {ev.subcategory} · {ev.city}
-          </div>
-          <h3 className="event-card__title">{ev.title}</h3>
-          <p className="event-card__date">
-            {fmtDate(ev.startDate)}
-            {ev.duration ? ` · ${ev.duration}` : ''}
-          </p>
+        <div className="event-card__scrim" />
+        <div className="event-card__top-badges">
+          <span className="event-card__seats">{ev.seatsLeft} seats left</span>
+          {ev.duration && (
+            <span className="event-card__duration">{ev.duration}</span>
+          )}
         </div>
-        <div className="event-card__footer">
-          <div className="event-card__price">
-            {inr(fromPrice)}{' '}
-            <span className="event-card__fees">+ fees</span>
+        <div className="event-card__overlay">
+          <h3 className="event-card__title">{ev.title}</h3>
+          <div className="event-card__loc">
+            <MapPin size={12} strokeWidth={2.2} className="event-card__pin" />
+            <span>{ev.city}</span>
+            {ev.subcategory && (
+              <>
+                <span className="event-card__dot-sep">·</span>
+                <span className="event-card__subcat">{ev.subcategory}</span>
+              </>
+            )}
           </div>
-          <span className="event-card__cta">View →</span>
+        </div>
+      </div>
+
+      <div className="event-card__body">
+        {highlights.length > 0 && (
+          <ul className="event-card__timeline">
+            {highlights.map((h) => (
+              <li key={h.label} className="event-card__step">
+                <span className="event-card__step-dot" aria-hidden="true" />
+                <span className="event-card__step-label">{h.label}</span>
+                {h.meta && (
+                  <span className="event-card__step-meta">{h.meta}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="event-card__more">More details</div>
+
+        <div className="event-card__footer">
+          <div className="event-card__price-wrap">
+            <span className="event-card__price tabular-nums">
+              {inr(fromPrice)}
+            </span>
+            <span className="event-card__fees">+ taxes</span>
+          </div>
+          <div className="event-card__when">
+            <span className="event-card__date">{fmtDate(ev.startDate)}</span>
+            {ev.startTime && (
+              <span className="event-card__time">
+                {fmtTimeAMPM(ev.startTime)}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </article>

@@ -194,22 +194,22 @@
 /* Featured Post Card */
 .blog-featured {
   background-color: var(--color-bg-card);
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid var(--color-border);
   overflow: hidden;
   cursor: pointer;
-  padding: 10px;
+  padding: 14px;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 4px;
+  gap: 6px;
   transition: border-color 0.2s ease;
 }
 
 @media (min-width: 768px) {
   .blog-featured {
-    padding: 14px;
+    padding: 18px;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
 }
 
@@ -381,22 +381,22 @@
 
 .blog-card {
   background-color: var(--color-bg-card);
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid var(--color-border);
-  padding: 10px;
+  padding: 14px;
   overflow: hidden;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   transition: border-color 0.2s ease;
 }
 
 @media (min-width: 640px) {
   .blog-card {
-    padding: 12px;
+    padding: 16px;
     flex-direction: row;
-    gap: 8px;
+    gap: 10px;
   }
 }
 
@@ -437,7 +437,7 @@
 }
 
 .blog-card__body {
-  padding: 10px 4px 4px;
+  padding: 14px 6px 6px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -448,7 +448,7 @@
 
 @media (min-width: 640px) {
   .blog-card__body {
-    padding: 8px 10px;
+    padding: 10px 12px;
   }
 }
 

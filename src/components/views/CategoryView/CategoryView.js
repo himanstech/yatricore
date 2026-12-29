@@ -239,7 +239,7 @@ export function CategoryView({ headerMode = 'top' }) {
                         </div>
                         <div className="cat-card__price">
                           {inr(fromPrice)}{' '}
-                          <span className="cat-card__gst">+ GST</span>
+                          <span className="cat-card__gst">+ taxes</span>
                         </div>
                       </div>
                       <span className="cat-card__cta">View Details</span>
