@@ -3,15 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, Search, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { POPULAR_SEARCHES } from '@/lib/data';
 import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
 import './SearchView.css';
-
-const RESULT_CATS = ['All', 'Group Trips', 'Group Experiences', 'Things to Do'];
 
 export function SearchView() {
   const {
     events,
+    categories,
+    popularSearches,
     search,
     setSearch,
     recentSearches,
@@ -22,6 +21,7 @@ export function SearchView() {
     openDetail,
   } = useApp();
 
+  const resultCats = ['All', ...(categories || [])];
   const inputRef = useRef(null);
   const [catFilter, setCatFilter] = useState('All');
 
@@ -197,21 +197,23 @@ export function SearchView() {
               </div>
             )}
 
-            <div className="search-group">
-              <div className="search-group__title">Popular</div>
-              <div className="search-chips">
-                {POPULAR_SEARCHES.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => handleSelectChip(p)}
-                    className="search-popular-chip"
-                  >
-                    {p}
-                  </button>
-                ))}
+            {popularSearches.length > 0 && (
+              <div className="search-group">
+                <div className="search-group__title">Popular</div>
+                <div className="search-chips">
+                  {popularSearches.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => handleSelectChip(p)}
+                      className="search-popular-chip"
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         ) : allMatches.length === 0 ? (
           <div className="search-empty">
@@ -237,7 +239,7 @@ export function SearchView() {
                 for &quot;{search.trim()}&quot;
               </div>
               <div className="search-cat-chips no-scrollbar">
-                {RESULT_CATS.map((cat) => {
+                {resultCats.map((cat) => {
                   const count =
                     cat === 'All'
                       ? allMatches.length

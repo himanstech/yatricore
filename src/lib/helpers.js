@@ -37,15 +37,8 @@ export function calcPaymentBreakdown(unitTicketPrice, qty) {
   return { ticketPrice, spotlyteFee, gstOnFee, roundOff, amountPaid };
 }
 
-export function getEventGstState(ev) {
-  const cityStateMap = {
-    Mumbai: 'Maharashtra',
-    Delhi: 'Delhi',
-    Kolkata: 'West Bengal',
-    Bengaluru: 'Karnataka',
-    Shimla: 'Himachal Pradesh',
-  };
-  return ev?.state || (ev?.city ? cityStateMap[ev.city] : undefined) || 'West Bengal';
+export function getEventGstState(ev, cityToState = {}) {
+  return ev?.state || (ev?.city ? cityToState[ev.city] : undefined) || '';
 }
 
 export function fmtDate(iso) {

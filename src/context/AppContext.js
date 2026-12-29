@@ -8,7 +8,21 @@ import {
   useRef,
   useState,
 } from 'react';
-import { INITIAL_EVENTS } from '@/lib/data';
+import {
+  authApi,
+  blogsApi,
+  bookingsApi,
+  eventsApi,
+  faqsApi,
+  getUserToken,
+  homeApi,
+  leadsApi,
+  newsletterApi,
+  notificationsApi,
+  setUserToken,
+  supportApi,
+  testimonialsApi,
+} from '@/lib/api';
 import { getEventGstState, isGenderPricing } from '@/lib/helpers';
 
 const AppContext = createContext(null);
@@ -34,6 +48,169 @@ const VALID_VIEWS = new Set([
   'profile',
 ]);
 
+function normalizeEvent(ev) {
+  if (!ev) return ev;
+  return {
+    ...ev,
+    id: ev.id || ev._id,
+    image: ev.image || ev.coverImage || '',
+    coverImage: ev.coverImage || ev.image || '',
+    seatsLeft:
+      ev.seatsLeft !== undefined && ev.seatsLeft !== null
+        ? Number(ev.seatsLeft)
+        : Number(ev.capacity || 10),
+    price: Number(ev.price || 0),
+    malePrice: ev.malePrice !== undefined ? Number(ev.malePrice) : Number(ev.price || 0),
+    femalePrice: ev.femalePrice !== undefined ? Number(ev.femalePrice) : Number(ev.price || 0),
+    itinerary: Array.isArray(ev.itinerary)
+      ? ev.itinerary
+      : Array.isArray(ev.dayList)
+      ? ev.dayList.map((d, i) => ({ day: i + 1, title: d.title, desc: d.desc }))
+      : [],
+    dayList: Array.isArray(ev.dayList) ? ev.dayList : [],
+    inclusions: Array.isArray(ev.inclusions) ? ev.inclusions : [],
+    exclusions: Array.isArray(ev.exclusions) ? ev.exclusions : [],
+    faqs: Array.isArray(ev.faqs) ? ev.faqs : [],
+    highlights: Array.isArray(ev.highlights) ? ev.highlights : [],
+  };
+}
+
+function normalizeUser(u) {
+  if (!u) return null;
+  return {
+    ...u,
+    id: u.id || u._id,
+    name: u.fullName || u.name || 'Traveler',
+    fullName: u.fullName || u.name || 'Traveler',
+    email: u.email || '',
+    phone: u.phone || '',
+    gender: u.gender || '',
+    dob: u.dateOfBirth || u.dob || '',
+    avatar: u.avatarUrl || u.avatar || '',
+    avatarUrl: u.avatarUrl || u.avatar || '',
+  };
+}
+
+function normalizeBooking(b) {
+  if (!b) return b;
+  const status =
+    b.eventCancelled || b.status === 'Refunded' || b.status === 'Cancelled'
+      ? 'Cancelled'
+      : b.cancelRequest && b.cancelRequest.status === 'Pending Review'
+      ? 'Cancellation Requested'
+      : 'Confirmed';
+  return {
+    ...b,
+    id: b.id || b._id,
+    eventTitle: b.eventTitle || b.event?.title || 'Event',
+    city: b.city || b.event?.city || 'India',
+    date: b.date || b.event?.startDate || '',
+    pax: Number(b.pax || b.qty || 1),
+    totalAmt: Number(b.totalAmt ?? b.totalAmount ?? 0),
+    contact: b.contact || {
+      mobile: b.phone || '',
+      email: b.email || '',
+      state: b.state || '',
+    },
+    status,
+  };
+}
+
+function normalizeBlog(p) {
+  if (!p) return p;
+  let contentBlocks = Array.isArray(p.contentBlocks) ? p.contentBlocks : [];
+  if (!contentBlocks.length && p.content) {
+    const lines = String(p.content).split('\n');
+    let listItems = [];
+    const flush = () => {
+      if (listItems.length) {
+        contentBlocks.push({ type: 'list', items: listItems });
+        listItems = [];
+      }
+    };
+    lines.forEach((raw) => {
+      const line = raw.trim();
+      if (!line) {
+        flush();
+        return;
+      }
+      if (line.startsWith('## ')) {
+        flush();
+        contentBlocks.push({ type: 'h2', text: line.slice(3) });
+      } else if (line.startsWith('### ')) {
+        flush();
+        contentBlocks.push({ type: 'h2', text: line.slice(4) });
+      } else if (line.startsWith('- ')) {
+        listItems.push(line.slice(2).replace(/\*\*/g, ''));
+      } else {
+        flush();
+        contentBlocks.push({ type: 'p', text: line.replace(/\*\*/g, '') });
+      }
+    });
+    flush();
+    if (p.table && Array.isArray(p.table.headers) && Array.isArray(p.table.rows)) {
+      contentBlocks.push({
+        type: 'table',
+        headers: p.table.headers,
+        rows: p.table.rows,
+      });
+    }
+  }
+  const takeawayArr = Array.isArray(p.keyTakeaways)
+    ? p.keyTakeaways
+    : Array.isArray(p.takeaways)
+    ? p.takeaways
+    : typeof p.takeaways === 'string' && p.takeaways.trim()
+    ? p.takeaways
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+
+  const authorObj =
+    p.author && typeof p.author === 'object'
+      ? {
+          name: p.author.name || p.authorName || 'YatraCore Editorial',
+          initials: p.author.initials || p.authorInitials || 'YC',
+          role: p.author.role || p.authorRole || '',
+        }
+      : {
+          name: p.authorName || (typeof p.author === 'string' ? p.author : '') || 'YatraCore Editorial',
+          initials: p.authorInitials || 'YC',
+          role: p.authorRole || '',
+        };
+
+  const coverImage = p.coverImage || p.image || '';
+  const fallbackColor = p.fallbackColor || p.coverColor || '#10172A';
+
+  return {
+    ...p,
+    id: p.id || p._id,
+    image: coverImage,
+    coverImage,
+    coverAlt: p.coverAlt || p.title || 'YatraCore Blog',
+    coverColor: fallbackColor,
+    fallbackColor,
+    publishedDate:
+      p.publishedDate ||
+      (p.publishDate
+        ? new Date(p.publishDate + 'T00:00:00').toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          })
+        : ''),
+    readTime: p.readTime || '4 min read',
+    author: authorObj,
+    authorInitials: authorObj.initials,
+    tags: Array.isArray(p.tags) ? p.tags : [],
+    takeaways: takeawayArr,
+    keyTakeaways: takeawayArr,
+    contentBlocks,
+    content: contentBlocks,
+  };
+}
+
 function buildAppUrl(navState) {
   if (typeof window === 'undefined') return '/';
   const pathname = window.location.pathname || '/';
@@ -51,13 +228,13 @@ function buildAppUrl(navState) {
 
 function parseAppUrl() {
   if (typeof window === 'undefined') {
-    return { view: 'home', category: 'All', selectedEventId: 'evt-4' };
+    return { view: 'home', category: 'All', selectedEventId: '' };
   }
   const params = new URLSearchParams(window.location.search);
   const rawView = params.get('view') || 'home';
   const view = VALID_VIEWS.has(rawView) ? rawView : 'home';
   const category = params.get('cat') || 'All';
-  const selectedEventId = params.get('id') || 'evt-4';
+  const selectedEventId = params.get('id') || '';
   return { view, category, selectedEventId };
 }
 
@@ -65,11 +242,11 @@ export function AppProvider({
   children,
   initialView = 'home',
   initialCategory = 'All',
-  initialEventId = 'evt-4',
+  initialEventId = '',
 }) {
   const safeInitialView = VALID_VIEWS.has(initialView) ? initialView : 'home';
   const safeInitialCategory = initialCategory || 'All';
-  const safeInitialEventId = initialEventId || 'evt-4';
+  const safeInitialEventId = initialEventId || '';
 
   const scrollerRef = useRef(null);
   const hasHydratedRef = useRef(false);
@@ -96,7 +273,7 @@ export function AppProvider({
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [resetEmail, setResetEmail] = useState('aarav.sen@yatracore.in');
+  const [resetEmail, setResetEmail] = useState('');
   const [ticketQty, setTicketQty] = useState(1);
   const [paxCount, setPaxCount] = useState(1);
   const [maleCount, setMaleCount] = useState(1);
@@ -106,7 +283,7 @@ export function AppProvider({
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [checkoutContact, setCheckoutContact] = useState({
-    mobile: '+91 98765 43210',
+    mobile: '',
     email: '',
     state: 'West Bengal',
   });
@@ -114,10 +291,26 @@ export function AppProvider({
   const [supportTab, setSupportTab] = useState('complaint');
   const [user, setUser] = useState(null);
   const [myBookings, setMyBookings] = useState([]);
+  const [mySupportTickets, setMySupportTickets] = useState([]);
   const [customTripRequests, setCustomTripRequests] = useState([]);
   const [lastCustomTripReceipt, setLastCustomTripReceipt] = useState(null);
   const [customTripPreviewOpen, setCustomTripPreviewOpen] = useState(false);
-  const [events] = useState(INITIAL_EVENTS);
+
+  const [events, setEvents] = useState([]);
+  const [blogs, setBlogs] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
+  const [faqTabs, setFaqTabs] = useState([]);
+  const [faqsByCategory, setFaqsByCategory] = useState({});
+  const [cities, setCities] = useState([]);
+  const [cityToState, setCityToState] = useState({});
+  const [categories, setCategories] = useState([]);
+  const [moodCards, setMoodCards] = useState([]);
+  const [popularSearches, setPopularSearches] = useState([]);
+  const [blogCategories, setBlogCategories] = useState([]);
+  const [tripStyles, setTripStyles] = useState([]);
+  const [siteInfo, setSiteInfo] = useState(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [eventLoading, setEventLoading] = useState(false);
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((title, msg, type = 'info') => {
@@ -138,9 +331,7 @@ export function AppProvider({
       const nextState = {
         view: nextView,
         category:
-          meta.category !== undefined
-            ? meta.category
-            : currentNavRef.current.category,
+          meta.category !== undefined ? meta.category : currentNavRef.current.category,
         selectedEventId:
           meta.selectedEventId !== undefined
             ? meta.selectedEventId
@@ -181,45 +372,189 @@ export function AppProvider({
     [navigate]
   );
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    // Restore persisted user, bookings & city so protected/account pages survive reload
+  const fetchPublicCatalog = useCallback(async (city) => {
+    setCatalogLoading(true);
     try {
-      const savedLocation = window.localStorage.getItem('yc_location');
-      if (savedLocation) setLocationState(savedLocation);
+      const [metaRes, homeRes, eventsRes, blogsRes, faqsRes, testimonialsRes] =
+        await Promise.allSettled([
+          homeApi.getMeta(),
+          homeApi.getHome(city),
+          eventsApi.list(),
+          blogsApi.list(),
+          faqsApi.list(),
+          testimonialsApi.list(),
+        ]);
 
-      const savedUser = window.localStorage.getItem('yc_user');
-      if (savedUser) {
-        const parsedUser = JSON.parse(savedUser);
-        if (parsedUser && typeof parsedUser === 'object') {
-          setUser(parsedUser);
-          setCheckoutContact((prev) => ({
-            ...prev,
-            email: parsedUser.email || prev.email,
-            mobile: parsedUser.phone || prev.mobile,
-          }));
+      if (metaRes.status === 'fulfilled' && metaRes.value?.data) {
+        const m = metaRes.value.data;
+        if (Array.isArray(m.cities)) setCities(m.cities);
+        if (m.cityToState && typeof m.cityToState === 'object') setCityToState(m.cityToState);
+        if (Array.isArray(m.categories)) setCategories(m.categories);
+        if (Array.isArray(m.moodCards)) setMoodCards(m.moodCards);
+        if (Array.isArray(m.popularSearches)) setPopularSearches(m.popularSearches);
+        if (Array.isArray(m.blogCategories)) setBlogCategories(m.blogCategories);
+        if (Array.isArray(m.tripStyles)) setTripStyles(m.tripStyles);
+        if (m.siteInfo && typeof m.siteInfo === 'object') setSiteInfo(m.siteInfo);
+        if (Array.isArray(m.faqTabs) && m.faqTabs.length) {
+          setFaqTabs((prev) => (prev.length ? prev : m.faqTabs));
         }
       }
 
-      const savedBookings = window.localStorage.getItem('yc_bookings');
-      if (savedBookings) {
-        const parsedBookings = JSON.parse(savedBookings);
-        if (Array.isArray(parsedBookings)) setMyBookings(parsedBookings);
+      let eventsLoaded = false;
+      if (eventsRes.status === 'fulfilled' && Array.isArray(eventsRes.value?.data)) {
+        setEvents(eventsRes.value.data.map(normalizeEvent));
+        eventsLoaded = true;
       }
 
+      if (homeRes.status === 'fulfilled' && homeRes.value?.data) {
+        const d = homeRes.value.data;
+        if (!eventsLoaded) {
+          const rawEvents =
+            Array.isArray(d.allEvents) && d.allEvents.length
+              ? d.allEvents
+              : Array.isArray(d.events)
+              ? d.events
+              : [];
+          if (rawEvents.length) setEvents(rawEvents.map(normalizeEvent));
+        }
+        if (Array.isArray(d.moodCards) && d.moodCards.length) {
+          setMoodCards(d.moodCards);
+        }
+        if (Array.isArray(d.popularSearches) && d.popularSearches.length) {
+          setPopularSearches(d.popularSearches);
+        }
+        if (d.siteInfo && typeof d.siteInfo === 'object') {
+          setSiteInfo(d.siteInfo);
+        }
+        if (Array.isArray(d.testimonials) && testimonialsRes.status !== 'fulfilled') {
+          setTestimonials(d.testimonials);
+        }
+        if (Array.isArray(d.faqTabs) && faqsRes.status !== 'fulfilled') {
+          setFaqTabs(d.faqTabs);
+        }
+        if (d.faqs && typeof d.faqs === 'object' && faqsRes.status !== 'fulfilled') {
+          setFaqsByCategory(d.faqs);
+        }
+      }
+
+      if (blogsRes.status === 'fulfilled' && Array.isArray(blogsRes.value?.data)) {
+        setBlogs(blogsRes.value.data.map(normalizeBlog));
+      }
+
+      if (faqsRes.status === 'fulfilled' && faqsRes.value) {
+        if (Array.isArray(faqsRes.value.tabs)) {
+          setFaqTabs(faqsRes.value.tabs);
+        }
+        if (faqsRes.value.grouped && typeof faqsRes.value.grouped === 'object') {
+          setFaqsByCategory(faqsRes.value.grouped);
+        }
+      }
+
+      if (
+        testimonialsRes.status === 'fulfilled' &&
+        Array.isArray(testimonialsRes.value?.data)
+      ) {
+        setTestimonials(testimonialsRes.value.data);
+      }
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, []);
+
+  const fetchEventById = useCallback(async (id) => {
+    if (!id) return null;
+    setEventLoading(true);
+    try {
+      const res = await eventsApi.get(id);
+      if (res?.data) {
+        const normalized = normalizeEvent(res.data);
+        setEvents((prev) => {
+          const exists = prev.some((e) => e.id === normalized.id);
+          return exists
+            ? prev.map((e) => (e.id === normalized.id ? normalized : e))
+            : [...prev, normalized];
+        });
+        return normalized;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      setEventLoading(false);
+    }
+  }, []);
+
+  const refreshMyBookings = useCallback(async () => {
+    if (!getUserToken()) return;
+    try {
+      const res = await bookingsApi.my();
+      if (Array.isArray(res?.data)) setMyBookings(res.data.map(normalizeBooking));
+    } catch {}
+  }, []);
+
+  const refreshMySupportTickets = useCallback(async () => {
+    if (!getUserToken()) return;
+    try {
+      const res = await supportApi.my();
+      if (Array.isArray(res?.data)) setMySupportTickets(res.data);
+    } catch {}
+  }, []);
+
+  // Hydrate auth, storage, URL, and live catalog on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    let initialCity = 'Mumbai';
+    try {
+      const savedLocation = window.localStorage.getItem('yc_location');
+      if (savedLocation) {
+        initialCity = savedLocation;
+        setLocationState(savedLocation);
+      }
       const savedSearches = window.localStorage.getItem('yc_recent_searches');
       if (savedSearches) {
         const parsedSearches = JSON.parse(savedSearches);
         if (Array.isArray(parsedSearches)) setRecentSearches(parsedSearches);
       }
     } catch {
-      // Ignore storage errors (private mode, quota, etc.)
+      // Ignore storage errors
     } finally {
       hasHydratedRef.current = true;
     }
 
-    // Restore current screen from URL query params (or history.state) on reload
+    fetchPublicCatalog(initialCity);
+
+    // Restore customer JWT session if present
+    const token = getUserToken();
+    if (token) {
+      authApi
+        .me()
+        .then((res) => {
+          const nextUser = normalizeUser(res?.user);
+          if (nextUser) {
+            setUser(nextUser);
+            setCheckoutContact((prev) => ({
+              ...prev,
+              email: nextUser.email || prev.email,
+              mobile: nextUser.phone || prev.mobile,
+            }));
+            refreshMyBookings();
+            refreshMySupportTickets();
+            authApi
+              .getRecentSearches()
+              .then((sr) => {
+                if (Array.isArray(sr?.data)) setRecentSearches(sr.data);
+              })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {
+          setUserToken(null);
+          setUser(null);
+        });
+    }
+
+    // Restore current screen from URL query params
     const fromUrl = parseAppUrl();
     const initialState =
       window.history.state && window.history.state.ycApp
@@ -228,8 +563,7 @@ export function AppProvider({
               ? window.history.state.view
               : fromUrl.view,
             category: window.history.state.category ?? fromUrl.category,
-            selectedEventId:
-              window.history.state.selectedEventId ?? fromUrl.selectedEventId,
+            selectedEventId: window.history.state.selectedEventId ?? fromUrl.selectedEventId,
           }
         : fromUrl;
 
@@ -260,8 +594,7 @@ export function AppProvider({
           category: state.category ?? fallbackUrl.category,
           selectedEventId: state.selectedEventId ?? fallbackUrl.selectedEventId,
         };
-        const prevView = currentNavRef.current.view;
-        if (prevView === 'search' && nextState.view !== 'search') {
+        if (currentNavRef.current.view === 'search' && nextState.view !== 'search') {
           setSearch('');
         }
         currentNavRef.current = nextState;
@@ -270,8 +603,7 @@ export function AppProvider({
         setView(nextState.view);
         scrollToTop();
       } else {
-        const prevView = currentNavRef.current.view;
-        if (prevView === 'search' && fallbackUrl.view !== 'search') {
+        if (currentNavRef.current.view === 'search' && fallbackUrl.view !== 'search') {
           setSearch('');
         }
         historyIdxRef.current = 0;
@@ -285,22 +617,7 @@ export function AppProvider({
 
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [scrollToTop]);
-
-  useEffect(() => {
-    if (!hasHydratedRef.current || typeof window === 'undefined') return;
-    try {
-      if (user) window.localStorage.setItem('yc_user', JSON.stringify(user));
-      else window.localStorage.removeItem('yc_user');
-    } catch {}
-  }, [user]);
-
-  useEffect(() => {
-    if (!hasHydratedRef.current || typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem('yc_bookings', JSON.stringify(myBookings));
-    } catch {}
-  }, [myBookings]);
+  }, [fetchPublicCatalog, refreshMyBookings, refreshMySupportTickets, scrollToTop]);
 
   useEffect(() => {
     if (!hasHydratedRef.current || typeof window === 'undefined') return;
@@ -312,17 +629,18 @@ export function AppProvider({
   useEffect(() => {
     if (!hasHydratedRef.current || typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem(
-        'yc_recent_searches',
-        JSON.stringify(recentSearches)
-      );
+      window.localStorage.setItem('yc_recent_searches', JSON.stringify(recentSearches));
     } catch {}
   }, [recentSearches]);
 
-  const setLocation = useCallback((city) => {
-    setLocationState(city);
-    setCatBannerIndex(0);
-  }, []);
+  const setLocation = useCallback(
+    (city) => {
+      setLocationState(city);
+      setCatBannerIndex(0);
+      fetchPublicCatalog(city);
+    },
+    [fetchPublicCatalog]
+  );
 
   const openCategoryPage = useCallback(
     (cat) => {
@@ -389,7 +707,7 @@ export function AppProvider({
       setCheckoutContact((prev) => ({
         ...prev,
         email: prev.email || activeUser.email || '',
-        mobile: prev.mobile || activeUser.phone || '+91 98765 43210',
+        mobile: prev.mobile || activeUser.phone || '',
       }));
       navigate('checkout');
     },
@@ -398,7 +716,7 @@ export function AppProvider({
 
   const proceedToCheckout = useCallback(
     (eventId) => {
-      const targetId = eventId || selectedEventId || 'evt-4';
+      const targetId = eventId || selectedEventId;
       const ev = events.find((e) => e.id === targetId);
       if (!ev) return;
       setSelectedEventId(ev.id);
@@ -436,32 +754,36 @@ export function AppProvider({
   );
 
   const completeCheckoutBooking = useCallback(
-    (eventId, qty, totalAmt) => {
+    async (eventId, qty, totalAmt) => {
       const ev = events.find((e) => e.id === eventId);
       if (!ev) return;
-      const newBooking = {
-        id: 'BKG-' + Math.floor(1000 + Math.random() * 9000),
-        eventTitle: ev.title,
-        city: ev.city,
-        date: ev.startDate,
-        pax: qty,
-        totalAmt,
-        contact: {
-          mobile: user?.phone || '+91 98765 43210',
-          email: user?.email || '',
-          state: getEventGstState(ev),
-        },
-        status: 'Confirmed',
-      };
-      setMyBookings((prev) => [newBooking, ...prev]);
-      showToast(
-        'Booking Confirmed!',
-        `${ev.title} (${String(qty).padStart(2, '0')} tickets) confirmed.`,
-        'success'
-      );
-      navigate('bookings');
+      try {
+        const res = await bookingsApi.create({
+          eventId: ev.id,
+          pax: qty,
+          maleCount: isGenderPricing(ev.category) ? maleCount : 0,
+          femaleCount: isGenderPricing(ev.category) ? femaleCount : 0,
+          customer: user?.name || 'Guest',
+          email: user?.email || checkoutContact.email,
+          phone: user?.phone || checkoutContact.mobile,
+          state: getEventGstState(ev, cityToState),
+          method: 'Razorpay / UPI',
+          paymentId: `pay_${Date.now()}`,
+        });
+        const created = normalizeBooking(res?.data);
+        if (created) setMyBookings((prev) => [created, ...prev]);
+        fetchPublicCatalog(location);
+        showToast(
+          'Booking Confirmed!',
+          res?.message || `${ev.title} (${String(qty).padStart(2, '0')} tickets) confirmed.`,
+          'success'
+        );
+        navigate('bookings');
+      } catch (err) {
+        showToast('Booking Failed', err.message || 'Could not complete booking.', 'error');
+      }
     },
-    [events, navigate, showToast, user]
+    [checkoutContact, cityToState, events, femaleCount, fetchPublicCatalog, location, maleCount, navigate, showToast, user]
   );
 
   const shareEvent = useCallback(
@@ -479,8 +801,9 @@ export function AppProvider({
     else openAuthModal('login');
   }, [navigate, openAuthModal, user]);
 
-  const signInUser = useCallback(
-    (nextUser, mode) => {
+  const finishAuthSuccess = useCallback(
+    async (nextUser, token, mode) => {
+      if (token) setUserToken(token);
       setUser(nextUser);
       setCheckoutContact((prev) => ({
         ...prev,
@@ -493,88 +816,222 @@ export function AppProvider({
         `Signed in as ${nextUser.name}.`,
         'success'
       );
+      refreshMyBookings();
+      refreshMySupportTickets();
+      authApi
+        .getRecentSearches()
+        .then((sr) => {
+          if (Array.isArray(sr?.data)) setRecentSearches(sr.data);
+        })
+        .catch(() => {});
       if (pendingCheckoutEventId) {
         const pendingId = pendingCheckoutEventId;
         setPendingCheckoutEventId(null);
         proceedToCheckoutWithUser(pendingId, nextUser);
       }
     },
-    [pendingCheckoutEventId, proceedToCheckoutWithUser, showToast]
+    [pendingCheckoutEventId, proceedToCheckoutWithUser, refreshMyBookings, refreshMySupportTickets, showToast]
+  );
+
+  const loginUser = useCallback(
+    async (email, password) => {
+      try {
+        const res = await authApi.login(email, password);
+        const nextUser = normalizeUser(res?.user);
+        await finishAuthSuccess(nextUser, res?.token, 'login');
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Login failed.' };
+      }
+    },
+    [finishAuthSuccess]
+  );
+
+  const registerUser = useCallback(
+    async (payload) => {
+      try {
+        const res = await authApi.register(payload);
+        const nextUser = normalizeUser(res?.user);
+        await finishAuthSuccess(nextUser, res?.token, 'register');
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Registration failed.' };
+      }
+    },
+    [finishAuthSuccess]
+  );
+
+  const forgotPasswordRequest = useCallback(
+    async (email) => {
+      try {
+        const res = await authApi.forgotPassword(email);
+        setResetEmail(email);
+        showToast(
+          'OTP Sent',
+          res?.devOtpPreview
+            ? `Dev OTP: ${res.devOtpPreview}`
+            : res?.message || `Verification code sent to ${email}.`,
+          'success'
+        );
+        return { ok: true, devOtpPreview: res?.devOtpPreview };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Could not send OTP.' };
+      }
+    },
+    [showToast]
+  );
+
+  const resetPasswordRequest = useCallback(
+    async (email, otp, newPassword) => {
+      try {
+        const res = await authApi.resetPassword(email, otp, newPassword);
+        showToast(
+          'Password Reset Successful',
+          res?.message || 'You can now sign in with your new password.',
+          'success'
+        );
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Failed to reset password.' };
+      }
+    },
+    [showToast]
+  );
+
+  const changeUserPassword = useCallback(
+    async (currentPassword, newPassword, confirmPassword) => {
+      try {
+        const res = await authApi.changePassword(currentPassword, newPassword, confirmPassword);
+        showToast(
+          'Password Updated',
+          res?.message || 'Your account password has been changed successfully.',
+          'success'
+        );
+        navigate('accountSettings');
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Password update failed.' };
+      }
+    },
+    [navigate, showToast]
+  );
+
+  // Kept for backward compatibility if any component calls signInUser
+  const signInUser = useCallback(
+    (nextUser, mode) => finishAuthSuccess(normalizeUser(nextUser), null, mode),
+    [finishAuthSuccess]
   );
 
   const signOutUser = useCallback(() => {
+    setUserToken(null);
     setUser(null);
+    setMyBookings([]);
+    setMySupportTickets([]);
     navigate('home');
     showToast('Signed Out', 'You have been signed out.', 'info');
   }, [navigate, showToast]);
 
   const updateUserProfile = useCallback(
-    (patch) => {
-      setUser((prev) => {
-        if (!prev) return prev;
-        const updated = { ...prev, ...patch };
-        setCheckoutContact((c) => ({
-          ...c,
-          email: updated.email,
-          mobile: updated.phone || c.mobile,
-        }));
-        return updated;
-      });
-      showToast('Profile Updated', 'Your account details have been saved.', 'success');
-      navigate('profile');
+    async (patch, avatarFile = null) => {
+      try {
+        let res;
+        if (avatarFile) {
+          const fd = new FormData();
+          fd.append('fullName', patch.name || user?.name || '');
+          if (patch.phone) fd.append('phone', patch.phone);
+          if (patch.gender) fd.append('gender', patch.gender);
+          if (patch.dob) fd.append('dateOfBirth', patch.dob);
+          fd.append('avatar', avatarFile);
+          res = await authApi.updateProfile(fd, true);
+        } else {
+          res = await authApi.updateProfile(
+            {
+              fullName: patch.name,
+              phone: patch.phone,
+              gender: patch.gender,
+              dateOfBirth: patch.dob,
+            },
+            false
+          );
+        }
+        const updated = normalizeUser(res?.user);
+        if (updated) {
+          setUser(updated);
+          setCheckoutContact((c) => ({
+            ...c,
+            email: updated.email,
+            mobile: updated.phone || c.mobile,
+          }));
+        }
+        showToast('Profile Updated', 'Your account details have been saved.', 'success');
+        navigate('profile');
+      } catch (err) {
+        showToast('Update Failed', err.message, 'error');
+      }
     },
-    [navigate, showToast]
+    [navigate, showToast, user]
   );
 
-  const deleteUserAccount = useCallback(() => {
+  const deleteUserAccount = useCallback(async () => {
+    try {
+      await authApi.deleteAccount();
+    } catch (err) {
+      showToast('Delete Failed', err.message, 'error');
+      return;
+    }
+    setUserToken(null);
     setUser(null);
     setMyBookings([]);
+    setMySupportTickets([]);
     setDeleteModalOpen(false);
     navigate('home');
     showToast('Account Deleted', 'Your YatraCore account has been permanently deleted.', 'info');
   }, [navigate, showToast]);
 
   const requestBookingCancellation = useCallback(
-    (bookingId, { reason, note }) => {
-      const requestId = 'CNL-' + Math.floor(10000 + Math.random() * 90000);
-      const requestedAt = new Date().toISOString();
-      const cancelRequest = { requestId, reason, note, requestedAt };
-
-      setMyBookings((prev) =>
-        prev.map((b) =>
-          b.id === bookingId
-            ? { ...b, status: 'Cancellation Requested', cancelRequest }
-            : b
-        )
-      );
-      console.info('POST /api/bookings/cancel-request ->', {
-        bookingId,
-        ...cancelRequest,
-      });
-      showToast(
-        'Cancellation Requested',
-        `Request ${requestId} submitted for ${bookingId}.`,
-        'info'
-      );
-      return cancelRequest;
+    async (bookingId, { reason, note }) => {
+      try {
+        const res = await bookingsApi.requestCancellation({ bookingId, reason, note });
+        const cancelRequest = res?.cancelRequest || {
+          requestId: 'CNL-PENDING',
+          reason,
+          note,
+          requestedAt: new Date().toISOString(),
+        };
+        setMyBookings((prev) =>
+          prev.map((b) =>
+            b.id === bookingId
+              ? { ...b, status: 'Cancellation Requested', cancelRequest }
+              : b
+          )
+        );
+        showToast(
+          'Cancellation Requested',
+          res?.message || `Request submitted for ${bookingId}.`,
+          'info'
+        );
+        return cancelRequest;
+      } catch (err) {
+        showToast('Request Failed', err.message, 'error');
+        return null;
+      }
     },
     [showToast]
   );
 
   const withdrawCancellationRequest = useCallback(
-    (bookingId) => {
-      setMyBookings((prev) =>
-        prev.map((b) =>
-          b.id === bookingId
-            ? { ...b, status: 'Confirmed', cancelRequest: null }
-            : b
-        )
-      );
-      showToast(
-        'Request Withdrawn',
-        `Your booking ${bookingId} remains confirmed.`,
-        'success'
-      );
+    async (bookingId) => {
+      try {
+        await bookingsApi.withdrawCancellation(bookingId);
+        setMyBookings((prev) =>
+          prev.map((b) =>
+            b.id === bookingId ? { ...b, status: 'Confirmed', cancelRequest: null } : b
+          )
+        );
+        showToast('Request Withdrawn', `Your booking ${bookingId} remains confirmed.`, 'success');
+      } catch (err) {
+        showToast('Withdraw Failed', err.message, 'error');
+      }
     },
     [showToast]
   );
@@ -583,13 +1040,24 @@ export function AppProvider({
     const q = raw.trim();
     if (!q) return;
     setRecentSearches((prev) => [q, ...prev.filter((item) => item !== q)].slice(0, 6));
+    if (getUserToken()) {
+      authApi.addRecentSearch(q).catch(() => {});
+    }
   }, []);
 
   const removeRecentSearch = useCallback((term) => {
     setRecentSearches((prev) => prev.filter((item) => item !== term));
+    if (getUserToken()) {
+      authApi.removeRecentSearch(term).catch(() => {});
+    }
   }, []);
 
-  const clearRecentSearches = useCallback(() => setRecentSearches([]), []);
+  const clearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
+    if (getUserToken()) {
+      authApi.clearRecentSearches().catch(() => {});
+    }
+  }, []);
 
   const toggleItineraryDay = useCallback((idx) => {
     setOpenItineraryIdx((prev) => (prev === idx ? -1 : idx));
@@ -600,61 +1068,156 @@ export function AppProvider({
   }, []);
 
   const submitCustomTrip = useCallback(
-    (data) => {
-      const requestId = 'CT-' + Math.floor(10000 + Math.random() * 90000);
-      const submittedAt = new Date().toISOString();
+    async (data) => {
+      try {
+        const res = await leadsApi.submit({
+          source: 'YatraCore Website — Custom Trip Form',
+          ...data,
+        });
+        const saved = res?.data || {};
+        const requestId = saved.id || saved.requestId || 'CT-' + Math.floor(10000 + Math.random() * 90000);
+        const submittedAt = saved.createdAt || new Date().toISOString();
 
-      const crmPayload = {
-        requestId,
-        source: 'YatraCore Website — Custom Trip Form',
-        crmStatus: 'New Lead Synced',
-        adminEmailTo: 'admin@yatracore.in',
-        submittedAt,
-        ...data,
-      };
+        const adminEmailTo = siteInfo?.adminEmail || '';
+        const crmPayload = {
+          requestId,
+          source: 'YatraCore Website — Custom Trip Form',
+          crmStatus: 'New Lead Synced',
+          adminEmailTo,
+          submittedAt,
+          ...data,
+        };
 
-      const adminEmail = {
-        to: 'admin@yatracore.in',
-        from: 'noreply@yatracore.in',
-        subject: `[New Custom Trip Lead] ${requestId} — ${data.destination} (${data.travellers} pax)`,
-        body: [
-          'Hello YatraCore Admin Team,',
-          '',
-          'A new custom trip request has been submitted and synced to the CRM.',
-          '',
-          `Request ID: ${requestId}`,
-          `Submitted At: ${submittedAt}`,
-          `CRM Status: New Lead Synced`,
-          '',
-          '--- TRIP DETAILS ---',
-          `Destination: ${data.destination}`,
-          `Departure City: ${data.departureCity}`,
-          `Preferred Dates: ${data.startDate} to ${data.endDate}`,
-          `Travellers: ${data.travellers}`,
-          `Estimated Budget / Person: ${data.budgetPerPerson}`,
-          `Trip Styles: ${data.tripStyles.length ? data.tripStyles.join(', ') : 'Not specified'}`,
-          `Special Requests: ${data.specialRequests || 'None'}`,
-          '',
-          '--- CONTACT DETAILS ---',
-          `Name: ${data.contact.name}`,
-          `Email: ${data.contact.email}`,
-          `Mobile: ${data.contact.phone}`,
-        ].join('\n'),
-      };
+        const adminEmail = {
+          to: adminEmailTo,
+          from: siteInfo?.supportEmail || '',
+          subject: `[New Custom Trip Lead] ${requestId} — ${data.destination} (${data.travellers} pax)`,
+          body: [
+            'Hello YatraCore Admin Team,',
+            '',
+            'A new custom trip request has been submitted and synced to the CRM.',
+            '',
+            `Request ID: ${requestId}`,
+            `Submitted At: ${submittedAt}`,
+            `CRM Status: New Lead Synced`,
+            '',
+            '--- TRIP DETAILS ---',
+            `Destination: ${data.destination}`,
+            `Departure City: ${data.departureCity}`,
+            `Preferred Dates: ${data.startDate} to ${data.endDate}`,
+            `Travellers: ${data.travellers}`,
+            `Estimated Budget / Person: ${data.budgetPerPerson}`,
+            `Trip Styles: ${data.tripStyles.length ? data.tripStyles.join(', ') : 'Not specified'}`,
+            `Special Requests: ${data.specialRequests || 'None'}`,
+            '',
+            '--- CONTACT DETAILS ---',
+            `Name: ${data.contact.name}`,
+            `Email: ${data.contact.email}`,
+            `Mobile: ${data.contact.phone}`,
+          ].join('\n'),
+        };
 
-      setCustomTripRequests((prev) => [crmPayload, ...prev]);
-      setLastCustomTripReceipt({ crmPayload, adminEmail });
-      setCustomTripPreviewOpen(false);
-      console.info('POST /api/crm/leads ->', crmPayload);
-      console.info('POST /api/notifications/admin-email ->', adminEmail);
-      showToast(
-        'Custom Trip Request Sent',
-        'Synced to CRM & admin notified at admin@yatracore.in',
-        'success'
-      );
-      scrollToTop();
+        notificationsApi
+          .logAdminEmail({
+            to: adminEmail.to,
+            from: adminEmail.from,
+            subject: adminEmail.subject,
+            body: adminEmail.body,
+            context: 'custom_trip_lead',
+            relatedId: requestId,
+          })
+          .catch(() => {});
+
+        setCustomTripRequests((prev) => [crmPayload, ...prev]);
+        setLastCustomTripReceipt({ crmPayload, adminEmail });
+        setCustomTripPreviewOpen(false);
+        showToast(
+          'Custom Trip Request Sent',
+          'Synced to CRM & admin notified.',
+          'success'
+        );
+        scrollToTop();
+      } catch (err) {
+        showToast('Submission Failed', err.message || 'Could not submit request.', 'error');
+      }
     },
-    [scrollToTop, showToast]
+    [scrollToTop, showToast, siteInfo]
+  );
+
+  const calculateBookingPrice = useCallback(async ({ eventId, qty }) => {
+    try {
+      const res = await bookingsApi.calculatePrice({ eventId, qty });
+      if (res?.data) {
+        return { ok: true, data: res.data };
+      }
+      return { ok: false, error: 'Invalid pricing response.' };
+    } catch (err) {
+      return { ok: false, error: err.message || 'Could not calculate price.' };
+    }
+  }, []);
+
+  const submitSupportTicket = useCallback(
+    async ({ type, subject, details }) => {
+      try {
+        const res = await supportApi.create({
+          type,
+          subject,
+          details,
+          customerName: user?.name || 'Guest',
+          email: user?.email || '',
+          mobile: user?.phone || '',
+        });
+        if (getUserToken()) {
+          refreshMySupportTickets();
+        }
+        showToast(
+          `${type} Submitted`,
+          res?.message || `Thank you! Our team has received your ${type.toLowerCase()}.`,
+          'success'
+        );
+        return { ok: true };
+      } catch (err) {
+        showToast('Submit Failed', err.message || 'Could not submit ticket.', 'error');
+        return { ok: false, error: err.message };
+      }
+    },
+    [refreshMySupportTickets, showToast, user]
+  );
+
+  const subscribeNewsletter = useCallback(
+    async (email) => {
+      try {
+        const res = await newsletterApi.subscribe(email, location);
+        showToast(
+          'Subscribed!',
+          res?.message || 'You will get early access to new trips and mixers.',
+          'success'
+        );
+        return { ok: true };
+      } catch (err) {
+        showToast('Subscribe Failed', err.message, 'error');
+        return { ok: false };
+      }
+    },
+    [location, showToast]
+  );
+
+  const unsubscribeNewsletter = useCallback(
+    async (email) => {
+      try {
+        const res = await newsletterApi.unsubscribe(email);
+        showToast(
+          'Unsubscribed',
+          res?.message || 'You have been removed from the newsletter.',
+          'info'
+        );
+        return { ok: true };
+      } catch (err) {
+        showToast('Unsubscribe Failed', err.message, 'error');
+        return { ok: false };
+      }
+    },
+    [showToast]
   );
 
   const resetCustomTripForm = useCallback(() => {
@@ -761,12 +1324,28 @@ export function AppProvider({
         supportTab,
         user,
         myBookings,
+        mySupportTickets,
         customTripRequests,
         lastCustomTripReceipt,
         customTripPreviewOpen,
         events,
+        blogs,
+        testimonials,
+        faqTabs,
+        faqsByCategory,
+        cities,
+        cityToState,
+        categories,
+        moodCards,
+        popularSearches,
+        blogCategories,
+        tripStyles,
+        siteInfo,
+        catalogLoading,
+        eventLoading,
         toasts,
         scrollerRef,
+        fetchEventById,
         setLocation,
         setHomeAllFilter,
         setSubcategory,
@@ -793,6 +1372,8 @@ export function AppProvider({
         proceedToCheckout,
         updateTicketQty,
         completeCheckoutBooking,
+        calculateBookingPrice,
+        refreshMySupportTickets,
         requestBookingCancellation,
         withdrawCancellationRequest,
         shareEvent,
@@ -801,11 +1382,19 @@ export function AppProvider({
         closeAuthModal,
         openDeleteModal,
         closeDeleteModal,
+        loginUser,
+        registerUser,
+        forgotPasswordRequest,
+        resetPasswordRequest,
+        changeUserPassword,
         signInUser,
         signOutUser,
         updateUserProfile,
         deleteUserAccount,
         submitCustomTrip,
+        submitSupportTicket,
+        subscribeNewsletter,
+        unsubscribeNewsletter,
         resetCustomTripForm,
         showToast,
       }}

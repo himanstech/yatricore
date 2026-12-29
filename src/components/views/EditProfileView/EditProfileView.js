@@ -11,11 +11,12 @@ export function EditProfileView() {
   const { user, navigate, goBack, openAuthModal, updateUserProfile } = useApp();
 
   const [name, setName] = useState(user?.name || '');
-  const [phone, setPhone] = useState(user?.phone || '+91 98765 43210');
+  const [phone, setPhone] = useState(user?.phone || '');
   const [email, setEmail] = useState(user?.email || '');
   const [gender, setGender] = useState(user?.gender || '');
   const [dob, setDob] = useState(user?.dob || '');
   const [avatar, setAvatar] = useState(user?.avatar || '');
+  const [avatarFile, setAvatarFile] = useState(null);
 
   if (!user) {
     return (
@@ -46,6 +47,7 @@ export function EditProfileView() {
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setAvatarFile(file);
     const reader = new FileReader();
     reader.onload = (ev) => {
       const result = typeof ev.target?.result === 'string' ? ev.target.result : '';
@@ -54,16 +56,19 @@ export function EditProfileView() {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    updateUserProfile({
-      name: name.trim() || user.name,
-      phone: phone.trim() || user.phone,
-      email: email.trim() || user.email,
-      gender,
-      dob,
-      avatar,
-    });
+    await updateUserProfile(
+      {
+        name: name.trim() || user.name,
+        phone: phone.trim() || user.phone,
+        email: email.trim() || user.email,
+        gender,
+        dob,
+        avatar,
+      },
+      avatarFile
+    );
   };
 
   return (

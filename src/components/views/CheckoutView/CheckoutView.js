@@ -1,15 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import {
-  calcPaymentBreakdown,
   fmtDate,
   fmtTimeAMPM,
   getEventGstState,
-  getFromPrice,
   getPlaceholderImg,
   inr,
   inrExact,
@@ -19,6 +17,7 @@ import './CheckoutView.css';
 export function CheckoutView() {
   const {
     events,
+    cityToState,
     selectedEventId,
     user,
     ticketQty,
@@ -28,7 +27,11 @@ export function CheckoutView() {
     goBack,
     openAuthModal,
     completeCheckoutBooking,
+    calculateBookingPrice,
   } = useApp();
+
+  const [pricing, setPricing] = useState(null);
+  const [pricingLoading, setPricingLoading] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -37,6 +40,26 @@ export function CheckoutView() {
   }, [openAuthModal, user]);
 
   const ev = events.find((e) => e.id === selectedEventId) || events[0];
+  const qty = Math.max(1, ticketQty || 1);
+
+  useEffect(() => {
+    if (!ev?.id) return;
+    let active = true;
+    setPricingLoading(true);
+    calculateBookingPrice({ eventId: ev.id, qty }).then((res) => {
+      if (!active) return;
+      if (res.ok && res.data) {
+        setPricing(res.data);
+      } else {
+        setPricing(null);
+      }
+      setPricingLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [calculateBookingPrice, ev?.id, qty]);
+
   if (!ev) return null;
 
   if (!user) {
@@ -47,10 +70,16 @@ export function CheckoutView() {
     );
   }
 
-  const qty = Math.max(1, ticketQty || 1);
   const qtyLabel = String(qty).padStart(2, '0');
-  const unitPrice = getFromPrice(ev);
-  const breakdown = calcPaymentBreakdown(unitPrice, qty);
+  const breakdown = pricing
+    ? {
+        ticketPrice: Number(pricing.ticketPrice ?? pricing.baseAmount ?? 0),
+        spotlyteFee: Number(pricing.spotlyteFee ?? pricing.platformFee ?? 0),
+        gstOnFee: Number(pricing.gstOnFee ?? 0),
+        roundOff: Number(pricing.roundOff ?? 0),
+        amountPaid: Number(pricing.amountPaid ?? pricing.totalAmount ?? 0),
+      }
+    : null;
 
   const isTrip = ev.category === 'Group Trips';
   const isThingToDo = ev.category === 'Things to Do';
@@ -81,9 +110,9 @@ export function CheckoutView() {
       : 'Event Venue';
   const locationText = ev.venue || `${ev.city}, India`;
 
-  const profileMobile = user.phone || '+91 98765 43210';
+  const profileMobile = user.phone || '';
   const profileEmail = user.email || '';
-  const eventGstState = getEventGstState(ev);
+  const eventGstState = getEventGstState(ev, cityToState);
 
   return (
     <div className="checkout-page">
@@ -163,7 +192,7 @@ export function CheckoutView() {
             </div>
             <div className="checkout-summary__right">
               <span className="checkout-summary__total tabular-nums">
-                {inr(breakdown.amountPaid)}
+                {pricingLoading || !breakdown ? '…' : inr(breakdown.amountPaid)}
               </span>
               <ChevronDown
                 size={16}
@@ -175,7 +204,7 @@ export function CheckoutView() {
             </div>
           </button>
 
-          {summaryOpen && (
+          {summaryOpen && breakdown && (
             <div className="checkout-summary__body fade-in">
               <div className="checkout-summary__row">
                 <span>Ticket price</span>
@@ -227,17 +256,18 @@ export function CheckoutView() {
               {qtyLabel} {qty === 1 ? 'ticket' : 'tickets'} · incl. taxes
             </div>
             <div className="checkout-bar__price tabular-nums">
-              {inr(breakdown.amountPaid)}
+              {pricingLoading || !breakdown ? '…' : inr(breakdown.amountPaid)}
             </div>
           </div>
           <button
             type="button"
+            disabled={pricingLoading || !breakdown}
             onClick={() =>
               completeCheckoutBooking(ev.id, qty, breakdown.amountPaid)
             }
             className="checkout-bar__cta"
           >
-            Book Now
+            {pricingLoading ? 'Calculating...' : 'Book Now'}
           </button>
         </div>
       </div>

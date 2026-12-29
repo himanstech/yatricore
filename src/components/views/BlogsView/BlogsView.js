@@ -5,17 +5,26 @@ import { Check, Search, Share2 } from 'lucide-react';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
-import { BLOG_CATEGORIES, BLOG_POSTS } from '@/lib/data';
 import './BlogsView.css';
 
 const BLOGS_STEP = 6;
 
 export function BlogsView() {
-  const { goBack, openDetail, openCategoryPage, showToast, scrollerRef } =
-    useApp();
+  const {
+    blogs: BLOG_POSTS,
+    blogCategories,
+    catalogLoading,
+    goBack,
+    openDetail,
+    openCategoryPage,
+    showToast,
+    scrollerRef,
+  } = useApp();
+
+  const categoryOptions = ['All Stories', ...(blogCategories || [])];
 
   const [mode, setMode] = useState('listing');
-  const [selectedPostId, setSelectedPostId] = useState('post-1');
+  const [selectedPostId, setSelectedPostId] = useState('');
   const [category, setCategory] = useState('All Stories');
   const [query, setQuery] = useState('');
   const [visiblePosts, setVisiblePosts] = useState(BLOGS_STEP);
@@ -67,6 +76,23 @@ export function BlogsView() {
   if (mode === 'single') {
     const post =
       BLOG_POSTS.find((p) => p.id === selectedPostId) || BLOG_POSTS[0];
+    if (!post) {
+      return (
+        <div className="blog-page">
+          <SubPageHeader
+            title="Blogs"
+            subtitle={catalogLoading ? 'Loading article...' : 'Article unavailable'}
+            onBack={backToListing}
+            backLabel="Back to Blog"
+          />
+          <div className="blog-empty">
+            <div className="blog-empty__title">
+              {catalogLoading ? 'Loading article...' : 'Article not found'}
+            </div>
+          </div>
+        </div>
+      );
+    }
     const related = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 2);
 
     const renderBlock = (block, idx) => {
@@ -347,7 +373,7 @@ export function BlogsView() {
         </div>
 
         <div className="blog-cats no-scrollbar">
-          {BLOG_CATEGORIES.map((cat) => (
+          {categoryOptions.map((cat) => (
             <button
               key={cat}
               type="button"

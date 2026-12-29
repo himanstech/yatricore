@@ -1,27 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import './SupportView.css';
 
 export function SupportView() {
-  const { supportTab, setSupportTab, navigate, goBack, showToast } = useApp();
+  const {
+    user,
+    mySupportTickets,
+    supportTab,
+    setSupportTab,
+    goBack,
+    submitSupportTicket,
+    refreshMySupportTickets,
+  } = useApp();
   const [subject, setSubject] = useState('');
   const [details, setDetails] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const isComplaint = supportTab !== 'suggestion';
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (user) {
+      refreshMySupportTickets();
+    }
+  }, [refreshMySupportTickets, user]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const type = isComplaint ? 'Complaint' : 'Suggestion';
-    showToast(
-      `${type} Submitted`,
-      `Thank you! Our team has received your ${type.toLowerCase()}.`,
-      'success'
-    );
-    setSubject('');
-    setDetails('');
-    navigate('profile');
+    setSubmitting(true);
+    const res = await submitSupportTicket({
+      type,
+      subject: subject.trim(),
+      details: details.trim(),
+    });
+    setSubmitting(false);
+    if (res.ok) {
+      setSubject('');
+      setDetails('');
+    }
   };
 
   return (
@@ -81,10 +99,57 @@ export function SupportView() {
               className="support-textarea"
             />
           </div>
-          <button type="submit" className="support-submit">
-            {isComplaint ? 'Submit Complaint' : 'Send Suggestion'}
+          <button type="submit" disabled={submitting} className="support-submit">
+            {submitting
+              ? 'Submitting...'
+              : isComplaint
+                ? 'Submit Complaint'
+                : 'Send Suggestion'}
           </button>
         </form>
+
+        {user && (
+          <section className="support-history">
+            <h2 className="support-history__title">Your Tickets</h2>
+            {mySupportTickets.length === 0 ? (
+              <div className="support-history__empty">
+                No complaints or suggestions submitted yet.
+              </div>
+            ) : (
+              <div className="support-history__list">
+                {mySupportTickets.map((t) => {
+                  const statusClass =
+                    t.status === 'Resolved'
+                      ? 'support-ticket__status--resolved'
+                      : t.status === 'In Progress'
+                        ? 'support-ticket__status--progress'
+                        : 'support-ticket__status--open';
+                  return (
+                    <article key={t.id || t._id} className="support-ticket">
+                      <div className="support-ticket__top">
+                        <span className="support-ticket__type">{t.type}</span>
+                        <span className={`support-ticket__status ${statusClass}`}>
+                          {t.status || 'Open'}
+                        </span>
+                      </div>
+                      <h3 className="support-ticket__subject">{t.subject}</h3>
+                      <p className="support-ticket__details">{t.details}</p>
+                      {t.createdAt && (
+                        <div className="support-ticket__date">
+                          {new Date(t.createdAt).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

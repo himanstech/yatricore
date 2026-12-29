@@ -7,7 +7,7 @@ import { useApp } from '@/context/AppContext';
 import './ChangePasswordView.css';
 
 export function ChangePasswordView() {
-  const { user, navigate, goBack, openAuthModal, showToast } = useApp();
+  const { user, navigate, goBack, openAuthModal, changeUserPassword } = useApp();
 
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -41,7 +41,7 @@ export function ChangePasswordView() {
     );
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!current) {
       setError('Please enter your current password.');
@@ -56,15 +56,14 @@ export function ChangePasswordView() {
       return;
     }
     setError('');
+    const res = await changeUserPassword(current, next, confirm);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
     setCurrent('');
     setNext('');
     setConfirm('');
-    showToast(
-      'Password Updated',
-      'Your account password has been changed successfully.',
-      'success'
-    );
-    navigate('accountSettings');
   };
 
   return (

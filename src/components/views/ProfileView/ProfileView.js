@@ -104,7 +104,7 @@ export function ProfileView() {
               <div className="profile-info__name">{user.name}</div>
               <div className="profile-info__email">{user.email}</div>
               <div className="profile-info__phone">
-                {user.phone || '+91 98765 43210'}
+                {user.phone || ''}
               </div>
             </div>
           </div>

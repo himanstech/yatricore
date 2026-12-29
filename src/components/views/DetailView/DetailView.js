@@ -19,6 +19,9 @@ export function DetailView({ headerMode = 'top' }) {
   const {
     events,
     selectedEventId,
+    eventLoading,
+    catalogLoading,
+    fetchEventById,
     detailTab,
     setDetailTab,
     openItineraryIdx,
@@ -39,6 +42,12 @@ export function DetailView({ headerMode = 'top' }) {
   const tabsRef = useRef(null);
   const isManualScrollRef = useRef(false);
   const manualScrollTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (selectedEventId) {
+      fetchEventById(selectedEventId);
+    }
+  }, [fetchEventById, selectedEventId]);
 
   const ev = events.find((e) => e.id === selectedEventId);
 
@@ -163,6 +172,9 @@ export function DetailView({ headerMode = 'top' }) {
   }, [activeTab]);
 
   if (!ev) {
+    if (eventLoading || catalogLoading) {
+      return <div className="detail-not-found">Loading event details...</div>;
+    }
     return (
       <div className="detail-not-found">
         Event not found.{' '}

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
-import { CITIES, CUSTOM_TRIP_STYLES } from '@/lib/data';
 import { fmtDate } from '@/lib/helpers';
 import './CustomTripView.css';
 
@@ -12,6 +11,8 @@ export function CustomTripView() {
   const {
     user,
     location,
+    cities,
+    tripStyles,
     lastCustomTripReceipt,
     customTripPreviewOpen,
     setCustomTripPreviewOpen,
@@ -286,7 +287,7 @@ export function CustomTripView() {
                 onChange={(e) => setDepartureCity(e.target.value)}
                 className="ct-input"
               >
-                {CITIES.map((city) => (
+                {(cities.length ? cities : location ? [location] : []).map((city) => (
                   <option key={city} value={city}>
                     {city}
                   </option>
@@ -358,26 +359,28 @@ export function CustomTripView() {
                 <option value="₹50,000+">₹50,000+</option>
               </select>
             </div>
-            <div className="ct-field ct-field--full">
-              <label className="ct-label">Trip Style</label>
-              <div className="ct-styles">
-                {CUSTOM_TRIP_STYLES.map((style) => {
-                  const active = selectedStyles.includes(style);
-                  return (
-                    <button
-                      key={style}
-                      type="button"
-                      onClick={() => toggleStyle(style)}
-                      className={`ct-style-pill ${
-                        active ? 'ct-style-pill--active' : ''
-                      }`}
-                    >
-                      {style}
-                    </button>
-                  );
-                })}
+            {tripStyles.length > 0 && (
+              <div className="ct-field ct-field--full">
+                <label className="ct-label">Trip Style</label>
+                <div className="ct-styles">
+                  {tripStyles.map((style) => {
+                    const active = selectedStyles.includes(style);
+                    return (
+                      <button
+                        key={style}
+                        type="button"
+                        onClick={() => toggleStyle(style)}
+                        className={`ct-style-pill ${
+                          active ? 'ct-style-pill--active' : ''
+                        }`}
+                      >
+                        {style}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
             <div className="ct-field ct-field--full">
               <label className="ct-label">Special Requests</label>
               <textarea

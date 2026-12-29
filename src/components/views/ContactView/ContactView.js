@@ -5,7 +5,10 @@ import { useApp } from '@/context/AppContext';
 import './ContactView.css';
 
 export function ContactView() {
-  const { goBack } = useApp();
+  const { goBack, siteInfo } = useApp();
+  const supportEmail = siteInfo?.supportEmail || '';
+  const supportPhone = siteInfo?.supportPhone || '';
+  const supportHours = siteInfo?.supportHours || '';
   const issues = [
     {
       title: 'Account Issues',
@@ -44,10 +47,23 @@ export function ContactView() {
         <section className="contact-section">
           <h2 className="contact-heading">Contact Methods</h2>
           <div className="contact-card">
-            For any issues, write us an email at{' '}
-            <a href="mailto:contactus@yatracore.in" className="contact-email">
-              contactus@yatracore.in
-            </a>
+            {supportEmail ? (
+              <>
+                For any issues, write us an email at{' '}
+                <a href={`mailto:${supportEmail}`} className="contact-email">
+                  {supportEmail}
+                </a>
+              </>
+            ) : (
+              'Support contact details are loading...'
+            )}
+            {supportPhone && (
+              <>
+                {' '}
+                or call <a href={`tel:${supportPhone.replace(/\s+/g, '')}`} className="contact-email">{supportPhone}</a>
+              </>
+            )}
+            {supportHours ? ` (${supportHours}).` : ''}
           </div>
         </section>
 

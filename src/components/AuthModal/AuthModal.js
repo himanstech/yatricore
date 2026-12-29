@@ -13,19 +13,22 @@ export function AuthModal() {
     closeAuthModal,
     resetEmail,
     setResetEmail,
-    signInUser,
-    showToast,
+    loginUser,
+    registerUser,
+    forgotPasswordRequest,
+    resetPasswordRequest,
   } = useApp();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('aarav.sen@yatracore.in');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [forgotInput, setForgotInput] = useState(resetEmail);
   const [otp, setOtp] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [resetError, setResetError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const [showAuthPw, setShowAuthPw] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
@@ -66,17 +69,21 @@ export function AuthModal() {
         ? 'Reset Password'
         : 'Sign In & Continue';
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setResetError('');
+
     if (isForgot) {
       const trimmed = forgotInput.trim();
       if (!trimmed) return;
+      setSubmitting(true);
+      const res = await forgotPasswordRequest(trimmed);
+      setSubmitting(false);
+      if (!res.ok) {
+        setResetError(res.error);
+        return;
+      }
       setResetEmail(trimmed);
-      showToast(
-        'OTP Sent',
-        `A 6-digit verification code has been sent to ${trimmed}.`,
-        'success'
-      );
       openAuthModal('reset');
       return;
     }
@@ -95,30 +102,32 @@ export function AuthModal() {
         setResetError('New password and confirm password do not match.');
         return;
       }
-      setResetError('');
+      setSubmitting(true);
+      const res = await resetPasswordRequest(resetEmail || forgotInput.trim(), trimmedOtp, newPw);
+      setSubmitting(false);
+      if (!res.ok) {
+        setResetError(res.error);
+        return;
+      }
       setOtp('');
       setNewPw('');
       setConfirmPw('');
-      showToast(
-        'Password Reset Successful',
-        'You can now sign in with your new password.',
-        'success'
-      );
       openAuthModal('login');
       return;
     }
 
     const trimmedEmail = email.trim();
-    const userName = isReg ? name.trim() : trimmedEmail.split('@')[0];
-    const userPhone = isReg ? phone.trim() : '+91 98765 43210';
-    signInUser(
-      {
-        name: userName || 'Aarav Sen',
-        email: trimmedEmail,
-        phone: userPhone || '+91 98765 43210',
-      },
-      isReg ? 'register' : 'login'
-    );
+    setSubmitting(true);
+    const res = isReg
+      ? await registerUser({
+          fullName: name.trim(),
+          email: trimmedEmail,
+          phone: phone.trim(),
+          password,
+        })
+      : await loginUser(trimmedEmail, password);
+    setSubmitting(false);
+    if (!res.ok) setResetError(res.error);
   };
 
   return (
@@ -332,8 +341,9 @@ export function AuthModal() {
           </div>
 
           <div className="auth-modal-footer">
-            <button type="submit" className="auth-submit-btn">
-              {submitBtnLabel}
+            {resetError && !isReset && <div className="auth-error">{resetError}</div>}
+            <button type="submit" className="auth-submit-btn" disabled={submitting}>
+              {submitting ? 'Please wait...' : submitBtnLabel}
             </button>
             <div className="auth-modal-switch">
               {isForgot || isReset ? (

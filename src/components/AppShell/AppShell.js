@@ -33,7 +33,6 @@ import { SearchView } from '@/components/views/SearchView/SearchView';
 import { SupportView } from '@/components/views/SupportView/SupportView';
 import { TermsView } from '@/components/views/TermsView/TermsView';
 import { useApp } from '@/context/AppContext';
-import { CITIES } from '@/lib/data';
 import './AppShell.css';
 
 const HIDE_HEADER_VIEWS = new Set(['search']);
@@ -44,12 +43,15 @@ export function AppShell() {
     view,
     location,
     setLocation,
+    cities,
     search,
     setSearch,
     navigate,
     onProfileClick,
     scrollerRef,
   } = useApp();
+
+  const cityOptions = cities.length ? cities : location ? [location] : [];
 
   const lastScrollYRef = useRef(0);
   const [headerMode, setHeaderMode] = useState('top');
@@ -320,7 +322,7 @@ export function AppShell() {
                       onChange={(e) => setLocation(e.target.value)}
                       className="location-picker__select"
                     >
-                      {CITIES.map((city) => (
+                      {cityOptions.map((city) => (
                         <option key={city} value={city} className="location-picker__option">
                           {city}
                         </option>
@@ -352,7 +354,7 @@ export function AppShell() {
                       onChange={(e) => setLocation(e.target.value)}
                       className="location-picker__select"
                     >
-                      {CITIES.map((city) => (
+                      {cityOptions.map((city) => (
                         <option key={city} value={city} className="location-picker__option">
                           {city}
                         </option>
