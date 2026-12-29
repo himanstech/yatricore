@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { EventCard } from '@/components/EventCard/EventCard';
+import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { useApp } from '@/context/AppContext';
 import { MOOD_CARDS } from '@/lib/data';
 import { getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
@@ -491,20 +492,24 @@ export function HomeView() {
     if (!items.length) return null;
     return (
       <section className="home-section">
-        <div className="home-section__header">
-          <h2 className="home-section__title">{title}</h2>
-          <button
-            type="button"
-            onClick={() => openCategoryPage(catKey)}
-            className="home-section__link"
-          >
-            See all →
-          </button>
-        </div>
+        <SectionHeading
+          title={title}
+          actionLabel="See all →"
+          onAction={() => openCategoryPage(catKey)}
+        />
         <div className="home-row no-scrollbar">
           {items.map((ev) => (
             <EventCard key={ev.id} ev={ev} />
           ))}
+        </div>
+        <div className="home-row-more">
+          <button
+            type="button"
+            onClick={() => openCategoryPage(catKey)}
+            className="home-row-more__btn"
+          >
+            See More →
+          </button>
         </div>
       </section>
     );
@@ -579,7 +584,7 @@ export function HomeView() {
 
       <div className="home-container">
         <section className="home-section">
-          <h2 className="home-section__title">What are you in the mood for?</h2>
+          <SectionHeading title="What are you in the mood for?" />
           <div className="mood-grid">
             {MOOD_CARDS.map((m) => (
               <button
@@ -609,7 +614,7 @@ export function HomeView() {
         {renderRow('Group Trips', groupTrips, 'Group Trips')}
 
         <section ref={homeAllRef} className="home-all">
-          <h2 className="home-section__title">All events</h2>
+          <SectionHeading title="All events" />
           <div className="home-all__tabs no-scrollbar">
             {tabs.map((t) => {
               const isActive = homeAllFilter === t.key;
@@ -735,12 +740,11 @@ export function HomeView() {
 
         {/* Why YatraCore */}
         <section className="home-why">
-          <div className="home-why__header">
-            <div className="home-why__titles">
-              <div className="home-eyebrow home-eyebrow--pink">Why YatraCore</div>
-              <h2 className="home-lg-heading">Travel safer, meet better people</h2>
-            </div>
-          </div>
+          <SectionHeading
+            eyebrow="Why YatraCore"
+            eyebrowTone="pink"
+            title="Travel safer, meet better people"
+          />
 
           <div className="home-why__grid">
             {WHY_ITEMS.map(({ title, desc, tone, Icon }) => (
@@ -757,12 +761,11 @@ export function HomeView() {
 
         {/* How It Works */}
         <section className="home-how">
-          <div className="home-center-head">
-            <div className="home-eyebrow home-eyebrow--blue">How it works</div>
-            <h2 className="home-lg-heading">
-              From scrolling to packing in 3 steps
-            </h2>
-          </div>
+          <SectionHeading
+            eyebrow="How it works"
+            eyebrowTone="blue"
+            title="From scrolling to packing in 3 steps"
+          />
           <div className="home-how__grid">
             {HOW_IT_WORKS_STEPS.map((s) => (
               <div key={s.step} className="home-how__step">
@@ -792,14 +795,11 @@ export function HomeView() {
             testimonialPausedRef.current = false;
           }}
         >
-          <div className="home-testimonials__header">
-            <div className="home-why__titles">
-              <div className="home-eyebrow home-eyebrow--pink">Testimonials</div>
-              <h2 className="home-lg-heading">
-                Loved by solo travelers &amp; weekend squads
-              </h2>
-            </div>
-          </div>
+          <SectionHeading
+            eyebrow="Testimonials"
+            eyebrowTone="pink"
+            title="Loved by solo travelers & weekend squads"
+          />
           <div
             ref={testimonialsRef}
             onScroll={handleTestimonialsScroll}
@@ -864,14 +864,12 @@ export function HomeView() {
 
         {/* FAQs */}
         <section className="home-faqs">
-          <div className="home-center-head">
-            <div className="home-eyebrow home-eyebrow--pink">FAQs</div>
-            <h2 className="home-lg-heading">Frequently asked questions</h2>
-            <p className="home-faqs__sub">
-              Everything you need to know before booking your first YatraCore
-              trip or experience.
-            </p>
-          </div>
+          <SectionHeading
+            eyebrow="FAQs"
+            eyebrowTone="pink"
+            title="Frequently asked questions"
+            subtitle="Everything you need to know before booking your first YatraCore trip or experience."
+          />
           <div className="home-faqs__tabs no-scrollbar" role="tablist" aria-label="FAQ categories">
             {FAQ_CATEGORIES.map((cat) => {
               const isActive = activeFaqCat === cat;

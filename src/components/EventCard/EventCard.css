@@ -1,10 +1,11 @@
 .event-card {
-  width: 232px;
+  width: 240px;
   flex-shrink: 0;
   scroll-snap-align: start;
   background-color: var(--color-bg-card);
   border-radius: 16px;
   border: 1px solid var(--color-border);
+  padding: 10px;
   overflow: hidden;
   cursor: pointer;
   display: flex;
@@ -14,13 +15,19 @@
 
 @media (min-width: 420px) {
   .event-card {
-    width: 260px;
+    width: 268px;
+  }
+}
+
+@media (min-width: 480px) {
+  .event-card {
+    padding: 12px;
   }
 }
 
 @media (min-width: 640px) {
   .event-card {
-    width: 290px;
+    width: 298px;
   }
 }
 
@@ -31,6 +38,7 @@
 .event-card__media {
   position: relative;
   aspect-ratio: 16 / 10;
+  border-radius: 12px;
   background-color: var(--color-bg-dark);
   overflow: hidden;
 }
@@ -62,7 +70,7 @@
 }
 
 .event-card__body {
-  padding: 12px;
+  padding: 12px 4px 2px;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -73,7 +81,7 @@
 
 @media (min-width: 480px) {
   .event-card__body {
-    padding: 14px;
+    padding: 14px 4px 4px;
     gap: 10px;
   }
 }

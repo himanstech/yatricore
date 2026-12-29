@@ -382,11 +382,18 @@
   background-color: var(--color-bg-card);
   border-radius: 16px;
   border: 1px solid var(--color-border);
+  padding: 10px;
   overflow: hidden;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   transition: border-color 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .cat-card {
+    padding: 12px;
+  }
 }
 
 .cat-card:hover {
@@ -396,6 +403,7 @@
 .cat-card__media {
   position: relative;
   aspect-ratio: 16 / 10;
+  border-radius: 12px;
   background-color: var(--color-bg-dark);
   overflow: hidden;
 }
@@ -439,7 +447,7 @@
 }
 
 .cat-card__body {
-  padding: 16px;
+  padding: 14px 4px 4px;
   flex: 1;
   display: flex;
   flex-direction: column;

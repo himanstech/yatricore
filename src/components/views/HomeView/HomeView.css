@@ -176,7 +176,7 @@
 .home-section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .home-section__header {
@@ -215,6 +215,39 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-bottom: 4px;
+}
+
+.home-row-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.home-row-more__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-white);
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.home-row-more__btn:hover {
+  border-color: var(--color-pink);
+  background-color: rgba(255, 61, 154, 0.14);
+}
+
+@media (min-width: 640px) {
+  .home-row-more {
+    display: none;
+  }
 }
 
 .mood-grid {
@@ -373,6 +406,8 @@
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 4px;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .home-all__tab {
@@ -426,15 +461,30 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 10px;
+  transition: border-color 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .home-square-card {
+    padding: 12px;
+  }
+}
+
+.home-square-card:hover {
+  border-color: rgba(37, 99, 235, 0.6);
 }
 
 .home-square-card__media {
   position: relative;
   aspect-ratio: 1 / 1;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
-  background-color: var(--color-bg-card);
+  background-color: var(--color-bg-dark);
 }
 
 .home-square-card__img {
@@ -451,8 +501,8 @@
 .home-square-card__meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 0 2px;
+  gap: 3px;
+  padding: 0 4px 2px;
   min-width: 0;
 }
 
@@ -738,11 +788,17 @@
   background-color: var(--color-bg-card);
   border-radius: 16px;
   border: 1px solid var(--color-border);
-  padding: 16px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   transition: border-color 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .home-why-card {
+    padding: 20px;
+  }
 }
 
 .home-why-card:hover {
@@ -922,7 +978,7 @@
   background-color: var(--color-bg-card);
   border-radius: 16px;
   border: 1px solid var(--color-border);
-  padding: 16px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -933,7 +989,7 @@
 @media (min-width: 480px) {
   .home-testimonial-card {
     flex: 0 0 70%;
-    padding: 20px;
+    padding: 22px;
     gap: 16px;
   }
 }
