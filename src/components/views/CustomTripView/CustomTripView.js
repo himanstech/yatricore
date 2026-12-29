@@ -397,10 +397,6 @@ export function CustomTripView() {
           <button type="submit" className="ct-submit-btn">
             Submit Custom Trip Request
           </button>
-          <p className="ct-note">
-            Data is synced to our CRM &amp; triggers an email alert to{' '}
-            <strong>admin@yatracore.in</strong>.
-          </p>
         </div>
       </form>
     </div>
