@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { fmtDate, inr } from '@/lib/helpers';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
+import { useModalHistory } from '@/lib/useModalHistory';
 import './CancelBookingModal.css';
 
 const CANCEL_REASONS = [
@@ -23,6 +24,7 @@ export function CancelBookingModal({ booking, onClose }) {
   const [receipt, setReceipt] = useState(null);
 
   useBodyScrollLock(Boolean(booking));
+  useModalHistory(Boolean(booking), onClose, 'cancelBooking');
 
   useEffect(() => {
     if (booking) {

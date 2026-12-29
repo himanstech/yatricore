@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
+import { useModalHistory } from '@/lib/useModalHistory';
 import './ChangePasswordModal.css';
 
 export function ChangePasswordModal() {
@@ -25,6 +26,7 @@ export function ChangePasswordModal() {
   const [submitting, setSubmitting] = useState(false);
 
   useBodyScrollLock(changePasswordModalOpen);
+  useModalHistory(changePasswordModalOpen, closeChangePasswordModal, 'changePassword');
 
   useEffect(() => {
     if (changePasswordModalOpen) {

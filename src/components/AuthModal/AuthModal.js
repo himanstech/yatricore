@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { REMEMBER_EMAIL_KEY } from '@/lib/api';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
+import { useModalHistory } from '@/lib/useModalHistory';
 import './AuthModal.css';
 
 export function AuthModal() {
@@ -38,6 +39,7 @@ export function AuthModal() {
   const [showConfirmPw, setShowConfirmPw] = useState(false);
 
   useBodyScrollLock(authModalOpen);
+  useModalHistory(authModalOpen, closeAuthModal, 'auth');
 
   useEffect(() => {
     setForgotInput(resetEmail);

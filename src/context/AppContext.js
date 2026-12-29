@@ -360,12 +360,20 @@ export function AppProvider({
         nextState.selectedBlogId !== prev.selectedBlogId;
 
       if (changed && typeof window !== 'undefined') {
-        historyIdxRef.current += 1;
-        window.history.pushState(
-          { ycApp: true, idx: historyIdxRef.current, ...nextState },
-          '',
-          buildAppUrl(nextState)
-        );
+        if (window.history.state?.ycModal) {
+          window.history.replaceState(
+            { ycApp: true, idx: historyIdxRef.current, ...nextState },
+            '',
+            buildAppUrl(nextState)
+          );
+        } else {
+          historyIdxRef.current += 1;
+          window.history.pushState(
+            { ycApp: true, idx: historyIdxRef.current, ...nextState },
+            '',
+            buildAppUrl(nextState)
+          );
+        }
       }
       if (prev.view === 'search' && nextView !== 'search') {
         setSearch('');
@@ -616,7 +624,16 @@ export function AppProvider({
           selectedEventId: state.selectedEventId ?? fallbackUrl.selectedEventId,
           selectedBlogId: state.selectedBlogId ?? fallbackUrl.selectedBlogId,
         };
-        if (currentNavRef.current.view === 'search' && nextState.view !== 'search') {
+        const prev = currentNavRef.current;
+        const navChanged =
+          nextState.view !== prev.view ||
+          nextState.category !== prev.category ||
+          nextState.selectedEventId !== prev.selectedEventId ||
+          nextState.selectedBlogId !== prev.selectedBlogId;
+        if (!navChanged) {
+          return;
+        }
+        if (prev.view === 'search' && nextState.view !== 'search') {
           setSearch('');
         }
         currentNavRef.current = nextState;
