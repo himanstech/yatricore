@@ -36,25 +36,8 @@ import { useApp } from '@/context/AppContext';
 import { CITIES } from '@/lib/data';
 import './AppShell.css';
 
-const HIDE_HEADER_VIEWS = new Set([
-  'category',
-  'detail',
-  'checkout',
-  'search',
-  'contact',
-  'about',
-  'blogs',
-  'terms',
-  'privacy',
-  'refund',
-  'support',
-  'bookings',
-  'editProfile',
-  'accountSettings',
-  'changePassword',
-  'customTrip',
-  'profile',
-]);
+const HIDE_HEADER_VIEWS = new Set(['search']);
+const HERO_HEADER_VIEWS = new Set(['home', 'category', 'detail']);
 
 export function AppShell() {
   const {
@@ -118,6 +101,11 @@ export function AppShell() {
   }, [scrollerRef, view]);
 
   const showHomeHeader = !HIDE_HEADER_VIEWS.has(view);
+  const effectiveHeaderMode = HERO_HEADER_VIEWS.has(view)
+    ? headerMode
+    : headerMode === 'hidden'
+      ? 'hidden'
+      : 'solid';
 
   const renderScreen = () => {
     switch (view) {
@@ -293,7 +281,7 @@ export function AppShell() {
           {showHomeHeader && (
             <header
               id="site-header"
-              className={`site-header site-header--${headerMode}`}
+              className={`site-header site-header--${effectiveHeaderMode}`}
             >
               <div className="site-header__inner">
                 <button
