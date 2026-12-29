@@ -779,23 +779,25 @@ export function HomeView() {
         </section>
 
         {/* How It Works */}
-        <section className="home-how">
+        <section className="home-section">
           <SectionHeading
             eyebrow="How it works"
-            eyebrowTone="blue"
+            eyebrowTone="pink"
             title="From scrolling to packing in 3 steps"
             subtitle="Simple booking, transparent pricing, and instant pass delivery."
           />
-          <div className="home-how__grid">
-            {HOW_IT_WORKS_STEPS.map((s) => (
-              <div key={s.step} className="home-how__step">
-                <div className="home-how__num">{s.step}</div>
-                <div className="home-how__text">
-                  <h3 className="home-how__title">{s.title}</h3>
-                  <p className="home-how__desc">{s.desc}</p>
+          <div className="home-how">
+            <div className="home-how__grid">
+              {HOW_IT_WORKS_STEPS.map((s) => (
+                <div key={s.step} className="home-how__step">
+                  <div className="home-how__num">{s.step}</div>
+                  <div className="home-how__text">
+                    <h3 className="home-how__title">{s.title}</h3>
+                    <p className="home-how__desc">{s.desc}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
 

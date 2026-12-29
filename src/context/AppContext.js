@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { INITIAL_EVENTS, INITIAL_RECENT_SEARCHES } from '@/lib/data';
+import { INITIAL_EVENTS } from '@/lib/data';
 import { getEventGstState, isGenderPricing } from '@/lib/helpers';
 
 const AppContext = createContext(null);
@@ -88,7 +88,7 @@ export function AppProvider({
   const [catPage, setCatPage] = useState(1);
   const catPerPage = 9;
   const [search, setSearch] = useState('');
-  const [recentSearches, setRecentSearches] = useState(INITIAL_RECENT_SEARCHES);
+  const [recentSearches, setRecentSearches] = useState([]);
   const [heroIndex, setHeroIndex] = useState(0);
   const [catBannerIndex, setCatBannerIndex] = useState(0);
   const [selectedEventId, setSelectedEventId] = useState(safeInitialEventId);
@@ -160,6 +160,9 @@ export function AppProvider({
           buildAppUrl(nextState)
         );
       }
+      if (prev.view === 'search' && nextView !== 'search') {
+        setSearch('');
+      }
       currentNavRef.current = nextState;
       setView(nextView);
       scrollToTop();
@@ -203,6 +206,12 @@ export function AppProvider({
       if (savedBookings) {
         const parsedBookings = JSON.parse(savedBookings);
         if (Array.isArray(parsedBookings)) setMyBookings(parsedBookings);
+      }
+
+      const savedSearches = window.localStorage.getItem('yc_recent_searches');
+      if (savedSearches) {
+        const parsedSearches = JSON.parse(savedSearches);
+        if (Array.isArray(parsedSearches)) setRecentSearches(parsedSearches);
       }
     } catch {
       // Ignore storage errors (private mode, quota, etc.)
@@ -251,12 +260,20 @@ export function AppProvider({
           category: state.category ?? fallbackUrl.category,
           selectedEventId: state.selectedEventId ?? fallbackUrl.selectedEventId,
         };
+        const prevView = currentNavRef.current.view;
+        if (prevView === 'search' && nextState.view !== 'search') {
+          setSearch('');
+        }
         currentNavRef.current = nextState;
         setCategory(nextState.category);
         setSelectedEventId(nextState.selectedEventId);
         setView(nextState.view);
         scrollToTop();
       } else {
+        const prevView = currentNavRef.current.view;
+        if (prevView === 'search' && fallbackUrl.view !== 'search') {
+          setSearch('');
+        }
         historyIdxRef.current = 0;
         currentNavRef.current = fallbackUrl;
         setCategory(fallbackUrl.category);
@@ -291,6 +308,16 @@ export function AppProvider({
       window.localStorage.setItem('yc_location', location);
     } catch {}
   }, [location]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        'yc_recent_searches',
+        JSON.stringify(recentSearches)
+      );
+    } catch {}
+  }, [recentSearches]);
 
   const setLocation = useCallback((city) => {
     setLocationState(city);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { Check, ChevronDown, ChevronLeft, Share2, X } from 'lucide-react';
+import { Check, ChevronDown, Share2, X } from 'lucide-react';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { useApp } from '@/context/AppContext';
 import {
@@ -30,7 +30,6 @@ export function DetailView({ headerMode = 'top' }) {
     paxCount,
     user,
     navigate,
-    goBack,
     shareEvent,
     proceedToCheckout,
     scrollerRef,
@@ -240,29 +239,6 @@ export function DetailView({ headerMode = 'top' }) {
             e.currentTarget.src = getPlaceholderImg(ev.title, '1600x1000');
           }}
         />
-        <div
-          id="detail-top-bar"
-          className={`detail-topbar detail-topbar--${headerMode}`}
-        >
-          <div className="detail-topbar__inner">
-            <button
-              type="button"
-              onClick={() => goBack('home')}
-              aria-label="Back"
-              className="detail-topbar__btn"
-            >
-              <ChevronLeft size={20} strokeWidth={2.5} />
-            </button>
-            <button
-              type="button"
-              onClick={() => shareEvent(ev.title)}
-              aria-label="Share event"
-              className="detail-topbar__btn"
-            >
-              <Share2 size={16} strokeWidth={2.2} />
-            </button>
-          </div>
-        </div>
 
         <div className="detail-hero__content">
           <div className="detail-hero__meta">
@@ -276,7 +252,17 @@ export function DetailView({ headerMode = 'top' }) {
               {ev.startTime ? ` · ${fmtTimeAMPM(ev.startTime)}` : ''}
             </p>
           </div>
-          <span className="detail-hero__seats">{ev.seatsLeft} seats left</span>
+          <div className="detail-hero__actions">
+            <button
+              type="button"
+              onClick={() => shareEvent(ev.title)}
+              aria-label="Share event"
+              className="detail-hero__share-btn"
+            >
+              <Share2 size={16} strokeWidth={2.2} />
+            </button>
+            <span className="detail-hero__seats">{ev.seatsLeft} seats left</span>
+          </div>
         </div>
       </div>
 
