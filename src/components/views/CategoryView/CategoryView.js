@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { SlideCarouselArrows } from '@/components/CarouselNav/CarouselNav';
+import { useEffect, useRef, useState } from 'react';
 import { CategorySkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { useApp } from '@/context/AppContext';
@@ -32,6 +31,8 @@ export function CategoryView() {
   } = useApp();
 
   const [visibleCount, setVisibleCount] = useState(ITEMS_STEP);
+  const bannerDragStartXRef = useRef(null);
+  const [bannerDragging, setBannerDragging] = useState(false);
 
   const cat = category || 'All';
 
@@ -76,6 +77,33 @@ export function CategoryView() {
   const shownCount = Math.min(visibleCount, totalItems);
   const visibleItems = filtered.slice(0, shownCount);
 
+  const shiftBanner = (delta) => {
+    if (bannerSlides.length <= 1) return;
+    setCatBannerIndex(
+      (prev) => (prev + delta + bannerSlides.length) % bannerSlides.length
+    );
+  };
+
+  const handleBannerPointerDown = (e) => {
+    if (e.target.closest('button')) return;
+    bannerDragStartXRef.current = e.clientX;
+    setBannerDragging(true);
+  };
+
+  const handleBannerPointerUp = (e) => {
+    if (bannerDragStartXRef.current === null) return;
+    const diff = e.clientX - bannerDragStartXRef.current;
+    bannerDragStartXRef.current = null;
+    setBannerDragging(false);
+    if (diff <= -50) shiftBanner(1);
+    else if (diff >= 50) shiftBanner(-1);
+  };
+
+  const handleBannerPointerCancel = () => {
+    bannerDragStartXRef.current = null;
+    setBannerDragging(false);
+  };
+
   if (catalogLoading && events.length === 0) {
     return <CategorySkeleton />;
   }
@@ -83,7 +111,13 @@ export function CategoryView() {
   return (
     <div className="cat-page">
       {bannerSlides.length > 0 && (
-        <div className="cat-banner">
+        <div
+          className={`cat-banner ${bannerDragging ? 'cat-banner--dragging' : ''}`}
+          onPointerDown={handleBannerPointerDown}
+          onPointerUp={handleBannerPointerUp}
+          onPointerCancel={handleBannerPointerCancel}
+          onMouseLeave={handleBannerPointerCancel}
+        >
           {bannerSlides.map((s, idx) => {
             const fromPrice = getFromPrice(s);
             return (
@@ -99,6 +133,8 @@ export function CategoryView() {
                 <img
                   src={s.image}
                   alt={s.title}
+                  draggable={false}
+                  onDragStart={(e) => e.preventDefault()}
                   className="cat-banner__img"
                   onError={(e) => {
                     e.currentTarget.src = getPlaceholderImg(s.title, '1600x1000');
@@ -115,6 +151,9 @@ export function CategoryView() {
                     {fmtDate(s.startDate)}
                     {s.duration ? ` · ${s.duration}` : ''}
                     {s.startTime ? ` · ${fmtTimeAMPM(s.startTime)}` : ''}
+                    {' · '}
+                    <span className="cat-banner__meta-price">{inr(fromPrice)}</span>
+                    <span className="cat-banner__meta-tax"> + taxes</span>
                   </p>
                   <div className="cat-banner__actions">
                     <button
@@ -124,28 +163,11 @@ export function CategoryView() {
                     >
                       {ctaLabel}
                     </button>
-                    <div className="cat-banner__price-wrap">
-                      <div className="cat-banner__price-label">From</div>
-                      <div className="cat-banner__price">{inr(fromPrice)}</div>
-                    </div>
                   </div>
                 </div>
               </div>
             );
           })}
-
-          <SlideCarouselArrows
-            activeIndex={activeBannerIdx}
-            total={bannerSlides.length}
-            onPrev={() =>
-              setCatBannerIndex(
-                (activeBannerIdx - 1 + bannerSlides.length) % bannerSlides.length
-              )
-            }
-            onNext={() =>
-              setCatBannerIndex((activeBannerIdx + 1) % bannerSlides.length)
-            }
-          />
 
           {bannerSlides.length > 1 && (
             <div className="cat-banner__dots">

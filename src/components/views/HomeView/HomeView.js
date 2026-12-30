@@ -10,12 +10,12 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { ScrollCarousel, SlideCarouselArrows } from '@/components/CarouselNav/CarouselNav';
+import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { HomeSkeleton } from '@/components/Loaders/Loaders';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { useApp } from '@/context/AppContext';
-import { getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
+import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
 import './HomeView.css';
 
 const WHY_ITEMS = [
@@ -84,19 +84,19 @@ export function HomeView() {
 
   const testimonialsList = Array.isArray(liveTestimonials)
     ? liveTestimonials.map((t) => ({
-        name: t.customerName || t.name || 'Traveler',
-        initials:
-          t.initials ||
-          String(t.customerName || t.name || 'YC')
-            .split(/\s+/)
-            .map((s) => s[0])
-            .join('')
-            .slice(0, 2)
-            .toUpperCase(),
-        trip: t.eventTitle || t.trip || 'YatraCore Experience',
-        city: t.location || t.city || 'India',
-        quote: t.quote || '',
-      }))
+      name: t.customerName || t.name || 'Traveler',
+      initials:
+        t.initials ||
+        String(t.customerName || t.name || 'YC')
+          .split(/\s+/)
+          .map((s) => s[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase(),
+      trip: t.eventTitle || t.trip || 'YatraCore Experience',
+      city: t.location || t.city || 'India',
+      quote: t.quote || '',
+    }))
     : [];
   const faqCategoriesList = Array.isArray(liveFaqTabs) ? liveFaqTabs : [];
   const faqsSource =
@@ -281,14 +281,6 @@ export function HomeView() {
     setHeroDragging(false);
     heroPausedRef.current = false;
   };
-
-  const handleHeroSlideClick = (eventId) => {
-    if (heroDraggedRef.current) {
-      heroDraggedRef.current = false;
-      return;
-    }
-    openDetail(eventId);
-  };
   const groupExp = events.filter(
     (e) =>
       e.category === 'Group Experiences' &&
@@ -408,7 +400,6 @@ export function HomeView() {
         {heroSlides.map((s, idx) => (
           <div
             key={s.id}
-            onClick={() => handleHeroSlideClick(s.id)}
             className={`home-hero__slide ${
               idx === activeIdx
                 ? 'home-hero__slide--active'
@@ -428,20 +419,28 @@ export function HomeView() {
             />
             <div className="home-hero__scrim" />
             <div className="home-hero__content">
-              <span className="home-hero__badge">
-                {s.duration} · {s.city}
-              </span>
+              <div className="home-hero__pill">
+                <span className="home-hero__pill-dot" />
+                {s.subcategory || s.category}
+              </div>
               <h1 className="home-hero__title">{s.title}</h1>
+              <p className="home-hero__meta">
+                {fmtDate(s.startDate)}
+                {s.duration ? ` · ${s.duration}` : ''}
+                {s.city ? ` · ${s.city}` : ''}
+              </p>
+              <div className="home-hero__actions">
+                <button
+                  type="button"
+                  onClick={() => openDetail(s.id)}
+                  className="home-hero__cta"
+                >
+                  Book Now
+                </button>
+              </div>
             </div>
           </div>
         ))}
-
-        <SlideCarouselArrows
-          activeIndex={activeIdx}
-          total={heroSlides.length}
-          onPrev={() => shiftHero(-1)}
-          onNext={() => shiftHero(1)}
-        />
 
         {heroSlides.length > 1 && (
           <div className="home-hero__dots">
@@ -454,9 +453,8 @@ export function HomeView() {
                   e.stopPropagation();
                   setHeroIndex(idx);
                 }}
-                className={`home-hero__dot ${
-                  idx === activeIdx ? 'home-hero__dot--active' : ''
-                }`}
+                className={`home-hero__dot ${idx === activeIdx ? 'home-hero__dot--active' : ''
+                  }`}
               />
             ))}
           </div>
@@ -533,9 +531,8 @@ export function HomeView() {
                     setHomeAllFilter(t.key);
                     setHomeAllPage(1);
                   }}
-                  className={`home-all__tab ${
-                    isActive ? 'home-all__tab--active' : ''
-                  }`}
+                  className={`home-all__tab ${isActive ? 'home-all__tab--active' : ''
+                    }`}
                 >
                   {t.label}{' '}
                   <span className="home-all__tab-count">{tabCounts[t.key]}</span>
@@ -608,11 +605,10 @@ export function HomeView() {
                         onClick={() => handleHomeAllPageChange(item)}
                         aria-label={`Page ${item}`}
                         aria-current={item === safeAllPage ? 'page' : undefined}
-                        className={`home-all__page-num tabular-nums ${
-                          item === safeAllPage
+                        className={`home-all__page-num tabular-nums ${item === safeAllPage
                             ? 'home-all__page-num--active'
                             : ''
-                        }`}
+                          }`}
                       >
                         {item}
                       </button>
@@ -692,65 +688,64 @@ export function HomeView() {
 
         {/* Testimonials */}
         {testimonialsList.length > 0 && (
-        <section
-          className="home-testimonials"
-          onMouseEnter={() => {
-            testimonialPausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            testimonialPausedRef.current = false;
-          }}
-          onTouchStart={() => {
-            testimonialPausedRef.current = true;
-          }}
-          onTouchEnd={() => {
-            testimonialPausedRef.current = false;
-          }}
-        >
-          <SectionHeading
-            eyebrow="Testimonials"
-            eyebrowTone="pink"
-            title="Loved by solo travelers & weekend squads"
-            subtitle="Real stories from guests who showed up solo and left with a crew."
-          />
-          <ScrollCarousel
-            scrollRef={testimonialsRef}
-            onScroll={handleTestimonialsScroll}
-            rowClassName="home-testimonials__grid no-scrollbar"
+          <section
+            className="home-testimonials"
+            onMouseEnter={() => {
+              testimonialPausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              testimonialPausedRef.current = false;
+            }}
+            onTouchStart={() => {
+              testimonialPausedRef.current = true;
+            }}
+            onTouchEnd={() => {
+              testimonialPausedRef.current = false;
+            }}
           >
-            {testimonialsList.map((t) => (
-              <article key={t.name} className="home-testimonial-card">
-                <div className="home-testimonial-card__top">
-                  <p className="home-testimonial-card__quote">“{t.quote}”</p>
-                </div>
-                <div className="home-testimonial-card__author">
-                  <div className="home-testimonial-card__avatar">{t.initials}</div>
-                  <div className="home-testimonial-card__author-text">
-                    <div className="home-testimonial-card__name">{t.name}</div>
-                    <div className="home-testimonial-card__trip">
-                      {t.trip} · {t.city}
+            <SectionHeading
+              eyebrow="Testimonials"
+              eyebrowTone="pink"
+              title="Loved by solo travelers & weekend squads"
+              subtitle="Real stories from guests who showed up solo and left with a crew."
+            />
+            <ScrollCarousel
+              scrollRef={testimonialsRef}
+              onScroll={handleTestimonialsScroll}
+              rowClassName="home-testimonials__grid no-scrollbar"
+            >
+              {testimonialsList.map((t) => (
+                <article key={t.name} className="home-testimonial-card">
+                  <div className="home-testimonial-card__top">
+                    <p className="home-testimonial-card__quote">“{t.quote}”</p>
+                  </div>
+                  <div className="home-testimonial-card__author">
+                    <div className="home-testimonial-card__avatar">{t.initials}</div>
+                    <div className="home-testimonial-card__author-text">
+                      <div className="home-testimonial-card__name">{t.name}</div>
+                      <div className="home-testimonial-card__trip">
+                        {t.trip} · {t.city}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </ScrollCarousel>
-          <div className="home-testimonials__dots" aria-label="Testimonial slides">
-            {Array.from({ length: Math.min(testimonialDotCount, testimonialsList.length) }, (_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                aria-label={`View slide ${idx + 1}`}
-                onClick={() => scrollToTestimonial(idx)}
-                className={`home-testimonials__dot ${
-                  activeTestimonialIdx === idx
-                    ? 'home-testimonials__dot--active'
-                    : ''
-                }`}
-              />
-            ))}
-          </div>
-        </section>
+                </article>
+              ))}
+            </ScrollCarousel>
+            <div className="home-testimonials__dots" aria-label="Testimonial slides">
+              {Array.from({ length: Math.min(testimonialDotCount, testimonialsList.length) }, (_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`View slide ${idx + 1}`}
+                  onClick={() => scrollToTestimonial(idx)}
+                  className={`home-testimonials__dot ${activeTestimonialIdx === idx
+                      ? 'home-testimonials__dot--active'
+                      : ''
+                    }`}
+                />
+              ))}
+            </div>
+          </section>
         )}
 
         {/* Custom Trip Banner */}
@@ -778,60 +773,58 @@ export function HomeView() {
 
         {/* FAQs */}
         {faqCategoriesList.length > 0 && (
-        <section className="home-faqs">
-          <SectionHeading
-            eyebrow="FAQs"
-            eyebrowTone="pink"
-            title="Frequently asked questions"
-            subtitle="Everything you need to know before booking your first YatraCore trip or experience."
-          />
-          <div className="home-faqs__tabs no-scrollbar" role="tablist" aria-label="FAQ categories">
-            {faqCategoriesList.map((cat) => {
-              const isActive = activeFaqCat === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleFaqCatChange(cat)}
-                  className={`home-faqs__tab ${
-                    isActive ? 'home-faqs__tab--active' : ''
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-          <div className="home-faqs__list">
-            {activeFaqs.map((f, i) => {
-              const isOpen = openFaqIdx === i;
-              return (
-                <div
-                  key={`${activeFaqCat}-${f.q}`}
-                  className={`home-faq fade-in ${isOpen ? 'home-faq--open' : ''}`}
-                >
+          <section className="home-faqs">
+            <SectionHeading
+              eyebrow="FAQs"
+              eyebrowTone="pink"
+              title="Frequently asked questions"
+              subtitle="Everything you need to know before booking your first YatraCore trip or experience."
+            />
+            <div className="home-faqs__tabs no-scrollbar" role="tablist" aria-label="FAQ categories">
+              {faqCategoriesList.map((cat) => {
+                const isActive = activeFaqCat === cat;
+                return (
                   <button
+                    key={cat}
                     type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? -1 : i)}
-                    className="home-faq__trigger"
-                  >
-                    <span className="home-faq__q">{f.q}</span>
-                    <ChevronDown
-                      size={16}
-                      strokeWidth={2.5}
-                      className={`home-faq__chevron ${
-                        isOpen ? 'home-faq__chevron--open' : ''
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleFaqCatChange(cat)}
+                    className={`home-faqs__tab ${isActive ? 'home-faqs__tab--active' : ''
                       }`}
-                    />
+                  >
+                    {cat}
                   </button>
-                  {isOpen && <div className="home-faq__a">{f.a}</div>}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+            <div className="home-faqs__list">
+              {activeFaqs.map((f, i) => {
+                const isOpen = openFaqIdx === i;
+                return (
+                  <div
+                    key={`${activeFaqCat}-${f.q}`}
+                    className={`home-faq fade-in ${isOpen ? 'home-faq--open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : i)}
+                      className="home-faq__trigger"
+                    >
+                      <span className="home-faq__q">{f.q}</span>
+                      <ChevronDown
+                        size={16}
+                        strokeWidth={2.5}
+                        className={`home-faq__chevron ${isOpen ? 'home-faq__chevron--open' : ''
+                          }`}
+                      />
+                    </button>
+                    {isOpen && <div className="home-faq__a">{f.a}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {/* Newsletter Signup */}

@@ -12,6 +12,9 @@
   max-height: 520px;
   overflow: hidden;
   background-color: var(--color-bg-dark);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
 }
 
 @media (min-width: 640px) {
@@ -119,6 +122,16 @@
   color: var(--color-slate-200);
 }
 
+.cat-banner__meta-price {
+  color: var(--color-amber-soft);
+  font-weight: 800;
+}
+
+.cat-banner__meta-tax {
+  color: var(--color-slate-300);
+  font-weight: 500;
+}
+
 @media (min-width: 640px) {
   .cat-banner__meta {
     font-size: 14px;
@@ -157,28 +170,6 @@
 
 .cat-banner__cta:hover {
   background-color: #f1f5f9;
-}
-
-.cat-banner__price-wrap {
-  text-align: right;
-}
-
-.cat-banner__price-label {
-  font-size: 10px;
-  color: var(--color-slate-300);
-}
-
-.cat-banner__price {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--color-amber-soft);
-  line-height: 1;
-}
-
-@media (min-width: 640px) {
-  .cat-banner__price {
-    font-size: 24px;
-  }
 }
 
 .cat-banner__dots {
