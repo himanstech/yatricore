@@ -270,13 +270,19 @@ export function CheckoutView() {
           </div>
           <button
             type="button"
-            disabled={pricingLoading || !breakdown}
+            disabled={pricingLoading || !breakdown || Number(ev.seatsLeft) <= 0}
             onClick={() =>
               completeCheckoutBooking(ev.id, qty, breakdown.amountPaid)
             }
             className="checkout-bar__cta"
           >
-            {pricingLoading ? <InlineLoader size={18} /> : 'Book Now'}
+            {Number(ev.seatsLeft) <= 0 ? (
+              'Sold Out'
+            ) : pricingLoading ? (
+              <InlineLoader size={18} />
+            ) : (
+              'Book Now'
+            )}
           </button>
         </div>
       </div>

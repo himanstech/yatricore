@@ -90,6 +90,12 @@
   white-space: nowrap;
 }
 
+.event-card__seats--soldout {
+  background-color: rgba(225, 29, 72, 0.92);
+  border-color: rgba(253, 164, 175, 0.45);
+  color: #ffffff;
+}
+
 .event-card__overlay {
   position: absolute;
   left: 12px;

@@ -42,7 +42,13 @@ export function EventCard({ ev }) {
         />
         <div className="event-card__scrim" />
         <div className="event-card__top-badges">
-          <span className="event-card__seats">{ev.seatsLeft} seats left</span>
+          <span
+            className={`event-card__seats ${
+              Number(ev.seatsLeft) <= 0 ? 'event-card__seats--soldout' : ''
+            }`}
+          >
+            {Number(ev.seatsLeft) <= 0 ? 'Sold Out' : `${ev.seatsLeft} seats left`}
+          </span>
           {getEventDurationLabel(ev) && (
             <span className="event-card__duration">{getEventDurationLabel(ev)}</span>
           )}

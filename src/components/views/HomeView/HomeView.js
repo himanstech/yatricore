@@ -585,7 +585,12 @@ export function HomeView() {
                   <div className="home-square-card__meta">
                     <h3 className="home-square-card__title">{ev.title}</h3>
                     <div className="home-square-card__sub">
-                      {inr(fromPrice)} · {ev.seatsLeft} seats left
+                      {inr(fromPrice)} ·{' '}
+                      {Number(ev.seatsLeft) <= 0 ? (
+                        <span style={{ color: '#fb7185', fontWeight: 700 }}>Sold Out</span>
+                      ) : (
+                        `${ev.seatsLeft} seats left`
+                      )}
                     </div>
                   </div>
                 </article>

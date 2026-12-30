@@ -807,11 +807,15 @@ export function AppProvider({
     (eventId, activeUser) => {
       const ev = findEventByKey(events, eventId);
       if (!ev) return;
+      if (Number(ev.seatsLeft) <= 0) {
+        showToast('Sold Out', 'No seats are left for this event.', 'error');
+        return;
+      }
       setSelectedEventId(ev.id);
       const initialQty = isGenderPricing(ev.category)
         ? Math.max(1, maleCount + femaleCount)
         : Math.max(1, paxCount);
-      setTicketQty(Math.min(ev.seatsLeft || 10, initialQty));
+      setTicketQty(Math.min(Number(ev.seatsLeft), initialQty));
       setSummaryOpen(false);
       setCheckoutContact((prev) => ({
         ...prev,
@@ -820,7 +824,7 @@ export function AppProvider({
       }));
       navigate('checkout');
     },
-    [events, maleCount, femaleCount, paxCount, navigate]
+    [events, maleCount, femaleCount, paxCount, navigate, showToast]
   );
 
   const proceedToCheckout = useCallback(
@@ -828,6 +832,10 @@ export function AppProvider({
       const targetId = eventId || selectedEventId;
       const ev = findEventByKey(events, targetId);
       if (!ev) return;
+      if (Number(ev.seatsLeft) <= 0) {
+        showToast('Sold Out', 'No seats are left for this event.', 'error');
+        return;
+      }
       setSelectedEventId(ev.id);
 
       if (!user) {
@@ -845,7 +853,11 @@ export function AppProvider({
   const updateTicketQty = useCallback(
     (delta) => {
       const ev = findEventByKey(events, selectedEventId);
-      const maxSeats = Math.max(1, ev?.seatsLeft || 10);
+      const maxSeats = Math.max(0, Number(ev?.seatsLeft ?? 10));
+      if (maxSeats <= 0) {
+        showToast('Sold Out', 'No seats are left for this event.', 'error');
+        return;
+      }
       setTicketQty((prev) => {
         const next = prev + delta;
         if (next < 1) {

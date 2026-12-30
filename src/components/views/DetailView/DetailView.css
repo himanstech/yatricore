@@ -236,6 +236,12 @@
   white-space: nowrap;
 }
 
+.detail-hero__seats--soldout {
+  background-color: rgba(225, 29, 72, 0.92);
+  border-color: rgba(253, 164, 175, 0.45);
+  color: #ffffff;
+}
+
 .detail-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -779,8 +785,17 @@
   transition: background-color 0.2s ease;
 }
 
-.detail-cta-btn:hover {
+.detail-cta-btn:hover:not(:disabled) {
   background-color: var(--color-pink-hover);
+}
+
+.detail-cta-btn:disabled,
+.detail-bottom-bar__cta:disabled {
+  background-color: var(--color-slate-600);
+  color: #e2e8f0;
+  cursor: not-allowed;
+  opacity: 0.75;
+  box-shadow: none;
 }
 
 .detail-book-card__note {
@@ -903,6 +918,6 @@
   }
 }
 
-.detail-bottom-bar__cta:hover {
+.detail-bottom-bar__cta:hover:not(:disabled) {
   background-color: var(--color-pink-hover);
 }

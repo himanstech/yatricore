@@ -324,8 +324,10 @@ export function DetailView({ headerMode = 'top' }) {
   const gstAmt = calcGst(baseAmt);
   const totalAmt = baseAmt + gstAmt;
 
-  const ctaLabel =
-    ev.category === 'Group Experiences'
+  const isSoldOut = Number(ev.seatsLeft) <= 0;
+  const ctaLabel = isSoldOut
+    ? 'Sold Out'
+    : ev.category === 'Group Experiences'
       ? 'Reserve Spot'
       : ev.category === 'Things to Do'
         ? 'Book Passes'
@@ -394,7 +396,13 @@ export function DetailView({ headerMode = 'top' }) {
           </div>
           <div className="detail-hero__actions">
             <ShareButton title={ev.title} text={ev.description} />
-            <span className="detail-hero__seats">{ev.seatsLeft} seats left</span>
+            <span
+              className={`detail-hero__seats ${
+                isSoldOut ? 'detail-hero__seats--soldout' : ''
+              }`}
+            >
+              {isSoldOut ? 'Sold Out' : `${ev.seatsLeft} seats left`}
+            </span>
           </div>
         </div>
       </div>
@@ -678,13 +686,18 @@ export function DetailView({ headerMode = 'top' }) {
               </div>
               <button
                 type="button"
+                disabled={isSoldOut}
                 onClick={() => proceedToCheckout(ev.id)}
                 className="detail-cta-btn"
               >
                 {ctaLabel}
               </button>
               <div className="detail-book-card__note">
-                {user ? 'Opens Checkout' : 'Sign in to continue to Checkout'}
+                {isSoldOut
+                  ? 'No seats left for this event'
+                  : user
+                    ? 'Opens Checkout'
+                    : 'Sign in to continue to Checkout'}
               </div>
             </div>
           </aside>
@@ -715,6 +728,7 @@ export function DetailView({ headerMode = 'top' }) {
           </div>
           <button
             type="button"
+            disabled={isSoldOut}
             onClick={() => proceedToCheckout(ev.id)}
             className="detail-bottom-bar__cta"
           >

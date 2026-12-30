@@ -236,7 +236,9 @@ export function CategoryView() {
                       }}
                     />
                     <span className="cat-card__cat">{ev.category}</span>
-                    <div className="cat-card__seats">{ev.seatsLeft} seats left</div>
+                    <div className="cat-card__seats">
+                      {Number(ev.seatsLeft) <= 0 ? 'Sold Out' : `${ev.seatsLeft} seats left`}
+                    </div>
                   </div>
                   <div className="cat-card__body">
                     <div className="cat-card__meta">
