@@ -43,9 +43,23 @@ const jsonLd = {
   url: 'https://yatracore.in/',
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('yc_theme');
+    document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : 'dark';
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
+`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={inter.variable} data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <script
           id="json-ld-schema"

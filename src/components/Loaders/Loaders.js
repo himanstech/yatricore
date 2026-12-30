@@ -5,10 +5,10 @@ import Skeleton from '@mui/material/Skeleton';
 import './Loaders.css';
 
 const SKELETON_SX = {
-  bgcolor: 'rgba(255, 255, 255, 0.08)',
+  bgcolor: 'var(--color-skeleton)',
   '&::after': {
     background:
-      'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent)',
+      'linear-gradient(90deg, transparent, var(--color-skeleton-wave), transparent)',
   },
 };
 

@@ -8,7 +8,6 @@ import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
   fmtTimeAMPM,
-  getEventGstState,
   getPlaceholderImg,
   inr,
   inrExact,
@@ -19,7 +18,6 @@ import './CheckoutView.css';
 export function CheckoutView() {
   const {
     events,
-    cityToState,
     selectedEventId,
     user,
     ticketQty,
@@ -114,7 +112,6 @@ export function CheckoutView() {
 
   const profileMobile = user.phone || '';
   const profileEmail = user.email || '';
-  const eventGstState = getEventGstState(ev, cityToState);
 
   return (
     <div className="checkout-page">
@@ -250,7 +247,7 @@ export function CheckoutView() {
         <section className="checkout-contact">
           <div className="checkout-contact__title">Send Booking Details to</div>
           <div className="checkout-contact__line">
-            {profileMobile} &bull; {profileEmail} &bull; {eventGstState}
+            {[profileMobile, profileEmail].filter(Boolean).join(' • ')}
           </div>
         </section>
       </div>

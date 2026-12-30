@@ -256,6 +256,7 @@ export function AppProvider({
   });
 
   const [view, setView] = useState(safeInitialView);
+  const [theme, setTheme] = useState('dark');
   const [location, setLocationState] = useState('Mumbai');
   const [category, setCategory] = useState(safeInitialCategory);
   const [homeAllFilter, setHomeAllFilter] = useState('All');
@@ -679,6 +680,30 @@ export function AppProvider({
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, [fetchPublicCatalog, refreshMyBookings, refreshMySupportTickets, scrollToTop]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const savedTheme = window.localStorage.getItem('yc_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {}
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      if (typeof window !== 'undefined') {
+        document.documentElement.dataset.theme = next;
+        try {
+          window.localStorage.setItem('yc_theme', next);
+        } catch {}
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (!hasHydratedRef.current || typeof window === 'undefined') return;
@@ -1364,6 +1389,8 @@ export function AppProvider({
     <AppContext.Provider
       value={{
         view,
+        theme,
+        toggleTheme,
         location,
         category,
         homeAllFilter,

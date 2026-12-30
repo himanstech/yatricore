@@ -7,7 +7,9 @@ import {
   Compass,
   Info,
   MapPin,
+  Moon,
   Search,
+  Sun,
   User,
 } from 'lucide-react';
 import { AuthModal } from '@/components/AuthModal/AuthModal';
@@ -42,6 +44,8 @@ const HERO_HEADER_VIEWS = new Set(['home', 'category', 'detail']);
 export function AppShell() {
   const {
     view,
+    theme,
+    toggleTheme,
     location,
     setLocation,
     cities,
@@ -338,6 +342,16 @@ export function AppShell() {
 
                   <button
                     type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                    title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+                    className="site-header__theme-btn"
+                  >
+                    {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={onProfileClick}
                     aria-label="Profile or Sign In"
                     className="site-header__profile-btn"
@@ -367,6 +381,16 @@ export function AppShell() {
                       strokeWidth={2.5}
                     />
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                    title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+                    className="site-header__theme-btn"
+                  >
+                    {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                  </button>
                 </div>
               </div>
             </header>
