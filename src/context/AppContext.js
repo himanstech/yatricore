@@ -432,7 +432,7 @@ export function AppProvider({
         const m = metaRes.value.data;
         if (Array.isArray(m.cities) && m.cities.length) {
           setCities(m.cities);
-          setLocation((prev) =>
+          setLocationState((prev) =>
             prev && m.cities.some((c) => c.toLowerCase() === prev.toLowerCase())
               ? prev
               : m.cities[0]
