@@ -185,12 +185,22 @@ export function Footer() {
               <ul className="footer-contact-list">
                 {supportPhone && (
                   <li className="footer-contact-item">
-                    <span>{supportPhone}</span>
+                    <a
+                      href={`tel:${supportPhone.replace(/\s+/g, '')}`}
+                      className="footer-contact-link"
+                    >
+                      {supportPhone}
+                    </a>
                   </li>
                 )}
                 {helloEmail && (
                   <li className="footer-contact-item">
-                    <span>{helloEmail}</span>
+                    <a
+                      href={`mailto:${helloEmail}`}
+                      className="footer-contact-link"
+                    >
+                      {helloEmail}
+                    </a>
                   </li>
                 )}
               </ul>

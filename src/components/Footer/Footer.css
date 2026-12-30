@@ -262,6 +262,15 @@
   gap: 10px;
 }
 
+.footer-contact-link {
+  transition: color 0.2s ease;
+}
+
+.footer-contact-link:hover {
+  color: var(--color-pink);
+  text-decoration: underline;
+}
+
 .footer-socials {
   display: flex;
   align-items: center;
