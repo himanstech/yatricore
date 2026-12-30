@@ -80,7 +80,6 @@ export function HomeView() {
     faqTabs: liveFaqTabs,
     faqsByCategory: liveFaqsByCategory,
     subscribeNewsletter,
-    unsubscribeNewsletter,
   } = useApp();
 
   const testimonialsList = Array.isArray(liveTestimonials)
@@ -108,7 +107,6 @@ export function HomeView() {
   const [activeFaqCat, setActiveFaqCat] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState(-1);
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterMode, setNewsletterMode] = useState('subscribe');
   const [homeAllPage, setHomeAllPage] = useState(1);
   const [homeAllPerPage, setHomeAllPerPage] = useState(8);
   const homeAllRef = useRef(null);
@@ -224,10 +222,7 @@ export function HomeView() {
     e.preventDefault();
     const email = newsletterEmail.trim();
     if (!email) return;
-    const res =
-      newsletterMode === 'unsubscribe'
-        ? await unsubscribeNewsletter(email)
-        : await subscribeNewsletter(email);
+    const res = await subscribeNewsletter(email);
     if (res.ok) setNewsletterEmail('');
   };
 
@@ -850,37 +845,22 @@ export function HomeView() {
               {location}.
             </p>
           </div>
-          <div className="home-newsletter__actions">
-            <form
-              onSubmit={handleNewsletterSubmit}
-              className="home-newsletter__form"
-            >
-              <input
-                type="email"
-                required
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="Enter your email"
-                className="home-newsletter__input"
-              />
-              <button type="submit" className="home-newsletter__btn">
-                {newsletterMode === 'unsubscribe' ? 'Unsubscribe' : 'Subscribe'}
-              </button>
-            </form>
-            <button
-              type="button"
-              onClick={() =>
-                setNewsletterMode((prev) =>
-                  prev === 'subscribe' ? 'unsubscribe' : 'subscribe'
-                )
-              }
-              className="home-newsletter__toggle"
-            >
-              {newsletterMode === 'unsubscribe'
-                ? 'Want to subscribe instead?'
-                : 'Unsubscribe'}
+          <form
+            onSubmit={handleNewsletterSubmit}
+            className="home-newsletter__form"
+          >
+            <input
+              type="email"
+              required
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              placeholder="Enter your email"
+              className="home-newsletter__input"
+            />
+            <button type="submit" className="home-newsletter__btn">
+              Subscribe
             </button>
-          </div>
+          </form>
         </section>
       </div>
     </>

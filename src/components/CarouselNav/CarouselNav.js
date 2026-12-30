@@ -95,7 +95,12 @@ export function ScrollCarousel({
   const scrollByDir = (dir) => {
     const el = trackRef.current;
     if (!el) return;
-    const step = Math.max(240, Math.round(el.clientWidth * 0.85));
+    const firstCard = el.firstElementChild;
+    const styles = window.getComputedStyle(el);
+    const gap = parseFloat(styles.columnGap || styles.gap) || 14;
+    const step = firstCard
+      ? Math.round(firstCard.getBoundingClientRect().width + gap)
+      : Math.max(240, Math.round(el.clientWidth * 0.5));
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 

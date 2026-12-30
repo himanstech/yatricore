@@ -383,20 +383,18 @@ export function AppShell() {
           {!hideBottomBar && (
             <nav
               id="mobile-bottom-bar"
-              className={`mobile-bottom-bar ${
-                showBottomBar
+              className={`mobile-bottom-bar ${showBottomBar
                   ? 'mobile-bottom-bar--visible'
                   : 'mobile-bottom-bar--hidden'
-              }`}
+                }`}
             >
               {navTabs.map(({ id, label, Icon, active, onClick }) => (
                 <button
                   key={id}
                   type="button"
                   onClick={onClick}
-                  className={`mobile-bottom-bar__tab ${
-                    active ? 'mobile-bottom-bar__tab--active' : ''
-                  }`}
+                  className={`mobile-bottom-bar__tab ${active ? 'mobile-bottom-bar__tab--active' : ''
+                    }`}
                 >
                   <Icon size={16} />
                   <span>{label}</span>
