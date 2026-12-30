@@ -24,6 +24,12 @@ import {
   testimonialsApi,
 } from '@/lib/api';
 import { getEventGstState, isGenderPricing } from '@/lib/helpers';
+import {
+  buildPath,
+  findEventByKey,
+  parseRoute,
+  toSlug,
+} from '@/lib/routes';
 
 const AppContext = createContext(null);
 
@@ -53,6 +59,7 @@ function normalizeEvent(ev) {
   return {
     ...ev,
     id: ev.id || ev._id,
+    slug: ev.slug || toSlug(ev.title || ev.id || ev._id),
     image: ev.image || ev.coverImage || '',
     coverImage: ev.coverImage || ev.image || '',
     seatsLeft:
@@ -211,35 +218,19 @@ function normalizeBlog(p) {
   };
 }
 
-function buildAppUrl(navState) {
-  if (typeof window === 'undefined') return '/';
-  const pathname = window.location.pathname || '/';
-  if (!navState || navState.view === 'home') return pathname;
-  const params = new URLSearchParams();
-  params.set('view', navState.view);
-  if (navState.view === 'category' && navState.category && navState.category !== 'All') {
-    params.set('cat', navState.category);
-  }
-  if ((navState.view === 'detail' || navState.view === 'checkout') && navState.selectedEventId) {
-    params.set('id', navState.selectedEventId);
-  }
-  if (navState.view === 'blogs' && navState.selectedBlogId) {
-    params.set('post', navState.selectedBlogId);
-  }
-  return `${pathname}?${params.toString()}`;
-}
-
-function parseAppUrl() {
+function parseAppUrl(categories = []) {
   if (typeof window === 'undefined') {
     return { view: 'home', category: 'All', selectedEventId: '', selectedBlogId: '' };
   }
-  const params = new URLSearchParams(window.location.search);
-  const rawView = params.get('view') || 'home';
-  const view = VALID_VIEWS.has(rawView) ? rawView : 'home';
-  const category = params.get('cat') || 'All';
-  const selectedEventId = params.get('id') || '';
-  const selectedBlogId = params.get('post') || '';
-  return { view, category, selectedEventId, selectedBlogId };
+  const parsed = parseRoute(
+    window.location.pathname,
+    new URLSearchParams(window.location.search),
+    categories
+  );
+  return {
+    ...parsed,
+    view: VALID_VIEWS.has(parsed.view) ? parsed.view : 'home',
+  };
 }
 
 export function AppProvider({
@@ -310,6 +301,10 @@ export function AppProvider({
 
   const [events, setEvents] = useState([]);
   const [blogs, setBlogs] = useState([]);
+  const eventsRef = useRef([]);
+  const blogsRef = useRef([]);
+  eventsRef.current = events;
+  blogsRef.current = blogs;
   const [testimonials, setTestimonials] = useState([]);
   const [faqTabs, setFaqTabs] = useState([]);
   const [faqsByCategory, setFaqsByCategory] = useState({});
@@ -373,14 +368,14 @@ export function AppProvider({
           window.history.replaceState(
             { ...cleanBase, ycApp: true, idx: historyIdxRef.current, ...nextState },
             '',
-            buildAppUrl(nextState)
+            buildPath(nextState, { events: eventsRef.current, blogs: blogsRef.current })
           );
         } else {
           historyIdxRef.current += 1;
           window.history.pushState(
             { ...baseState, ycApp: true, idx: historyIdxRef.current, ...nextState },
             '',
-            buildAppUrl(nextState)
+            buildPath(nextState, { events: eventsRef.current, blogs: blogsRef.current })
           );
         }
       }
@@ -635,7 +630,7 @@ export function AppProvider({
     window.history.replaceState(
       { ...currentHistoryState, ycApp: true, idx: initialIdx, ...initialState },
       '',
-      buildAppUrl(initialState)
+      buildPath(initialState, { events: eventsRef.current, blogs: blogsRef.current })
     );
 
     const onPopState = (e) => {
@@ -722,7 +717,9 @@ export function AppProvider({
 
   const openDetail = useCallback(
     (eventId) => {
-      setSelectedEventId(eventId);
+      const ev = findEventByKey(eventsRef.current, eventId);
+      const key = ev?.slug || eventId;
+      setSelectedEventId(key);
       setTicketQty(1);
       setPaxCount(1);
       setMaleCount(1);
@@ -730,7 +727,7 @@ export function AppProvider({
       setDetailTab('overview');
       setOpenItineraryIdx(0);
       setOpenFaqIdx(0);
-      navigate('detail', { selectedEventId: eventId });
+      navigate('detail', { selectedEventId: key });
     },
     [navigate]
   );
@@ -765,7 +762,7 @@ export function AppProvider({
 
   const proceedToCheckoutWithUser = useCallback(
     (eventId, activeUser) => {
-      const ev = events.find((e) => e.id === eventId);
+      const ev = findEventByKey(events, eventId);
       if (!ev) return;
       setSelectedEventId(ev.id);
       const initialQty = isGenderPricing(ev.category)
@@ -786,7 +783,7 @@ export function AppProvider({
   const proceedToCheckout = useCallback(
     (eventId) => {
       const targetId = eventId || selectedEventId;
-      const ev = events.find((e) => e.id === targetId);
+      const ev = findEventByKey(events, targetId);
       if (!ev) return;
       setSelectedEventId(ev.id);
 
@@ -804,7 +801,7 @@ export function AppProvider({
 
   const updateTicketQty = useCallback(
     (delta) => {
-      const ev = events.find((e) => e.id === selectedEventId);
+      const ev = findEventByKey(events, selectedEventId);
       const maxSeats = Math.max(1, ev?.seatsLeft || 10);
       setTicketQty((prev) => {
         const next = prev + delta;
@@ -824,7 +821,7 @@ export function AppProvider({
 
   const completeCheckoutBooking = useCallback(
     async (eventId, qty, totalAmt) => {
-      const ev = events.find((e) => e.id === eventId);
+      const ev = findEventByKey(events, eventId);
       if (!ev) return;
       try {
         const res = await bookingsApi.create({
@@ -1318,7 +1315,7 @@ export function AppProvider({
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (view === 'detail') {
-      const ev = events.find((e) => e.id === selectedEventId);
+      const ev = findEventByKey(events, selectedEventId);
       if (ev) {
         document.title = `${ev.title} — YatraCore`;
         const metaDesc = document.querySelector('meta[name="description"]');

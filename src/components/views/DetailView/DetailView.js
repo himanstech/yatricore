@@ -16,6 +16,7 @@ import {
   inr,
   isGenderPricing,
 } from '@/lib/helpers';
+import { findEventByKey } from '@/lib/routes';
 import './DetailView.css';
 
 export function DetailView({ headerMode = 'top' }) {
@@ -52,7 +53,7 @@ export function DetailView({ headerMode = 'top' }) {
     }
   }, [fetchEventById, selectedEventId]);
 
-  const ev = events.find((e) => e.id === selectedEventId);
+  const ev = findEventByKey(events, selectedEventId);
 
   const tabs = useMemo(() => {
     if (!ev) return [];

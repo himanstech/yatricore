@@ -13,6 +13,7 @@ import {
   inr,
   inrExact,
 } from '@/lib/helpers';
+import { findEventByKey } from '@/lib/routes';
 import './CheckoutView.css';
 
 export function CheckoutView() {
@@ -40,7 +41,7 @@ export function CheckoutView() {
     }
   }, [openAuthModal, user]);
 
-  const ev = events.find((e) => e.id === selectedEventId) || events[0];
+  const ev = findEventByKey(events, selectedEventId) || events[0];
   const qty = Math.max(1, ticketQty || 1);
 
   useEffect(() => {

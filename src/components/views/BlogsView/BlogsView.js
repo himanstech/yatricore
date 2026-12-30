@@ -35,7 +35,8 @@ export function BlogsView() {
   }, [category, query]);
 
   const openPost = (postId) => {
-    navigate('blogs', { selectedBlogId: postId });
+    const matched = BLOG_POSTS.find((p) => p.id === postId || p.slug === postId);
+    navigate('blogs', { selectedBlogId: matched?.slug || postId });
   };
 
   const backToListing = () => {
