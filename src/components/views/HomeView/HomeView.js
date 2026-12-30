@@ -10,6 +10,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { ScrollCarousel, SlideCarouselArrows } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { HomeSkeleton } from '@/components/Loaders/Loaders';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
@@ -371,11 +372,11 @@ export function HomeView() {
           actionLabel="See all →"
           onAction={() => openCategoryPage(catKey)}
         />
-        <div className="home-row no-scrollbar">
+        <ScrollCarousel rowClassName="home-row no-scrollbar">
           {items.map((ev) => (
             <EventCard key={ev.id} ev={ev} />
           ))}
-        </div>
+        </ScrollCarousel>
         <div className="home-row-more">
           <button
             type="button"
@@ -439,6 +440,13 @@ export function HomeView() {
             </div>
           </div>
         ))}
+
+        <SlideCarouselArrows
+          activeIndex={activeIdx}
+          total={heroSlides.length}
+          onPrev={() => shiftHero(-1)}
+          onNext={() => shiftHero(1)}
+        />
 
         {heroSlides.length > 1 && (
           <div className="home-hero__dots">
@@ -710,10 +718,10 @@ export function HomeView() {
             title="Loved by solo travelers & weekend squads"
             subtitle="Real stories from guests who showed up solo and left with a crew."
           />
-          <div
-            ref={testimonialsRef}
+          <ScrollCarousel
+            scrollRef={testimonialsRef}
             onScroll={handleTestimonialsScroll}
-            className="home-testimonials__grid no-scrollbar"
+            rowClassName="home-testimonials__grid no-scrollbar"
           >
             {testimonialsList.map((t) => (
               <article key={t.name} className="home-testimonial-card">
@@ -731,7 +739,7 @@ export function HomeView() {
                 </div>
               </article>
             ))}
-          </div>
+          </ScrollCarousel>
           <div className="home-testimonials__dots" aria-label="Testimonial slides">
             {Array.from({ length: Math.min(testimonialDotCount, testimonialsList.length) }, (_, idx) => (
               <button

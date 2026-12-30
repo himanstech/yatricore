@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { SlideCarouselArrows } from '@/components/CarouselNav/CarouselNav';
 import { CategorySkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { useApp } from '@/context/AppContext';
@@ -132,6 +133,19 @@ export function CategoryView() {
               </div>
             );
           })}
+
+          <SlideCarouselArrows
+            activeIndex={activeBannerIdx}
+            total={bannerSlides.length}
+            onPrev={() =>
+              setCatBannerIndex(
+                (activeBannerIdx - 1 + bannerSlides.length) % bannerSlides.length
+              )
+            }
+            onNext={() =>
+              setCatBannerIndex((activeBannerIdx + 1) % bannerSlides.length)
+            }
+          />
 
           {bannerSlides.length > 1 && (
             <div className="cat-banner__dots">

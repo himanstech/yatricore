@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { Check, ChevronDown, Share2, X } from 'lucide-react';
+import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
@@ -493,11 +494,11 @@ export function DetailView({ headerMode = 'top' }) {
         {similarEvents.length > 0 && (
           <section className="detail-similar">
             <SectionHeading title={`Similar ${ev.category}`} />
-            <div className="detail-similar__row no-scrollbar">
+            <ScrollCarousel rowClassName="detail-similar__row no-scrollbar">
               {similarEvents.map((item) => (
                 <EventCard key={item.id} ev={item} />
               ))}
-            </div>
+            </ScrollCarousel>
           </section>
         )}
       </div>
