@@ -83,6 +83,17 @@ export function getEventDurationLabel(ev) {
       const n = hasNights ? Math.max(0, Math.floor(Number(ev.durationNights) || 0)) : 0;
       return n > 0 ? `${d}D / ${n}N` : `${d}D`;
     }
+  } else {
+    const hasHours = ev.durationHours !== null && ev.durationHours !== undefined;
+    const hasMins = ev.durationMinutes !== null && ev.durationMinutes !== undefined;
+    if (hasHours || hasMins) {
+      const h = hasHours ? Math.max(0, Math.floor(Number(ev.durationHours) || 0)) : 0;
+      const m = hasMins ? Math.min(59, Math.max(0, Math.floor(Number(ev.durationMinutes) || 0))) : 0;
+      const parts = [];
+      if (h > 0) parts.push(`${h} ${h === 1 ? 'Hour' : 'Hours'}`);
+      if (m > 0) parts.push(`${m} ${m === 1 ? 'Min' : 'Mins'}`);
+      if (parts.length > 0) return parts.join(' ');
+    }
   }
   return ev.duration || '';
 }
