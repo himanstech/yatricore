@@ -651,26 +651,6 @@
   color: var(--color-slate-400);
 }
 
-.blog-share-btn {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 9999px;
-  background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-slate-200);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  transition: border-color 0.2s ease;
-}
-
-.blog-share-btn:hover {
-  border-color: var(--color-pink);
-}
-
 .blog-single__cover {
   position: relative;
   aspect-ratio: 16 / 9;

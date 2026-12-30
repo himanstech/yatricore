@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { Check, ChevronDown, Share2, X } from 'lucide-react';
+import { Check, ChevronDown, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
+import { ShareButton } from '@/components/ShareButton/ShareButton';
 import { useApp } from '@/context/AppContext';
 import {
   calcGst,
@@ -37,7 +38,6 @@ export function DetailView({ headerMode = 'top' }) {
     paxCount,
     user,
     navigate,
-    shareEvent,
     proceedToCheckout,
     scrollerRef,
   } = useApp();
@@ -270,14 +270,7 @@ export function DetailView({ headerMode = 'top' }) {
             </p>
           </div>
           <div className="detail-hero__actions">
-            <button
-              type="button"
-              onClick={() => shareEvent(ev.title)}
-              aria-label="Share event"
-              className="detail-hero__share-btn"
-            >
-              <Share2 size={16} strokeWidth={2.2} />
-            </button>
+            <ShareButton title={ev.title} text={ev.description} />
             <span className="detail-hero__seats">{ev.seatsLeft} seats left</span>
           </div>
         </div>

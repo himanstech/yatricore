@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Search, Share2 } from 'lucide-react';
+import { Check, Search } from 'lucide-react';
 import { BlogSingleSkeleton, BlogsSkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
+import { ShareButton } from '@/components/ShareButton/ShareButton';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import './BlogsView.css';
@@ -20,7 +21,6 @@ export function BlogsView() {
     goBack,
     openDetail,
     openCategoryPage,
-    showToast,
   } = useApp();
 
   const categoryOptions = ['All Stories', ...(blogCategories || [])];
@@ -47,13 +47,6 @@ export function BlogsView() {
     setQuery(tag.replace('#', ''));
     setCategory('All Stories');
     navigate('blogs', { selectedBlogId: '' });
-  };
-
-  const handleShare = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href).catch(() => {});
-    }
-    showToast('Link Copied', 'Article link copied to clipboard.', 'success');
   };
 
   const handleCta = (block) => {
@@ -198,14 +191,7 @@ export function BlogsView() {
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="blog-share-btn"
-              >
-                <Share2 size={14} />
-                <span>Share</span>
-              </button>
+              <ShareButton title={post.title} text={post.excerpt} />
             </div>
           </header>
 
