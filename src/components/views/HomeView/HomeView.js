@@ -314,10 +314,6 @@ export function HomeView() {
   );
   const groupTrips = events.filter((e) => e.category === 'Group Trips');
 
-  const groupExpFeatured = groupExp.filter((e) => Boolean(e.featured)).slice(0, 8);
-  const thingsToDoFeatured = thingsToDo.filter((e) => Boolean(e.featured)).slice(0, 8);
-  const groupTripsFeatured = groupTrips.filter((e) => Boolean(e.featured)).slice(0, 8);
-
   const allLocEvents = events.filter(
     (e) =>
       e.category === 'Group Trips' ||
@@ -521,7 +517,6 @@ export function HomeView() {
           `Group Experiences in ${location}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
           groupExp,
-          groupExpFeatured,
           'Group Experiences'
         )}
         {renderRow(
@@ -529,7 +524,6 @@ export function HomeView() {
           `Things to Do in ${location}`,
           'Handpicked activities, food walks, and adventures around the city.',
           thingsToDo,
-          thingsToDoFeatured,
           'Things to Do'
         )}
         {renderRow(
@@ -537,7 +531,6 @@ export function HomeView() {
           'Group Trips',
           'Planned weekend escapes and expeditions with verified trip captains.',
           groupTrips,
-          groupTripsFeatured,
           'Group Trips'
         )}
 
