@@ -57,7 +57,13 @@ export function SearchView() {
           ev.city,
           ev.venue,
           ...(ev.inclusions || []),
-          ...(ev.dayList || []).map((d) => `${d.title} ${d.desc}`),
+          ...(ev.dayList || []).map((d) => [
+            d.title,
+            d.desc,
+            ...(Array.isArray(d.activities)
+              ? d.activities.map((a) => `${a.time || ''} ${a.title || ''} ${a.desc || ''}`)
+              : []),
+          ].join(' ')),
         ]
           .filter(Boolean)
           .join(' ')

@@ -72,9 +72,19 @@ function normalizeEvent(ev) {
     itinerary: Array.isArray(ev.itinerary)
       ? ev.itinerary
       : Array.isArray(ev.dayList)
-      ? ev.dayList.map((d, i) => ({ day: i + 1, title: d.title, desc: d.desc }))
+      ? ev.dayList.map((d, i) => ({
+          day: i + 1,
+          title: d.title,
+          desc: d.desc,
+          activities: Array.isArray(d.activities) ? d.activities : [],
+        }))
       : [],
-    dayList: Array.isArray(ev.dayList) ? ev.dayList : [],
+    dayList: Array.isArray(ev.dayList)
+      ? ev.dayList.map((d) => ({
+          ...d,
+          activities: Array.isArray(d.activities) ? d.activities : [],
+        }))
+      : [],
     inclusions: Array.isArray(ev.inclusions) ? ev.inclusions : [],
     exclusions: Array.isArray(ev.exclusions) ? ev.exclusions : [],
     faqs: Array.isArray(ev.faqs) ? ev.faqs : [],
