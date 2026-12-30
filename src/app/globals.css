@@ -599,6 +599,36 @@ ul {
   color: #334155;
 }
 
+/* Light-mode See More button & progress track */
+[data-theme='light'] .see-more__track {
+  background-color: #e2e8f0;
+}
+
+[data-theme='light'] .see-more__btn {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] .see-more__btn:hover {
+  background-color: #ffffff;
+  border-color: rgba(255, 61, 154, 0.55);
+  box-shadow: 0 6px 18px -4px rgba(255, 61, 154, 0.18);
+}
+
+[data-theme='light'] .see-more__badge {
+  color: #ffffff;
+}
+
+[data-theme='light'] .see-more__btn--less {
+  color: #475569;
+}
+
+[data-theme='light'] .see-more__btn--less:hover {
+  color: #0f172a;
+}
+
 /* Light-mode crisp card/list dividers (replacing hardcoded dark navy borders) */
 [data-theme='light'] .profile-menu > * + *,
 [data-theme='light'] .profile-menu__row + .profile-menu__row,
