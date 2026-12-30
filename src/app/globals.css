@@ -389,6 +389,7 @@ ul {
 [data-theme='light'] .home-hero__meta,
 [data-theme='light'] .cat-banner__title,
 [data-theme='light'] .cat-banner__meta,
+[data-theme='light'] .cat-banner__meta-tax,
 [data-theme='light'] .detail-hero__title,
 [data-theme='light'] .detail-hero__sub,
 [data-theme='light'] .detail-hero__pill,
@@ -408,7 +409,6 @@ ul {
 [data-theme='light'] .cat-card__cat,
 [data-theme='light'] .cat-card__seats,
 [data-theme='light'] .cat-card__cta,
-[data-theme='light'] .carousel-nav-btn,
 [data-theme='light'] .home-custom-banner,
 [data-theme='light'] .home-custom-banner__title,
 [data-theme='light'] .home-custom-banner__desc,
@@ -518,7 +518,80 @@ ul {
 }
 
 [data-theme='light'] .carousel-nav-btn {
-  background-color: rgba(15, 23, 42, 0.78);
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme='light'] .carousel-nav-btn:hover {
+  background-color: #ffffff;
+  border-color: var(--color-pink);
+  color: var(--color-pink);
+}
+
+/* Light-mode All Events pagination dock */
+[data-theme='light'] .home-all__pagination-dock {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] .home-all__page-nav {
+  color: #334155;
+}
+
+[data-theme='light'] .home-all__page-nav:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+[data-theme='light'] .home-all__page-nav:disabled {
+  color: #cbd5e1;
+  opacity: 0.7;
+}
+
+[data-theme='light'] .home-all__page-divider {
+  background-color: #e2e8f0;
+}
+
+[data-theme='light'] .home-all__page-num:not(.home-all__page-num--active) {
+  color: #475569;
+}
+
+[data-theme='light'] .home-all__page-num:not(.home-all__page-num--active):hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+/* Light-mode testimonial card divider & dots */
+[data-theme='light'] .home-testimonial-card__author {
+  border-top-color: #e2e8f0;
+}
+
+[data-theme='light'] .home-testimonials__dot:not(.home-testimonials__dot--active) {
+  background-color: rgba(15, 23, 42, 0.18);
+}
+
+[data-theme='light'] .home-testimonials__dot:not(.home-testimonials__dot--active):hover {
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+/* Light-mode active filter pills consistent in pink */
+[data-theme='light'] .home-all__tab--active {
+  background-color: var(--color-pink);
+  border-color: var(--color-pink);
+  color: #ffffff;
+}
+
+[data-theme='light'] .home-all__tab--active .home-all__tab-count {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='light'] .home-all__tab:not(.home-all__tab--active) {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #475569;
 }
 
 [data-theme='light'] .home-row-more__btn,

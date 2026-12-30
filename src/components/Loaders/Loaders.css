@@ -45,42 +45,31 @@
   padding-bottom: 40px;
 }
 
-.sk-home-hero {
-  width: 100%;
-  min-height: 250px;
-  height: 52vw;
-  max-height: 78vh;
-  overflow: hidden;
-}
-
-@media (min-width: 768px) {
-  .sk-home-hero {
-    height: auto;
-    aspect-ratio: 16 / 9;
-    min-height: 380px;
-  }
-}
-
-.sk-cat-banner {
-  width: 100%;
-  min-height: 320px;
-  height: 60vh;
-  max-height: 580px;
-  overflow: hidden;
-}
-
+.sk-home-hero,
+.sk-cat-banner,
 .sk-detail-hero {
   width: 100%;
-  min-height: 300px;
-  height: 55vh;
-  max-height: 460px;
+  min-height: 340px;
+  height: 62vh;
+  max-height: 520px;
   overflow: hidden;
 }
 
 @media (min-width: 640px) {
+  .sk-home-hero,
+  .sk-cat-banner,
   .sk-detail-hero {
-    height: 62vh;
-    max-height: 580px;
+    height: 74vh;
+    max-height: 640px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sk-home-hero,
+  .sk-cat-banner,
+  .sk-detail-hero {
+    height: 82vh;
+    max-height: 740px;
   }
 }
 
