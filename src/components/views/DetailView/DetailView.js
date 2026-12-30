@@ -475,7 +475,23 @@ export function DetailView({ headerMode = 'top' }) {
                   <h2 className="detail-heading">Cancellation Policy</h2>
                 </div>
                 <div className="detail-card">
-                  <p className="detail-card__text">{ev.policy}</p>
+                  {(() => {
+                    const lines = String(ev.policy)
+                      .split('\n')
+                      .map((l) => l.trim())
+                      .filter(Boolean);
+                    const isBullets =
+                      lines.length > 1 || lines.some((l) => /^[•\-*]\s+/.test(l));
+                    return isBullets ? (
+                      <ul className="detail-day-bullets">
+                        {lines.map((line, lIdx) => (
+                          <li key={lIdx}>{line.replace(/^[•\-*]\s*/, '')}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="detail-card__text">{lines[0]}</p>
+                    );
+                  })()}
                 </div>
               </section>
             )}

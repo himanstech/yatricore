@@ -181,6 +181,15 @@
   color: var(--color-white);
 }
 
+.cancel-policy-alert__bullets {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: disc;
+}
+
 .cancel-field {
   display: flex;
   flex-direction: column;

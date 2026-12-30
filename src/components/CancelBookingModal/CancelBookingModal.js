@@ -194,7 +194,24 @@ export function CancelBookingModal({ booking, onClose }) {
                   className="cancel-policy-alert__icon"
                 />
                 <div className="cancel-policy-alert__text">
-                  <strong>Policy:</strong> {policyText}
+                  <strong>Policy:</strong>{' '}
+                  {(() => {
+                    const lines = String(policyText)
+                      .split('\n')
+                      .map((l) => l.trim())
+                      .filter(Boolean);
+                    const isBullets =
+                      lines.length > 1 || lines.some((l) => /^[•\-*]\s+/.test(l));
+                    return isBullets ? (
+                      <ul className="cancel-policy-alert__bullets">
+                        {lines.map((line, lIdx) => (
+                          <li key={lIdx}>{line.replace(/^[•\-*]\s*/, '')}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      lines[0]
+                    );
+                  })()}
                 </div>
               </div>
 
