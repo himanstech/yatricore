@@ -353,34 +353,27 @@ export function DetailView({ headerMode = 'top' }) {
                         </button>
                         {isOpen && (
                           <div className="detail-accordion__body detail-accordion__body--indented">
-                            {d.desc && <p className="detail-day-desc">{d.desc}</p>}
-                            {Array.isArray(d.activities) && d.activities.length > 0 && (
-                              <ul className="detail-day-activities">
-                                {d.activities.map((act, aIdx) => (
-                                  <li key={aIdx} className="detail-day-activity">
-                                    <span
-                                      className="detail-day-activity__dot"
-                                      aria-hidden="true"
-                                    />
-                                    <div className="detail-day-activity__body">
-                                      <div className="detail-day-activity__head">
-                                        {act.time && (
-                                          <span className="detail-day-activity__time">
-                                            {act.time}
-                                          </span>
-                                        )}
-                                        <span className="detail-day-activity__title">
-                                          {act.title}
-                                        </span>
-                                      </div>
-                                      {act.desc && (
-                                        <p className="detail-day-activity__desc">{act.desc}</p>
-                                      )}
-                                    </div>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
+                            {(() => {
+                              const lines = String(d.desc || '')
+                                .split('\n')
+                                .map((l) => l.trim())
+                                .filter(Boolean);
+                              const isBullets =
+                                lines.length > 1 ||
+                                lines.some((l) => /^[•\-*]\s+/.test(l));
+                              if (!lines.length) return null;
+                              return isBullets ? (
+                                <ul className="detail-day-bullets">
+                                  {lines.map((line, lIdx) => (
+                                    <li key={lIdx}>
+                                      {line.replace(/^[•\-*]\s*/, '')}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p className="detail-day-desc">{lines[0]}</p>
+                              );
+                            })()}
                           </div>
                         )}
                       </div>

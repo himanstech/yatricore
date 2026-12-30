@@ -501,6 +501,21 @@
   color: var(--color-slate-300);
 }
 
+.detail-day-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--color-slate-300);
+  list-style: disc;
+  line-height: 1.6;
+}
+
+.detail-day-bullets li::marker {
+  color: var(--color-pink);
+}
+
 .detail-day-activities {
   list-style: none;
   margin: 12px 0 0;
