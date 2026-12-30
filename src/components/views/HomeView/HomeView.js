@@ -235,7 +235,9 @@ export function HomeView() {
     if (res.ok) setNewsletterEmail('');
   };
 
-  const heroSlides = events.filter((e) => e.category === 'Group Trips');
+  const allGroupTrips = events.filter((e) => e.category === 'Group Trips');
+  const featuredGroupTrips = allGroupTrips.filter((e) => Boolean(e.featured)).slice(0, 8);
+  const heroSlides = featuredGroupTrips.length ? featuredGroupTrips : allGroupTrips;
   const activeIdx = heroSlides.length ? heroIndex % heroSlides.length : 0;
 
   const heroPausedRef = useRef(false);
@@ -301,6 +303,10 @@ export function HomeView() {
       e.city.toLowerCase() === location.toLowerCase()
   );
   const groupTrips = events.filter((e) => e.category === 'Group Trips');
+
+  const groupExpFeatured = groupExp.filter((e) => Boolean(e.featured)).slice(0, 8);
+  const thingsToDoFeatured = thingsToDo.filter((e) => Boolean(e.featured)).slice(0, 8);
+  const groupTripsFeatured = groupTrips.filter((e) => Boolean(e.featured)).slice(0, 8);
 
   const allLocEvents = events.filter(
     (e) =>
@@ -409,11 +415,10 @@ export function HomeView() {
         {heroSlides.map((s, idx) => (
           <div
             key={s.id}
-            className={`home-hero__slide ${
-              idx === activeIdx
+            className={`home-hero__slide ${idx === activeIdx
                 ? 'home-hero__slide--active'
                 : 'home-hero__slide--hidden'
-            }`}
+              }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -505,21 +510,21 @@ export function HomeView() {
           'Social & Mixers',
           `Group Experiences in ${location}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
-          groupExp,
+          groupExpFeatured,
           'Group Experiences'
         )}
         {renderRow(
           'City Activities',
           `Things to Do in ${location}`,
           'Handpicked activities, food walks, and adventures around the city.',
-          thingsToDo,
+          thingsToDoFeatured,
           'Things to Do'
         )}
         {renderRow(
           'Weekend Getaways',
           'Group Trips',
           'Planned weekend escapes and expeditions with verified trip captains.',
-          groupTrips,
+          groupTripsFeatured,
           'Group Trips'
         )}
 
@@ -616,8 +621,8 @@ export function HomeView() {
                         aria-label={`Page ${item}`}
                         aria-current={item === safeAllPage ? 'page' : undefined}
                         className={`home-all__page-num tabular-nums ${item === safeAllPage
-                            ? 'home-all__page-num--active'
-                            : ''
+                          ? 'home-all__page-num--active'
+                          : ''
                           }`}
                       >
                         {item}
@@ -749,8 +754,8 @@ export function HomeView() {
                   aria-label={`View slide ${idx + 1}`}
                   onClick={() => scrollToTestimonial(idx)}
                   className={`home-testimonials__dot ${activeTestimonialIdx === idx
-                      ? 'home-testimonials__dot--active'
-                      : ''
+                    ? 'home-testimonials__dot--active'
+                    : ''
                     }`}
                 />
               ))}
