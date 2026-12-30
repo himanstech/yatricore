@@ -61,19 +61,35 @@ export function findBlogByKey(blogs = [], key) {
   return blogs.find((b) => b.id === key || b.slug === key) || null;
 }
 
+const DEFAULT_CATEGORY_SLUGS = new Set([
+  'group-trips',
+  'group-experiences',
+  'things-to-do',
+]);
+
+export function isCategorySlug(slug, categories = []) {
+  const target = toSlug(slug);
+  if (!target) return false;
+  if (DEFAULT_CATEGORY_SLUGS.has(target)) return true;
+  if (Array.isArray(categories) && categories.length) {
+    return categories.some((c) => toSlug(c) === target);
+  }
+  return false;
+}
+
 export function buildPath(navState, { events = [], blogs = [] } = {}) {
   if (!navState || !navState.view || navState.view === 'home') return '/';
 
   if (navState.view === 'category') {
     const cat = navState.category;
     if (!cat || cat === 'All') return '/category';
-    return `/category/${toSlug(cat)}`;
+    return `/${toSlug(cat)}`;
   }
 
   if (navState.view === 'detail') {
     const ev = findEventByKey(events, navState.selectedEventId);
     const key = ev?.slug || navState.selectedEventId;
-    return key ? `/events/${encodeURIComponent(key)}` : '/';
+    return key ? `/${encodeURIComponent(key)}` : '/';
   }
 
   if (navState.view === 'checkout') {
@@ -168,6 +184,23 @@ export function parseRoute(pathname = '/', searchParams = null, categories = [])
       category: 'All',
       selectedEventId: '',
       selectedBlogId: parts[1] || '',
+    };
+  }
+
+  if (parts.length === 1 && parts[0]) {
+    if (isCategorySlug(parts[0], categories)) {
+      return {
+        view: 'category',
+        category: categoryFromSlug(parts[0], categories),
+        selectedEventId: '',
+        selectedBlogId: '',
+      };
+    }
+    return {
+      view: 'detail',
+      category: 'All',
+      selectedEventId: parts[0],
+      selectedBlogId: '',
     };
   }
 
