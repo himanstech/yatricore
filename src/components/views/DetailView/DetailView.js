@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
@@ -22,6 +22,123 @@ import {
 } from '@/lib/helpers';
 import { findEventByKey } from '@/lib/routes';
 import './DetailView.css';
+
+function renderInlineProse(text) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      const isExternal = /^https?:\/\//i.test(href);
+      return (
+        <a
+          key={i}
+          href={href}
+          className="detail-prose__link"
+          {...(isExternal ? { target: '_blank', rel: 'noreferrer' } : {})}
+        >
+          {label}
+        </a>
+      );
+    }
+    return <Fragment key={i}>{part}</Fragment>;
+  });
+}
+
+function DescriptionContent({ content }) {
+  const lines = String(content || '').split('\n');
+  const blocks = [];
+  let listItems = [];
+  let tableRows = [];
+
+  const flushList = () => {
+    if (listItems.length) {
+      blocks.push(
+        <ul key={`ul-${blocks.length}`} className="detail-day-bullets">
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInlineProse(item)}</li>
+          ))}
+        </ul>
+      );
+      listItems = [];
+    }
+  };
+
+  const flushTable = () => {
+    if (!tableRows.length) return;
+    const rows = tableRows
+      .filter((r) => !/^\|\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(r))
+      .map((r) =>
+        r
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim())
+      );
+    if (rows.length) {
+      const [header, ...body] = rows;
+      blocks.push(
+        <div key={`tbl-${blocks.length}`} className="detail-prose__table-wrap">
+          <table className="detail-prose__table">
+            <thead>
+              <tr>
+                {header.map((cell, ci) => (
+                  <th key={ci}>{renderInlineProse(cell)}</th>
+                ))}
+              </tr>
+            </thead>
+            {body.length > 0 && (
+              <tbody>
+                {body.map((row, ri) => (
+                  <tr key={ri}>
+                    {row.map((cell, ci) => (
+                      <td key={ci}>{renderInlineProse(cell)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            )}
+          </table>
+        </div>
+      );
+    }
+    tableRows = [];
+  };
+
+  lines.forEach((raw, idx) => {
+    const line = raw.trim();
+    if (!line) {
+      flushList();
+      flushTable();
+      return;
+    }
+    if (/^\|.+\|$/.test(line)) {
+      flushList();
+      tableRows.push(line);
+      return;
+    }
+    flushTable();
+    if (line.startsWith('## ')) {
+      flushList();
+      blocks.push(<h3 key={idx} className="detail-prose__h2">{renderInlineProse(line.slice(3))}</h3>);
+    } else if (line.startsWith('### ')) {
+      flushList();
+      blocks.push(<h4 key={idx} className="detail-prose__h3">{renderInlineProse(line.slice(4))}</h4>);
+    } else if (/^[•\-*]\s+/.test(line)) {
+      listItems.push(line.replace(/^[•\-*]\s+/, ''));
+    } else {
+      flushList();
+      blocks.push(<p key={idx} className="detail-card__text">{renderInlineProse(line)}</p>);
+    }
+  });
+  flushList();
+  flushTable();
+
+  return <div className="detail-prose">{blocks}</div>;
+}
 
 export function DetailView({ headerMode = 'top' }) {
   const {
@@ -305,7 +422,7 @@ export function DetailView({ headerMode = 'top' }) {
                 <h2 className="detail-heading">About this experience</h2>
               </div>
               <div className="detail-card">
-                <p className="detail-card__text">{ev.description}</p>
+                <DescriptionContent content={ev.description} />
               </div>
             </section>
 
