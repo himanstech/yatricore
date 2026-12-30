@@ -87,6 +87,7 @@ function normalizeEvent(ev) {
       : [],
     inclusions: Array.isArray(ev.inclusions) ? ev.inclusions : [],
     exclusions: Array.isArray(ev.exclusions) ? ev.exclusions : [],
+    otherInfoList: Array.isArray(ev.otherInfoList) ? ev.otherInfoList : [],
     faqs: Array.isArray(ev.faqs) ? ev.faqs : [],
     highlights: Array.isArray(ev.highlights) ? ev.highlights : [],
   };

@@ -183,7 +183,9 @@ export function DetailView({ headerMode = 'top' }) {
       ...(ev.inclusions?.length || ev.exclusions?.length
         ? [{ id: 'inclusions', label: 'Inclusion & Exclusion' }]
         : []),
-      ...(ev.otherInfo?.trim() ? [{ id: 'other-info', label: 'Other Info' }] : []),
+      ...(ev.otherInfoList?.length || ev.otherInfo?.trim()
+        ? [{ id: 'other-info', label: 'Other Info' }]
+        : []),
       ...(ev.faqs?.length ? [{ id: 'faqs', label: 'FAQs' }] : []),
       ...(ev.policy ? [{ id: 'policy', label: 'Policy' }] : []),
     ];
@@ -546,17 +548,49 @@ export function DetailView({ headerMode = 'top' }) {
               </section>
             )}
 
-            {ev.otherInfo?.trim() && (
+            {(ev.otherInfoList?.length > 0 || ev.otherInfo?.trim()) && (
               <section id="detail-sec-other-info" className="detail-section">
                 <div className="detail-heading-row">
                   <span className="detail-heading-bar" />
                   <h2 className="detail-heading">Other Info</h2>
                 </div>
-                <div className="detail-card">
-                  <p className="detail-card__text detail-card__text--pre">
-                    {ev.otherInfo}
-                  </p>
-                </div>
+                {ev.otherInfoList?.length > 0 ? (
+                  <div className="detail-accordion-list">
+                    {ev.otherInfoList.map((item, idx) => {
+                      const lines = String(item.desc || '')
+                        .split('\n')
+                        .map((l) => l.trim())
+                        .filter(Boolean);
+                      const isBullets =
+                        lines.length > 1 || lines.some((l) => /^[•\-*]\s+/.test(l));
+                      return (
+                        <div key={idx} className="detail-card">
+                          {item.title && (
+                            <h3 className="detail-list-group__title" style={{ marginBottom: lines.length ? 8 : 0 }}>
+                              {item.title}
+                            </h3>
+                          )}
+                          {lines.length > 0 &&
+                            (isBullets ? (
+                              <ul className="detail-day-bullets">
+                                {lines.map((line, lIdx) => (
+                                  <li key={lIdx}>{line.replace(/^[•\-*]\s*/, '')}</li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="detail-card__text">{lines[0]}</p>
+                            ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="detail-card">
+                    <p className="detail-card__text detail-card__text--pre">
+                      {ev.otherInfo}
+                    </p>
+                  </div>
+                )}
               </section>
             )}
 
