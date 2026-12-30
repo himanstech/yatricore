@@ -235,6 +235,7 @@ export function HomeView() {
     if (res.ok) setNewsletterEmail('');
   };
 
+  const heroSlides = events.filter((e) => e.category === 'Group Trips');
   const allGroupTrips = events.filter((e) => e.category === 'Group Trips');
   const featuredGroupTrips = allGroupTrips.filter((e) => Boolean(e.featured)).slice(0, 8);
   const heroSlides = featuredGroupTrips.length ? featuredGroupTrips : allGroupTrips;
@@ -416,8 +417,8 @@ export function HomeView() {
           <div
             key={s.id}
             className={`home-hero__slide ${idx === activeIdx
-                ? 'home-hero__slide--active'
-                : 'home-hero__slide--hidden'
+              ? 'home-hero__slide--active'
+              : 'home-hero__slide--hidden'
               }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -510,6 +511,7 @@ export function HomeView() {
           'Social & Mixers',
           `Group Experiences in ${location}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
+          groupExp,
           groupExpFeatured,
           'Group Experiences'
         )}
@@ -517,6 +519,7 @@ export function HomeView() {
           'City Activities',
           `Things to Do in ${location}`,
           'Handpicked activities, food walks, and adventures around the city.',
+          thingsToDo,
           thingsToDoFeatured,
           'Things to Do'
         )}
@@ -524,6 +527,7 @@ export function HomeView() {
           'Weekend Getaways',
           'Group Trips',
           'Planned weekend escapes and expeditions with verified trip captains.',
+          groupTrips,
           groupTripsFeatured,
           'Group Trips'
         )}
