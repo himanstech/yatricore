@@ -235,9 +235,19 @@ export function HomeView() {
     if (res.ok) setNewsletterEmail('');
   };
 
-  const allGroupTrips = events.filter((e) => e.category === 'Group Trips');
-  const featuredGroupTrips = allGroupTrips.filter((e) => Boolean(e.featured)).slice(0, 8);
-  const heroSlides = featuredGroupTrips.length ? featuredGroupTrips : allGroupTrips;
+  const eligibleHeroEvents = events.filter(
+    (e) =>
+      e.category === 'Group Trips' ||
+      (e.city || '').toLowerCase() === location.toLowerCase()
+  );
+  const featuredHeroEvents = eligibleHeroEvents
+    .filter((e) => Boolean(e.featured))
+    .slice(0, 8);
+  const heroSlides = featuredHeroEvents.length
+    ? featuredHeroEvents
+    : events.filter((e) => Boolean(e.featured)).slice(0, 8).length
+      ? events.filter((e) => Boolean(e.featured)).slice(0, 8)
+      : eligibleHeroEvents.slice(0, 8);
   const activeIdx = heroSlides.length ? heroIndex % heroSlides.length : 0;
 
   const heroPausedRef = useRef(false);
