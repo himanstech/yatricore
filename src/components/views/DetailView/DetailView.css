@@ -339,6 +339,10 @@
   line-height: 1.65;
 }
 
+.detail-card__text--pre {
+  white-space: pre-line;
+}
+
 @media (min-width: 640px) {
   .detail-card__text {
     font-size: 14px;

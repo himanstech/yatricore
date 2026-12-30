@@ -66,6 +66,7 @@ export function DetailView({ headerMode = 'top' }) {
       ...(ev.inclusions?.length || ev.exclusions?.length
         ? [{ id: 'inclusions', label: 'Inclusion & Exclusion' }]
         : []),
+      ...(ev.otherInfo?.trim() ? [{ id: 'other-info', label: 'Other Info' }] : []),
       ...(ev.faqs?.length ? [{ id: 'faqs', label: 'FAQs' }] : []),
       ...(ev.policy ? [{ id: 'policy', label: 'Policy' }] : []),
     ];
@@ -428,6 +429,20 @@ export function DetailView({ headerMode = 'top' }) {
               </section>
             )}
 
+            {ev.otherInfo?.trim() && (
+              <section id="detail-sec-other-info" className="detail-section">
+                <div className="detail-heading-row">
+                  <span className="detail-heading-bar" />
+                  <h2 className="detail-heading">Other Info</h2>
+                </div>
+                <div className="detail-card">
+                  <p className="detail-card__text detail-card__text--pre">
+                    {ev.otherInfo}
+                  </p>
+                </div>
+              </section>
+            )}
+
             {ev.faqs && ev.faqs.length > 0 && (
               <section id="detail-sec-faqs" className="detail-section">
                 <div className="detail-heading-row">
@@ -472,7 +487,7 @@ export function DetailView({ headerMode = 'top' }) {
               <section id="detail-sec-policy" className="detail-section">
                 <div className="detail-heading-row">
                   <span className="detail-heading-bar" />
-                  <h2 className="detail-heading">Cancellation Policy</h2>
+                  <h2 className="detail-heading">Policy</h2>
                 </div>
                 <div className="detail-card">
                   {(() => {
