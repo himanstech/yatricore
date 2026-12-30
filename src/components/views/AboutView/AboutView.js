@@ -7,6 +7,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
+import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import './AboutView.css';
@@ -111,6 +112,7 @@ export function AboutView() {
     <div className="about-page">
       <SubPageHeader
         title="About us"
+        hideHeading
         onBack={() => goBack('home')}
         backLabel="Back to Home"
       />
@@ -163,10 +165,7 @@ export function AboutView() {
 
         {/* Our Story */}
         <section className="about-story">
-          <div className="about-heading-row">
-            <span className="about-heading-bar about-heading-bar--pink" />
-            <h2 className="about-heading">Our Story</h2>
-          </div>
+          <SectionHeading eyebrow="Our Story" eyebrowTone="pink" title="Why we built YatraCore" />
           <p className="about-story__text">
             Planning a weekend trip or finding something genuinely fun to do in
             your city shouldn&apos;t mean endless spreadsheets, hidden fees, or
@@ -184,10 +183,7 @@ export function AboutView() {
 
         {/* What We Offer */}
         <section className="about-section">
-          <div className="about-heading-row">
-            <span className="about-heading-bar about-heading-bar--blue" />
-            <h2 className="about-heading">What We Offer</h2>
-          </div>
+          <SectionHeading eyebrow="What We Offer" eyebrowTone="blue" title="Experiences made for every vibe" />
           <div className="about-pillars">
             {PILLARS.map(({ title, desc, tone, Icon }) => (
               <div key={title} className="about-pillar">

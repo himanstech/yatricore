@@ -120,10 +120,6 @@
   }
 }
 
-.event-card:hover .event-card__title {
-  color: var(--color-pink);
-}
-
 .event-card__loc {
   display: flex;
   align-items: center;

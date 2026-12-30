@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { InlineLoader } from '@/components/Loaders/Loaders';
 import { useApp } from '@/context/AppContext';
 import { REMEMBER_EMAIL_KEY } from '@/lib/api';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
@@ -379,7 +380,7 @@ export function AuthModal() {
           <div className="auth-modal-footer">
             {resetError && !isReset && <div className="auth-error">{resetError}</div>}
             <button type="submit" className="auth-submit-btn" disabled={submitting}>
-              {submitting ? 'Please wait...' : submitBtnLabel}
+              {submitting ? <InlineLoader size={18} /> : submitBtnLabel}
             </button>
             <div className="auth-modal-switch">
               {isForgot || isReset ? (

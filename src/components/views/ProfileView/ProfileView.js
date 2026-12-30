@@ -11,16 +11,36 @@ import {
   Settings,
   Shield,
 } from 'lucide-react';
+import { AppSkeleton, ProfileSkeleton } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import { getInitials } from '@/lib/helpers';
 import './ProfileView.css';
 
 export function ProfileView() {
-  const { user, myBookings, location, navigate, goBack, openAuthModal, signOutUser } =
-    useApp();
+  const {
+    user,
+    authLoading,
+    myBookings,
+    bookingsLoading,
+    location,
+    navigate,
+    goBack,
+    openAuthModal,
+    signOutUser,
+  } = useApp();
 
   if (!user) {
+    if (authLoading) {
+      return (
+        <div className="profile-page">
+          <SubPageHeader title="Profile" onBack={() => goBack('home')} />
+          <div className="profile-container">
+            <ProfileSkeleton />
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="profile-page">
         <SubPageHeader title="Profile" onBack={() => goBack('home')} />
@@ -125,7 +145,13 @@ export function ProfileView() {
             className="profile-stat profile-stat--btn"
           >
             <div className="profile-stat__label">My Bookings</div>
-            <div className="profile-stat__val">{myBookings.length}</div>
+            <div className="profile-stat__val">
+              {bookingsLoading && myBookings.length === 0 ? (
+                <AppSkeleton variant="text" width={36} height={28} />
+              ) : (
+                myBookings.length
+              )}
+            </div>
           </button>
           <div className="profile-stat">
             <div className="profile-stat__label">Current City</div>

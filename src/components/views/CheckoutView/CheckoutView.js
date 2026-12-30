@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { AppSkeleton, InlineLoader } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import {
@@ -192,7 +193,11 @@ export function CheckoutView() {
             </div>
             <div className="checkout-summary__right">
               <span className="checkout-summary__total tabular-nums">
-                {pricingLoading || !breakdown ? '…' : inr(breakdown.amountPaid)}
+                {pricingLoading || !breakdown ? (
+                  <AppSkeleton variant="text" width={72} height={22} />
+                ) : (
+                  inr(breakdown.amountPaid)
+                )}
               </span>
               <ChevronDown
                 size={16}
@@ -256,7 +261,11 @@ export function CheckoutView() {
               {qtyLabel} {qty === 1 ? 'ticket' : 'tickets'} · incl. taxes
             </div>
             <div className="checkout-bar__price tabular-nums">
-              {pricingLoading || !breakdown ? '…' : inr(breakdown.amountPaid)}
+              {pricingLoading || !breakdown ? (
+                <AppSkeleton variant="text" width={76} height={24} />
+              ) : (
+                inr(breakdown.amountPaid)
+              )}
             </div>
           </div>
           <button
@@ -267,7 +276,7 @@ export function CheckoutView() {
             }
             className="checkout-bar__cta"
           >
-            {pricingLoading ? 'Calculating...' : 'Book Now'}
+            {pricingLoading ? <InlineLoader size={18} /> : 'Book Now'}
           </button>
         </div>
       </div>

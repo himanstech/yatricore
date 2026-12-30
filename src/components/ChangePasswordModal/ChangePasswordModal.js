@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { InlineLoader } from '@/components/Loaders/Loaders';
 import { useApp } from '@/context/AppContext';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 import { useModalHistory } from '@/lib/useModalHistory';
@@ -188,7 +189,7 @@ export function ChangePasswordModal() {
               disabled={submitting}
               className="cp-modal-confirm"
             >
-              {submitting ? 'Updating...' : 'Update Password'}
+              {submitting ? <InlineLoader size={18} /> : 'Update Password'}
             </button>
           </div>
         </form>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Check, Search, Share2 } from 'lucide-react';
+import { BlogSingleSkeleton, BlogsSkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
@@ -73,15 +74,17 @@ export function BlogsView() {
         <div className="blog-page">
           <SubPageHeader
             title="Blogs"
-            subtitle={catalogLoading ? 'Loading article...' : 'Article unavailable'}
+            hideHeading
             onBack={backToListing}
             backLabel="Back to Blog"
           />
-          <div className="blog-empty">
-            <div className="blog-empty__title">
-              {catalogLoading ? 'Loading article...' : 'Article not found'}
+          {catalogLoading ? (
+            <BlogSingleSkeleton />
+          ) : (
+            <div className="blog-empty">
+              <div className="blog-empty__title">Article not found</div>
             </div>
-          </div>
+          )}
         </div>
       );
     }
@@ -172,6 +175,7 @@ export function BlogsView() {
         <SubPageHeader
           title="Blogs"
           subtitle={post.category}
+          hideHeading
           onBack={backToListing}
           backLabel="Back to Blog"
         />
@@ -330,6 +334,7 @@ export function BlogsView() {
       <SubPageHeader
         title="Blogs"
         subtitle="Travel stories, guides & weekend inspiration"
+        hideHeading
         onBack={() => goBack('home')}
         backLabel="Back to Explore"
       />
@@ -380,6 +385,9 @@ export function BlogsView() {
         </div>
 
         {!filtered.length ? (
+          catalogLoading && BLOG_POSTS.length === 0 ? (
+            <BlogsSkeleton />
+          ) : (
           <div className="blog-empty">
             <div className="blog-empty__title">No articles found</div>
             <p className="blog-empty__sub">
@@ -396,6 +404,7 @@ export function BlogsView() {
               Reset Filters
             </button>
           </div>
+          )
         ) : (
           <>
             {featured && (

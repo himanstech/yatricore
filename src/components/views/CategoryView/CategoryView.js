@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CategorySkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { useApp } from '@/context/AppContext';
 import {
@@ -18,6 +19,7 @@ const ITEMS_STEP = 6;
 export function CategoryView() {
   const {
     events,
+    catalogLoading,
     category,
     location,
     subcategory,
@@ -72,6 +74,10 @@ export function CategoryView() {
   const totalItems = filtered.length;
   const shownCount = Math.min(visibleCount, totalItems);
   const visibleItems = filtered.slice(0, shownCount);
+
+  if (catalogLoading && events.length === 0) {
+    return <CategorySkeleton />;
+  }
 
   return (
     <div className="cat-page">

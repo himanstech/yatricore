@@ -8,3 +8,22 @@
     height: 64px;
   }
 }
+
+.subpage-header-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 16px 4px;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .subpage-header-wrap {
+    padding: 24px 24px 6px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .subpage-header-wrap {
+    padding: 28px 32px 8px;
+  }
+}

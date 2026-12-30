@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { InlineLoader, SupportTicketsSkeleton } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import './SupportView.css';
@@ -9,6 +10,7 @@ export function SupportView() {
   const {
     user,
     mySupportTickets,
+    supportTicketsLoading,
     supportTab,
     setSupportTab,
     goBack,
@@ -100,18 +102,22 @@ export function SupportView() {
             />
           </div>
           <button type="submit" disabled={submitting} className="support-submit">
-            {submitting
-              ? 'Submitting...'
-              : isComplaint
-                ? 'Submit Complaint'
-                : 'Send Suggestion'}
+            {submitting ? (
+              <InlineLoader size={18} />
+            ) : isComplaint ? (
+              'Submit Complaint'
+            ) : (
+              'Send Suggestion'
+            )}
           </button>
         </form>
 
         {user && (
           <section className="support-history">
             <h2 className="support-history__title">Your Tickets</h2>
-            {mySupportTickets.length === 0 ? (
+            {supportTicketsLoading && mySupportTickets.length === 0 ? (
+              <SupportTicketsSkeleton />
+            ) : mySupportTickets.length === 0 ? (
               <div className="support-history__empty">
                 No complaints or suggestions submitted yet.
               </div>

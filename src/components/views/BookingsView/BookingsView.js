@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Clock, RotateCcw } from 'lucide-react';
 import { CancelBookingModal } from '@/components/CancelBookingModal/CancelBookingModal';
+import { BookingsSkeleton } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import { fmtDate, inr } from '@/lib/helpers';
@@ -11,6 +12,7 @@ import './BookingsView.css';
 export function BookingsView() {
   const {
     myBookings,
+    bookingsLoading,
     bookingTab,
     setBookingTab,
     navigate,
@@ -153,6 +155,8 @@ export function BookingsView() {
               );
             })}
           </div>
+        ) : bookingsLoading && myBookings.length === 0 ? (
+          <BookingsSkeleton />
         ) : (
           <div className="bookings-empty">
             <div className="bookings-empty__title">

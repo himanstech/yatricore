@@ -505,7 +505,7 @@
 }
 
 .home-square-card:hover {
-  border-color: rgba(37, 99, 235, 0.6);
+  border-color: rgba(255, 61, 154, 0.55);
 }
 
 .home-square-card__media {
@@ -562,10 +562,6 @@
   .home-square-card__title {
     font-size: 14px;
   }
-}
-
-.home-square-card:hover .home-square-card__title {
-  color: var(--color-pink);
 }
 
 .home-square-card__sub {
@@ -844,7 +840,7 @@
 }
 
 .home-why-card:hover {
-  border-color: rgba(37, 99, 235, 0.5);
+  border-color: rgba(255, 61, 154, 0.55);
 }
 
 .home-why-card__icon {

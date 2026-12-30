@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Check, ChevronDown, Share2, X } from 'lucide-react';
 import { EventCard } from '@/components/EventCard/EventCard';
+import { DetailSkeleton } from '@/components/Loaders/Loaders';
+import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { useApp } from '@/context/AppContext';
 import {
   calcGst,
@@ -173,7 +175,7 @@ export function DetailView({ headerMode = 'top' }) {
 
   if (!ev) {
     if (eventLoading || catalogLoading) {
-      return <div className="detail-not-found">Loading event details...</div>;
+      return <DetailSkeleton />;
     }
     return (
       <div className="detail-not-found">
@@ -490,10 +492,7 @@ export function DetailView({ headerMode = 'top' }) {
 
         {similarEvents.length > 0 && (
           <section className="detail-similar">
-            <div className="detail-heading-row">
-              <span className="detail-heading-bar" />
-              <h2 className="detail-heading">Similar {ev.category}</h2>
-            </div>
+            <SectionHeading title={`Similar ${ev.category}`} />
             <div className="detail-similar__row no-scrollbar">
               {similarEvents.map((item) => (
                 <EventCard key={item.id} ev={item} />

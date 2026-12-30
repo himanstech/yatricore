@@ -299,8 +299,11 @@ export function AppProvider({
   const [bookingTab, setBookingTab] = useState('upcoming');
   const [supportTab, setSupportTab] = useState('complaint');
   const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [myBookings, setMyBookings] = useState([]);
+  const [bookingsLoading, setBookingsLoading] = useState(false);
   const [mySupportTickets, setMySupportTickets] = useState([]);
+  const [supportTicketsLoading, setSupportTicketsLoading] = useState(false);
   const [customTripRequests, setCustomTripRequests] = useState([]);
   const [lastCustomTripReceipt, setLastCustomTripReceipt] = useState(null);
   const [customTripPreviewOpen, setCustomTripPreviewOpen] = useState(false);
@@ -360,16 +363,22 @@ export function AppProvider({
         nextState.selectedBlogId !== prev.selectedBlogId;
 
       if (changed && typeof window !== 'undefined') {
-        if (window.history.state?.ycModal) {
+        const baseState =
+          window.history.state && typeof window.history.state === 'object'
+            ? window.history.state
+            : {};
+        if (baseState.ycModal) {
+          const { ycModal, ...cleanBase } = baseState;
+          void ycModal;
           window.history.replaceState(
-            { ycApp: true, idx: historyIdxRef.current, ...nextState },
+            { ...cleanBase, ycApp: true, idx: historyIdxRef.current, ...nextState },
             '',
             buildAppUrl(nextState)
           );
         } else {
           historyIdxRef.current += 1;
           window.history.pushState(
-            { ycApp: true, idx: historyIdxRef.current, ...nextState },
+            { ...baseState, ycApp: true, idx: historyIdxRef.current, ...nextState },
             '',
             buildAppUrl(nextState)
           );
@@ -513,18 +522,24 @@ export function AppProvider({
 
   const refreshMyBookings = useCallback(async () => {
     if (!getUserToken()) return;
+    setBookingsLoading(true);
     try {
       const res = await bookingsApi.my();
       if (Array.isArray(res?.data)) setMyBookings(res.data.map(normalizeBooking));
-    } catch {}
+    } catch {} finally {
+      setBookingsLoading(false);
+    }
   }, []);
 
   const refreshMySupportTickets = useCallback(async () => {
     if (!getUserToken()) return;
+    setSupportTicketsLoading(true);
     try {
       const res = await supportApi.my();
       if (Array.isArray(res?.data)) setMySupportTickets(res.data);
-    } catch {}
+    } catch {} finally {
+      setSupportTicketsLoading(false);
+    }
   }, []);
 
   // Hydrate auth, storage, URL, and live catalog on mount
@@ -554,6 +569,7 @@ export function AppProvider({
     // Restore customer JWT session if present
     const token = getUserToken();
     if (token) {
+      setAuthLoading(true);
       authApi
         .me()
         .then((res) => {
@@ -578,7 +594,12 @@ export function AppProvider({
         .catch(() => {
           setUserToken(null);
           setUser(null);
+        })
+        .finally(() => {
+          setAuthLoading(false);
         });
+    } else {
+      setAuthLoading(false);
     }
 
     // Restore current screen from URL query params
@@ -607,8 +628,12 @@ export function AppProvider({
     setSelectedBlogId(initialState.selectedBlogId);
     setView(initialState.view);
 
+    const currentHistoryState =
+      window.history.state && typeof window.history.state === 'object'
+        ? window.history.state
+        : {};
     window.history.replaceState(
-      { ycApp: true, idx: initialIdx, ...initialState },
+      { ...currentHistoryState, ycApp: true, idx: initialIdx, ...initialState },
       '',
       buildAppUrl(initialState)
     );
@@ -1372,8 +1397,11 @@ export function AppProvider({
         bookingTab,
         supportTab,
         user,
+        authLoading,
         myBookings,
+        bookingsLoading,
         mySupportTickets,
+        supportTicketsLoading,
         customTripRequests,
         lastCustomTripReceipt,
         customTripPreviewOpen,

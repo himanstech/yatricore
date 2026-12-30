@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { EventCard } from '@/components/EventCard/EventCard';
+import { HomeSkeleton } from '@/components/Loaders/Loaders';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { useApp } from '@/context/AppContext';
 import { getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
@@ -64,6 +65,7 @@ const HOW_IT_WORKS_STEPS = [
 export function HomeView() {
   const {
     events,
+    catalogLoading,
     location,
     heroIndex,
     setHeroIndex,
@@ -357,11 +359,13 @@ export function HomeView() {
     homeAllRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const renderRow = (title, subtitle, items, catKey) => {
+  const renderRow = (eyebrow, title, subtitle, items, catKey) => {
     if (!items.length) return null;
     return (
       <section className="home-section">
         <SectionHeading
+          eyebrow={eyebrow}
+          eyebrowTone="pink"
           title={title}
           subtitle={subtitle}
           actionLabel="See all →"
@@ -384,6 +388,10 @@ export function HomeView() {
       </section>
     );
   };
+
+  if (catalogLoading && events.length === 0) {
+    return <HomeSkeleton />;
+  }
 
   return (
     <>
@@ -456,6 +464,8 @@ export function HomeView() {
         {liveMoodCards.length > 0 && (
           <section className="home-section">
             <SectionHeading
+              eyebrow="Curated Vibes"
+              eyebrowTone="pink"
               title="What are you in the mood for?"
               subtitle="Pick a vibe and jump into curated trips, socials, or weekend plans."
             />
@@ -481,18 +491,21 @@ export function HomeView() {
         )}
 
         {renderRow(
+          'Social & Mixers',
           `Group Experiences in ${location}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
           groupExp,
           'Group Experiences'
         )}
         {renderRow(
+          'City Activities',
           `Things to Do in ${location}`,
           'Handpicked activities, food walks, and adventures around the city.',
           thingsToDo,
           'Things to Do'
         )}
         {renderRow(
+          'Weekend Getaways',
           'Group Trips',
           'Planned weekend escapes and expeditions with verified trip captains.',
           groupTrips,
@@ -501,6 +514,8 @@ export function HomeView() {
 
         <section ref={homeAllRef} className="home-all">
           <SectionHeading
+            eyebrow="Explore All"
+            eyebrowTone="pink"
             title="All events"
             subtitle="Browse every upcoming departure, mixer, and activity in one place."
           />

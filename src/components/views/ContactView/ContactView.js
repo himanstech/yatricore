@@ -1,5 +1,6 @@
 'use client';
 
+import { AppSkeleton } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import './ContactView.css';
@@ -55,7 +56,7 @@ export function ContactView() {
                 </a>
               </>
             ) : (
-              'Support contact details are loading...'
+              <AppSkeleton variant="text" width={240} height={20} />
             )}
             {supportPhone && (
               <>

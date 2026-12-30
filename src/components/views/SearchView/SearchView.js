@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { SearchSkeleton } from '@/components/Loaders/Loaders';
 import { useApp } from '@/context/AppContext';
 import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
 import './SearchView.css';
@@ -9,6 +10,7 @@ import './SearchView.css';
 export function SearchView() {
   const {
     events,
+    catalogLoading,
     categories,
     popularSearches,
     search,
@@ -208,6 +210,9 @@ export function SearchView() {
             )}
           </div>
         ) : allMatches.length === 0 ? (
+          catalogLoading && events.length === 0 ? (
+            <SearchSkeleton />
+          ) : (
           <div className="search-empty">
             <div className="search-empty__title">
               No results for &quot;{search}&quot;
@@ -223,6 +228,7 @@ export function SearchView() {
               Clear Search
             </button>
           </div>
+          )
         ) : (
           <div className="search-results">
             <div className="search-results__bar">
