@@ -430,7 +430,14 @@ export function AppProvider({
 
       if (metaRes.status === 'fulfilled' && metaRes.value?.data) {
         const m = metaRes.value.data;
-        if (Array.isArray(m.cities)) setCities(m.cities);
+        if (Array.isArray(m.cities) && m.cities.length) {
+          setCities(m.cities);
+          setLocation((prev) =>
+            prev && m.cities.some((c) => c.toLowerCase() === prev.toLowerCase())
+              ? prev
+              : m.cities[0]
+          );
+        }
         if (m.cityToState && typeof m.cityToState === 'object') setCityToState(m.cityToState);
         if (Array.isArray(m.categories)) setCategories(m.categories);
         if (Array.isArray(m.moodCards)) setMoodCards(m.moodCards);
