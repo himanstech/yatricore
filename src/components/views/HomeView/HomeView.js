@@ -15,7 +15,16 @@ import { EventCard } from '@/components/EventCard/EventCard';
 import { HomeSkeleton } from '@/components/Loaders/Loaders';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { useApp } from '@/context/AppContext';
-import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
+import {
+  fmtDate,
+  fmtTimeAMPM,
+  getEventDepartureCity,
+  getEventDurationLabel,
+  getEventTime,
+  getFromPrice,
+  getPlaceholderImg,
+  inr,
+} from '@/lib/helpers';
 import './HomeView.css';
 
 const WHY_ITEMS = [
@@ -426,8 +435,9 @@ export function HomeView() {
               <h1 className="home-hero__title">{s.title}</h1>
               <p className="home-hero__meta">
                 {fmtDate(s.startDate)}
-                {s.duration ? ` · ${s.duration}` : ''}
-                {s.city ? ` · ${s.city}` : ''}
+                {getEventDurationLabel(s) ? ` · ${getEventDurationLabel(s)}` : ''}
+                {getEventTime(s) ? ` · ${fmtTimeAMPM(getEventTime(s))}` : ''}
+                {getEventDepartureCity(s) ? ` · ${getEventDepartureCity(s)}` : ''}
               </p>
               <div className="home-hero__actions">
                 <button

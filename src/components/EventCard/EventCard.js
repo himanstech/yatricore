@@ -5,6 +5,9 @@ import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
   fmtTimeAMPM,
+  getEventDepartureCity,
+  getEventDurationLabel,
+  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -40,15 +43,15 @@ export function EventCard({ ev }) {
         <div className="event-card__scrim" />
         <div className="event-card__top-badges">
           <span className="event-card__seats">{ev.seatsLeft} seats left</span>
-          {ev.duration && (
-            <span className="event-card__duration">{ev.duration}</span>
+          {getEventDurationLabel(ev) && (
+            <span className="event-card__duration">{getEventDurationLabel(ev)}</span>
           )}
         </div>
         <div className="event-card__overlay">
           <h3 className="event-card__title">{ev.title}</h3>
           <div className="event-card__loc">
             <MapPin size={12} strokeWidth={2.2} className="event-card__pin" />
-            <span>{ev.city}</span>
+            <span>{getEventDepartureCity(ev)}</span>
             {ev.subcategory && (
               <>
                 <span className="event-card__dot-sep">·</span>
@@ -85,9 +88,9 @@ export function EventCard({ ev }) {
           </div>
           <div className="event-card__when">
             <span className="event-card__date">{fmtDate(ev.startDate)}</span>
-            {ev.startTime && (
+            {getEventTime(ev) && (
               <span className="event-card__time">
-                {fmtTimeAMPM(ev.startTime)}
+                {fmtTimeAMPM(getEventTime(ev))}
               </span>
             )}
           </div>

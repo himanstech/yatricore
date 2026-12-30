@@ -73,6 +73,28 @@ export function getInitials(name) {
     .toUpperCase();
 }
 
+export function getEventDurationLabel(ev) {
+  if (!ev) return '';
+  if (ev.category === 'Group Trips') {
+    const hasDays = ev.durationDays !== null && ev.durationDays !== undefined;
+    const hasNights = ev.durationNights !== null && ev.durationNights !== undefined;
+    if (hasDays || hasNights) {
+      const d = hasDays ? Math.max(0, Math.floor(Number(ev.durationDays) || 0)) : 0;
+      const n = hasNights ? Math.max(0, Math.floor(Number(ev.durationNights) || 0)) : 0;
+      return n > 0 ? `${d}D / ${n}N` : `${d}D`;
+    }
+  }
+  return ev.duration || '';
+}
+
+export function getEventDepartureCity(ev) {
+  return ev?.departureCity || ev?.city || '';
+}
+
+export function getEventTime(ev) {
+  return ev?.departureTime || ev?.startTime || '';
+}
+
 export function getPlaceholderImg(title, size = '800x500') {
   return `https://placehold.co/${size}/162038/FF3D9A?text=${encodeURIComponent(title)}`;
 }

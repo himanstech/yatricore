@@ -8,6 +8,8 @@ import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
   fmtTimeAMPM,
+  getEventDepartureCity,
+  getEventTime,
   getPlaceholderImg,
   inr,
   inrExact,
@@ -101,8 +103,8 @@ export function CheckoutView() {
       ? 'Activity Date & Slot'
       : 'Event Date & Time';
   const dateTimeText = isTrip
-    ? `${fmtDate(ev.startDate)} · Departure: ${ev.city}`
-    : `${fmtDate(ev.startDate)}${ev.startTime ? ` · ${fmtTimeAMPM(ev.startTime)}` : ''}`;
+    ? `${fmtDate(ev.startDate)}${getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''} · Departure: ${getEventDepartureCity(ev)}`
+    : `${fmtDate(ev.startDate)}${getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''}`;
   const locLabel = isTrip
     ? 'Destination / Route'
     : isThingToDo

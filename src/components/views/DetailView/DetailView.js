@@ -12,6 +12,9 @@ import {
   calcGst,
   fmtDate,
   fmtTimeAMPM,
+  getEventDepartureCity,
+  getEventDurationLabel,
+  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -264,9 +267,9 @@ export function DetailView({ headerMode = 'top' }) {
             </div>
             <h1 className="detail-hero__title">{ev.title}</h1>
             <p className="detail-hero__sub">
-              {ev.city} · {fmtDate(ev.startDate)}
-              {ev.duration ? ` · ${ev.duration}` : ''}
-              {ev.startTime ? ` · ${fmtTimeAMPM(ev.startTime)}` : ''}
+              {getEventDepartureCity(ev)} · {fmtDate(ev.startDate)}
+              {getEventDurationLabel(ev) ? ` · ${getEventDurationLabel(ev)}` : ''}
+              {getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''}
             </p>
           </div>
           <div className="detail-hero__actions">

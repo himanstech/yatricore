@@ -7,6 +7,9 @@ import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
   fmtTimeAMPM,
+  getEventDepartureCity,
+  getEventDurationLabel,
+  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -149,8 +152,8 @@ export function CategoryView() {
                   <h1 className="cat-banner__title">{s.title}</h1>
                   <p className="cat-banner__meta">
                     {fmtDate(s.startDate)}
-                    {s.duration ? ` · ${s.duration}` : ''}
-                    {s.startTime ? ` · ${fmtTimeAMPM(s.startTime)}` : ''}
+                    {getEventDurationLabel(s) ? ` · ${getEventDurationLabel(s)}` : ''}
+                    {getEventTime(s) ? ` · ${fmtTimeAMPM(getEventTime(s))}` : ''}
                     {' · '}
                     <span className="cat-banner__meta-price">{inr(fromPrice)}</span>
                     <span className="cat-banner__meta-tax"> + taxes</span>
@@ -238,13 +241,13 @@ export function CategoryView() {
                   <div className="cat-card__body">
                     <div className="cat-card__meta">
                       <div className="cat-card__sub">
-                        {ev.subcategory} · {ev.city}
+                        {ev.subcategory} · {getEventDepartureCity(ev)}
                       </div>
                       <h3 className="cat-card__title">{ev.title}</h3>
                       <p className="cat-card__date">
                         {fmtDate(ev.startDate)}
-                        {ev.duration ? ` · ${ev.duration}` : ''}
-                        {ev.startTime ? ` · ${fmtTimeAMPM(ev.startTime)}` : ''}
+                        {getEventDurationLabel(ev) ? ` · ${getEventDurationLabel(ev)}` : ''}
+                        {getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''}
                       </p>
                     </div>
                     <div className="cat-card__footer">
