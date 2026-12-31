@@ -15,6 +15,7 @@ import {
 import { AuthModal } from '@/components/AuthModal/AuthModal';
 import { ChangePasswordModal } from '@/components/ChangePasswordModal/ChangePasswordModal';
 import { DeleteAccountModal } from '@/components/DeleteAccountModal/DeleteAccountModal';
+import { LocationModal } from '@/components/LocationModal/LocationModal';
 import { Footer } from '@/components/Footer/Footer';
 import { ToastContainer } from '@/components/ToastContainer/ToastContainer';
 import { AccountSettingsView } from '@/components/views/AccountSettingsView/AccountSettingsView';
@@ -47,16 +48,13 @@ export function AppShell() {
     theme,
     toggleTheme,
     location,
-    setLocation,
-    cities,
+    openLocationModal,
     search,
     setSearch,
     navigate,
     onProfileClick,
     scrollerRef,
   } = useApp();
-
-  const cityOptions = cities.length ? cities : location ? [location] : [];
 
   const lastScrollYRef = useRef(0);
   const [headerMode, setHeaderMode] = useState('top');
@@ -319,26 +317,20 @@ export function AppShell() {
                     />
                   </div>
 
-                  <div className="location-picker">
+                  <button
+                    type="button"
+                    aria-label="Select location"
+                    onClick={openLocationModal}
+                    className="location-picker location-picker__btn"
+                  >
                     <MapPin className="location-picker__pin" size={14} />
-                    <select
-                      aria-label="Select location"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      className="location-picker__select"
-                    >
-                      {cityOptions.map((city) => (
-                        <option key={city} value={city} className="location-picker__option">
-                          {city}
-                        </option>
-                      ))}
-                    </select>
+                    <span className="location-picker__label">{location}</span>
                     <ChevronDown
-                      className="location-picker__chevron"
+                      className="location-picker__chevron--inline"
                       size={14}
                       strokeWidth={2.5}
                     />
-                  </div>
+                  </button>
 
                   <button
                     type="button"
@@ -361,26 +353,20 @@ export function AppShell() {
                 </div>
 
                 <div className="site-header__mobile-right">
-                  <div className="location-picker">
+                  <button
+                    type="button"
+                    aria-label="Select location"
+                    onClick={openLocationModal}
+                    className="location-picker location-picker__btn"
+                  >
                     <MapPin className="location-picker__pin" size={14} />
-                    <select
-                      aria-label="Select location"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      className="location-picker__select"
-                    >
-                      {cityOptions.map((city) => (
-                        <option key={city} value={city} className="location-picker__option">
-                          {city}
-                        </option>
-                      ))}
-                    </select>
+                    <span className="location-picker__label">{location}</span>
                     <ChevronDown
-                      className="location-picker__chevron"
+                      className="location-picker__chevron--inline"
                       size={14}
                       strokeWidth={2.5}
                     />
-                  </div>
+                  </button>
 
                   <button
                     type="button"
@@ -432,6 +418,7 @@ export function AppShell() {
       <AuthModal />
       <ChangePasswordModal />
       <DeleteAccountModal />
+      <LocationModal />
     </>
   );
 }

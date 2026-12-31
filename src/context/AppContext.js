@@ -285,6 +285,8 @@ export function AppProvider({
   const [authMode, setAuthMode] = useState('login');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const hasCheckedFirstVisitRef = useRef(false);
   const [resetEmail, setResetEmail] = useState('');
   const [ticketQty, setTicketQty] = useState(1);
   const [paxCount, setPaxCount] = useState(1);
@@ -723,12 +725,18 @@ export function AppProvider({
     });
   }, []);
 
+  // Auto-open city selector on first visit to Home when no city is saved yet
   useEffect(() => {
-    if (!hasHydratedRef.current || typeof window === 'undefined') return;
+    if (hasCheckedFirstVisitRef.current || typeof window === 'undefined') return;
+    if (catalogLoading || cities.length === 0) return;
+    hasCheckedFirstVisitRef.current = true;
     try {
-      window.localStorage.setItem('yc_location', location);
+      const saved = window.localStorage.getItem('yc_location');
+      if (!saved && view === 'home') {
+        setLocationModalOpen(true);
+      }
     } catch {}
-  }, [location]);
+  }, [catalogLoading, cities.length, view]);
 
   useEffect(() => {
     if (!hasHydratedRef.current || typeof window === 'undefined') return;
@@ -737,10 +745,18 @@ export function AppProvider({
     } catch {}
   }, [recentSearches]);
 
+  const openLocationModal = useCallback(() => setLocationModalOpen(true), []);
+  const closeLocationModal = useCallback(() => setLocationModalOpen(false), []);
+
   const setLocation = useCallback(
     (city) => {
       setLocationState(city);
       setCatBannerIndex(0);
+      if (typeof window !== 'undefined' && city) {
+        try {
+          window.localStorage.setItem('yc_location', city);
+        } catch {}
+      }
       fetchPublicCatalog(city);
     },
     [fetchPublicCatalog]
@@ -1515,6 +1531,9 @@ export function AppProvider({
         closeDeleteModal,
         openChangePasswordModal,
         closeChangePasswordModal,
+        locationModalOpen,
+        openLocationModal,
+        closeLocationModal,
         loginUser,
         registerUser,
         forgotPasswordRequest,

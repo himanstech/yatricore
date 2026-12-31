@@ -233,6 +233,22 @@
   cursor: pointer;
 }
 
+.location-picker__chevron--inline {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.location-picker__btn {
+  padding: 4px 2px;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.location-picker__label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
 .location-picker__option {
   color: #0f172a;
 }

@@ -222,7 +222,9 @@ ul {
 [data-theme='light'] .site-header--top .site-header__search-input::placeholder,
 [data-theme='light'] .site-header--top .site-header__search-icon,
 [data-theme='light'] .site-header--top .location-picker__select,
+[data-theme='light'] .site-header--top .location-picker__label,
 [data-theme='light'] .site-header--top .location-picker__chevron,
+[data-theme='light'] .site-header--top .location-picker__chevron--inline,
 [data-theme='light'] .site-header--top .site-header__profile-btn,
 [data-theme='light'] .site-header--top .site-header__theme-btn {
   color: #ffffff;
@@ -253,7 +255,9 @@ ul {
 }
 
 [data-theme='light'] .site-header--solid .location-picker__select,
-[data-theme='light'] .site-header--solid .location-picker__chevron {
+[data-theme='light'] .site-header--solid .location-picker__label,
+[data-theme='light'] .site-header--solid .location-picker__chevron,
+[data-theme='light'] .site-header--solid .location-picker__chevron--inline {
   color: #0f172a;
 }
 
