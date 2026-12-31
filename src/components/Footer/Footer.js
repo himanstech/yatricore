@@ -104,7 +104,7 @@ export function Footer() {
                   onClick={() => openCategoryPage('Things to Do')}
                   className="footer-col__link"
                 >
-                  Things to Do
+                  Activities
                 </button>
               </li>
               <li>

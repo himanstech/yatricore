@@ -825,7 +825,9 @@ export function DetailView({ headerMode = 'top' }) {
               ? 'Trips & Getaways'
               : ev.category === 'Group Experiences'
                 ? 'Experiences'
-                : ev.category || 'Experiences';
+                : ev.category === 'Things to Do'
+                  ? 'Activities'
+                  : ev.category || 'Experiences';
           return (
             <section className="detail-similar">
               <SectionHeading

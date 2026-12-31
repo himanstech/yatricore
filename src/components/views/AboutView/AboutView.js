@@ -71,7 +71,7 @@ const PILLARS = [
     Icon: Users,
   },
   {
-    title: 'Things to Do',
+    title: 'Activities',
     desc: 'Sunset kayaking, private karaoke booths, neon bowling, and food walks across Mumbai, Delhi, Kolkata & Bengaluru.',
     tone: 'blue',
     Icon: Compass,

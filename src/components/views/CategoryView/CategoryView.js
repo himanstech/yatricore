@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Compass, MapPin } from 'lucide-react';
 import { CategorySkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
+import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
@@ -31,6 +33,8 @@ export function CategoryView() {
     catBannerIndex,
     setCatBannerIndex,
     openDetail,
+    openLocationModal,
+    navigate,
   } = useApp();
 
   const [visibleCount, setVisibleCount] = useState(ITEMS_STEP);
@@ -112,9 +116,20 @@ export function CategoryView() {
     return <CategorySkeleton />;
   }
 
+  const displayCatLabel =
+    cat === 'Group Trips'
+      ? 'Trips'
+      : cat === 'Group Experiences'
+        ? 'Experiences'
+        : cat === 'Things to Do'
+          ? 'Activities'
+          : cat === 'All'
+            ? 'All Events'
+            : cat;
+
   return (
     <div className="cat-page">
-      {bannerSlides.length > 0 && (
+      {bannerSlides.length > 0 ? (
         <div
           className={`cat-banner ${bannerDragging ? 'cat-banner--dragging' : ''}`}
           onPointerDown={handleBannerPointerDown}
@@ -189,6 +204,11 @@ export function CategoryView() {
             </div>
           )}
         </div>
+      ) : (
+        <SubPageHeader
+          eyebrow="Explore"
+          title={displayCatLabel}
+        />
       )}
 
       <div className="cat-container">
@@ -276,7 +296,33 @@ export function CategoryView() {
             })
           ) : (
             <div className="cat-empty">
-              No events match your current filters in {location || 'India'}.
+              <div className="cat-empty__icon" aria-hidden="true">
+                <Compass size={26} strokeWidth={1.9} />
+              </div>
+              <h2 className="cat-empty__title">
+                No {displayCatLabel.toLowerCase()} in {location || 'India'} yet
+              </h2>
+              <p className="cat-empty__sub">
+                We&apos;re curating fresh {displayCatLabel.toLowerCase()} here. Try
+                switching your city or browse everything live on YatraCore.
+              </p>
+              <div className="cat-empty__actions">
+                <button
+                  type="button"
+                  onClick={openLocationModal}
+                  className="cat-empty__btn cat-empty__btn--secondary"
+                >
+                  <MapPin size={15} />
+                  <span>Switch City</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('home')}
+                  className="cat-empty__btn cat-empty__btn--primary"
+                >
+                  Explore Home
+                </button>
+              </div>
             </div>
           )}
         </div>

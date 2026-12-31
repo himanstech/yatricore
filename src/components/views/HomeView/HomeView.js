@@ -326,13 +326,18 @@ export function HomeView() {
     { key: 'All', label: 'All events' },
     { key: 'Group Trips', label: 'Trips' },
     { key: 'Group Experiences', label: 'Experiences' },
-    { key: 'Things to Do', label: 'Things to do' },
-  ];
+    { key: 'Things to Do', label: 'Activities' },
+  ].filter((t) => t.key === 'All' || (tabCounts[t.key] || 0) > 0);
+
+  const activeAllFilter =
+    homeAllFilter === 'All' || (tabCounts[homeAllFilter] || 0) > 0
+      ? homeAllFilter
+      : 'All';
 
   const gridItems =
-    homeAllFilter === 'All'
+    activeAllFilter === 'All'
       ? allLocEvents
-      : allLocEvents.filter((e) => e.category === homeAllFilter);
+      : allLocEvents.filter((e) => e.category === activeAllFilter);
 
   const renderRow = (eyebrow, title, subtitle, items, catKey) => {
     if (!items.length) return null;
@@ -458,22 +463,48 @@ export function HomeView() {
               subtitle="Pick a vibe and jump into curated trips, socials, or weekend plans."
             />
             <div className="mood-grid">
-              {liveMoodCards.map((m) => (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={() => selectMood(m.key)}
-                  className="mood-card"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.img} alt={m.title} className="mood-card__img" />
-                  <div className={`mood-card__grad mood-card__grad--${m.theme}`} />
-                  <div className="mood-card__body">
-                    <div className="mood-card__title">{m.title}</div>
-                    <div className="mood-card__sub">{m.sub}</div>
-                  </div>
-                </button>
-              ))}
+              {[...liveMoodCards]
+                .sort((a, b) => {
+                  const order = {
+                    'Group Trips': 0,
+                    'Group Experiences': 1,
+                    'Things to Do': 2,
+                    'Custom Trips': 3,
+                  };
+                  return (order[a.key] ?? 9) - (order[b.key] ?? 9);
+                })
+                .map((m) => {
+                  const titleMap = {
+                    'Group Trips': 'Trips',
+                    'Group Experiences': 'Experiences',
+                    'Things to Do': 'Activities',
+                    'Custom Trips': 'Custom Trips',
+                  };
+                  const subMap = {
+                    'Group Trips': 'Planned escapes & expeditions',
+                    'Group Experiences': 'Join solo or with friends',
+                    'Things to Do': 'Handpicked outings near you',
+                    'Custom Trips': 'Build your own trip',
+                  };
+                  const displayTitle = titleMap[m.key] || m.title;
+                  const displaySub = subMap[m.key] || m.sub;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => selectMood(m.key)}
+                      className="mood-card"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.img} alt={displayTitle} className="mood-card__img" />
+                      <div className={`mood-card__grad mood-card__grad--${m.theme}`} />
+                      <div className="mood-card__body">
+                        <div className="mood-card__title">{displayTitle}</div>
+                        <div className="mood-card__sub">{displaySub}</div>
+                      </div>
+                    </button>
+                  );
+                })}
             </div>
           </section>
         )}
@@ -509,7 +540,7 @@ export function HomeView() {
           />
           <div className="home-all__tabs no-scrollbar">
             {tabs.map((t) => {
-              const isActive = homeAllFilter === t.key;
+              const isActive = activeAllFilter === t.key;
               const thumb = tabImages[t.key];
               return (
                 <button
