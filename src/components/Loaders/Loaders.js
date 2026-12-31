@@ -90,7 +90,7 @@ export function HomeSkeleton() {
                 key={i}
                 variant="rounded"
                 width="100%"
-                sx={{ aspectRatio: '4 / 3', height: 'auto', borderRadius: '16px' }}
+                sx={{ aspectRatio: '10 / 9', height: 'auto', borderRadius: '20px' }}
               />
             ))}
           </div>

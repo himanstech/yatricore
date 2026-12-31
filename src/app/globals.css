@@ -1,5 +1,6 @@
 :root {
-  --font-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-editorial: var(--font-display), 'Playfair Display', Georgia, serif;
   --color-bg-deep: #0b1020;
   --color-bg-dark: #10172a;
   --color-bg-card: #162038;
@@ -74,6 +75,9 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator:hover {
 
 body {
   font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
   background-color: var(--color-bg-deep);
   color: var(--color-text);
   min-height: 100vh;
@@ -819,4 +823,269 @@ ul {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Editorial Typography System (Playfair Display + Plus Jakarta Sans)
+   ========================================================================== */
+
+html .home-hero__title,
+html .cat-banner__title,
+html .detail-hero__title,
+html .blog-hero__title,
+html .blog-single__title,
+html .about-hero__title,
+html .section-head__title,
+html .detail-heading,
+html .about-heading,
+html .contact-heading,
+html .home-lg-heading,
+html .home-custom-banner__title,
+html .home-newsletter__title,
+html .home-section__title,
+html .home-why-card__title,
+html .home-how__title,
+html .home-square-card__title,
+html .event-card__title,
+html .cat-card__title,
+html .blog-featured__title,
+html .blog-card__title,
+html .blog-cta__title,
+html .blog-related__title,
+html .blog-related-card__title,
+html .about-pillar__title,
+html .about-cta__title,
+html .detail-card__title,
+html .detail-prose__h2,
+html .detail-prose__h3,
+html .booking-card__title,
+html .checkout-event__title,
+html .checkout-summary__title,
+html .search-group__title,
+html .search-result-card__title,
+html .support-history__title,
+html .profile-info__name,
+html .ct-receipt__title,
+html .ct-payload__title,
+html .privacy-item__title,
+html .terms-item__title,
+html .refund-item__title,
+html .auth-modal-header__title,
+html .cp-modal-header__title,
+html .delete-modal-header__title,
+html .cancel-modal-header__title,
+html .cancel-receipt-title,
+html .cancel-booking-mini__title,
+html .blog-empty__title,
+html .bookings-empty__title,
+html .profile-empty__title,
+html .search-empty__title,
+html .edit-profile-empty__title,
+html .cp-empty__title {
+  font-family: var(--font-editorial);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+/* Hero & Page Titles */
+html .home-hero__title {
+  font-size: clamp(24px, 5vw, 44px);
+  line-height: 1.14;
+}
+
+html .cat-banner__title,
+html .detail-hero__title,
+html .blog-single__title {
+  font-size: clamp(24px, 4.8vw, 42px);
+  line-height: 1.14;
+}
+
+html .blog-hero__title {
+  font-size: clamp(28px, 5.2vw, 48px);
+  line-height: 1.12;
+}
+
+html .about-hero__title {
+  font-size: clamp(26px, 5.2vw, 52px);
+  line-height: 1.14;
+}
+
+/* Section & Block Headings */
+html .section-head__title {
+  font-size: clamp(24px, 3.6vw, 36px);
+  line-height: 1.2;
+}
+
+html .section-head__eyebrow {
+  letter-spacing: 0.18em;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html .section-head__action {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html .section-head__subtitle {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 720px;
+}
+
+@media (min-width: 640px) {
+  html .section-head__eyebrow {
+    font-size: 14px;
+  }
+
+  html .section-head__action {
+    font-size: 15.5px;
+  }
+
+  html .section-head__subtitle {
+    font-size: 17.5px;
+  }
+}
+
+html .detail-heading,
+html .about-heading,
+html .contact-heading,
+html .home-lg-heading,
+html .blog-related__title,
+html .home-newsletter__title {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+@media (min-width: 640px) {
+  html .detail-heading,
+  html .about-heading,
+  html .contact-heading,
+  html .home-lg-heading,
+  html .blog-related__title,
+  html .home-newsletter__title {
+    font-size: 23px;
+  }
+}
+
+html .home-custom-banner__title,
+html .blog-cta__title,
+html .about-cta__title {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  html .home-custom-banner__title,
+  html .blog-cta__title,
+  html .about-cta__title {
+    font-size: 28px;
+  }
+}
+
+/* Card & Editorial Optical Size Adjustments */
+html .event-card__title {
+  font-size: 17px;
+  line-height: 1.22;
+}
+
+@media (min-width: 640px) {
+  html .event-card__title {
+    font-size: 19px;
+  }
+}
+
+html .cat-card__title,
+html .blog-card__title,
+html .blog-related-card__title,
+html .search-result-card__title {
+  font-size: 16px;
+  line-height: 1.28;
+}
+
+@media (min-width: 640px) {
+  html .cat-card__title,
+  html .blog-card__title,
+  html .blog-related-card__title,
+  html .search-result-card__title {
+    font-size: 18px;
+  }
+}
+
+html .home-square-card__title {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+html .home-square-card__sub {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+@media (min-width: 640px) {
+  html .home-square-card__title {
+    font-size: 19px;
+  }
+
+  html .home-square-card__sub {
+    font-size: 13.5px;
+  }
+}
+
+html .blog-featured__title {
+  font-size: 21px;
+  line-height: 1.22;
+}
+
+@media (min-width: 640px) {
+  html .blog-featured__title {
+    font-size: 27px;
+  }
+}
+
+html .home-why-card__title,
+html .home-how__title,
+html .about-pillar__title,
+html .detail-card__title,
+html .booking-card__title,
+html .checkout-event__title,
+html .checkout-summary__title,
+html .profile-info__name,
+html .ct-receipt__title,
+html .support-history__title {
+  font-size: 16px;
+  line-height: 1.28;
+}
+
+@media (min-width: 640px) {
+  html .home-why-card__title,
+  html .home-how__title,
+  html .about-pillar__title,
+  html .detail-card__title,
+  html .booking-card__title,
+  html .checkout-event__title,
+  html .checkout-summary__title,
+  html .profile-info__name,
+  html .ct-receipt__title,
+  html .support-history__title {
+    font-size: 18px;
+  }
+}
+
+html .auth-modal-header__title,
+html .cp-modal-header__title,
+html .delete-modal-header__title,
+html .cancel-modal-header__title {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+html .detail-prose__h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+html .detail-prose__h3 {
+  font-size: 18px;
+  line-height: 1.3;
 }

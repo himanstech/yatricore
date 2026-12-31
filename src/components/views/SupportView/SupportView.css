@@ -26,7 +26,7 @@
   border-radius: 16px;
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
 }
 
@@ -55,7 +55,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 @media (min-width: 640px) {
@@ -79,7 +79,7 @@
   background-color: var(--color-bg-dark);
   border: 1px solid var(--color-border);
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
   outline: none;
   transition: border-color 0.2s ease;
 }
@@ -91,7 +91,7 @@
   background-color: var(--color-bg-dark);
   border: 1px solid var(--color-border);
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
   outline: none;
   resize: vertical;
   transition: border-color 0.2s ease;
@@ -110,14 +110,14 @@
   border-radius: 9999px;
   background-color: var(--color-pink);
   color: var(--color-white);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   transition: background-color 0.2s ease;
 }
 
 @media (min-width: 640px) {
   .support-submit {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
@@ -133,7 +133,7 @@
 }
 
 .support-history__title {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--color-white);
 }
@@ -144,7 +144,7 @@
   border: 1px solid var(--color-border);
   padding: 20px;
   text-align: center;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-400);
 }
 
@@ -172,7 +172,7 @@
 }
 
 .support-ticket__type {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--color-slate-400);
   text-transform: uppercase;
@@ -180,7 +180,7 @@
 }
 
 .support-ticket__status {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 9999px;
@@ -202,19 +202,19 @@
 }
 
 .support-ticket__subject {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--color-white);
 }
 
 .support-ticket__details {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-300);
   line-height: 1.5;
 }
 
 .support-ticket__date {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--color-slate-500);
   margin-top: 2px;
 }

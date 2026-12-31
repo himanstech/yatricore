@@ -1,7 +1,7 @@
 .detail-not-found {
   padding: 32px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .detail-not-found__link {
@@ -148,11 +148,7 @@
 
 @media (min-width: 640px) {
   .detail-hero__content {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
+    gap: 14px;
     padding: 32px;
   }
 }
@@ -165,13 +161,6 @@
   min-width: 0;
 }
 
-@media (min-width: 640px) {
-  .detail-hero__meta {
-    flex: 1;
-    width: auto;
-  }
-}
-
 .detail-hero__pill {
   display: inline-flex;
   align-items: center;
@@ -180,7 +169,7 @@
   border-radius: 9999px;
   background-color: rgba(255, 61, 154, 0.9);
   color: var(--color-white);
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
@@ -193,34 +182,25 @@
 }
 
 .detail-hero__sub {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-200);
 }
 
 @media (min-width: 640px) {
   .detail-hero__sub {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
 .detail-hero__actions {
   display: flex;
   flex-direction: row-reverse;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   gap: 10px;
   flex-shrink: 0;
-}
-
-@media (min-width: 640px) {
-  .detail-hero__actions {
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-end;
-    width: auto;
-    gap: 8px;
-  }
 }
 
 .detail-hero__seats {
@@ -230,7 +210,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--color-white);
   white-space: nowrap;
@@ -274,7 +254,7 @@
 
 .detail-tab {
   padding: 12px 14px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
@@ -284,7 +264,7 @@
 
 @media (min-width: 640px) {
   .detail-tab {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
@@ -334,13 +314,13 @@
 }
 
 .detail-card__title {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--color-white);
 }
 
 .detail-card__text {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-300);
   line-height: 1.65;
 }
@@ -351,7 +331,7 @@
 
 @media (min-width: 640px) {
   .detail-card__text {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
@@ -445,20 +425,20 @@
 }
 
 .detail-day-badge__label {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   opacity: 0.8;
 }
 
 .detail-day-badge__num {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   margin-top: 2px;
 }
 
 .detail-accordion__title {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--color-white);
   line-height: 1.35;
@@ -466,7 +446,7 @@
 
 @media (min-width: 640px) {
   .detail-accordion__title {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
@@ -483,7 +463,7 @@
 
 .detail-accordion__body {
   padding: 12px 16px 16px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-300);
   line-height: 1.65;
   border-top: 1px solid rgba(38, 51, 82, 0.5);
@@ -491,7 +471,7 @@
 
 @media (min-width: 640px) {
   .detail-accordion__body {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
@@ -531,7 +511,7 @@
   flex-direction: column;
   gap: 12px;
   color: var(--color-slate-200);
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.7;
 }
 
@@ -548,7 +528,7 @@
 }
 
 .detail-prose__h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-white);
   margin: 4px 0 0;
@@ -570,7 +550,7 @@
 .detail-prose__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .detail-prose__table th,
@@ -636,7 +616,7 @@
 }
 
 .detail-day-activity__time {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--color-pink);
   background-color: rgba(255, 61, 154, 0.14);
@@ -647,7 +627,7 @@
 }
 
 .detail-day-activity__title {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--color-white);
   line-height: 1.4;
@@ -655,7 +635,7 @@
 
 .detail-day-activity__desc {
   margin: 3px 0 0;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-400);
   line-height: 1.5;
 }
@@ -678,7 +658,7 @@
 }
 
 .detail-list-group__title {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--color-white);
 }
@@ -693,14 +673,14 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-200);
   font-weight: 500;
 }
 
 @media (min-width: 640px) {
   .detail-list__item {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
@@ -750,7 +730,7 @@
 }
 
 .detail-book-card__label {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--color-slate-400);
 }
@@ -764,7 +744,7 @@
 }
 
 .detail-book-card__gst {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--color-slate-400);
   background-color: var(--color-bg-dark);
@@ -779,7 +759,7 @@
   border-radius: 9999px;
   background-color: var(--color-pink);
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
   transition: background-color 0.2s ease;
@@ -799,7 +779,7 @@
 }
 
 .detail-book-card__note {
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
   color: var(--color-slate-400);
 }
@@ -861,7 +841,7 @@
 }
 
 .detail-bottom-bar__label {
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--color-slate-400);
   font-weight: 600;
 }
@@ -886,7 +866,7 @@
 }
 
 .detail-bottom-bar__gst {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 400;
   color: var(--color-slate-400);
 }
@@ -897,7 +877,7 @@
   border-radius: 9999px;
   background-color: var(--color-pink);
   color: var(--color-white);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
@@ -914,7 +894,7 @@
 
 @media (min-width: 640px) {
   .detail-bottom-bar__cta {
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 

@@ -20,7 +20,7 @@
 }
 
 .ct-form {
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .ct-card {
@@ -60,7 +60,7 @@
 }
 
 .ct-card__heading {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--color-white);
 }
@@ -100,7 +100,7 @@
   background-color: var(--color-bg-dark);
   border: 1px solid var(--color-border);
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
   outline: none;
   transition: border-color 0.2s ease;
 }
@@ -138,7 +138,7 @@ select.ct-input:focus {
   background-color: var(--color-bg-dark);
   border: 1px solid var(--color-border);
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
   outline: none;
   resize: vertical;
   transition: border-color 0.2s ease;
@@ -171,7 +171,7 @@ select.ct-input:focus {
 }
 
 .ct-error {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--color-rose-soft);
   background-color: rgba(244, 63, 94, 0.1);
@@ -192,7 +192,7 @@ select.ct-input:focus {
   border-radius: 9999px;
   background-color: var(--color-pink);
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
   transition: background-color 0.2s ease;
@@ -203,7 +203,7 @@ select.ct-input:focus {
 }
 
 .ct-note {
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
   color: var(--color-slate-400);
 }
@@ -220,7 +220,7 @@ select.ct-input:focus {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 @media (min-width: 640px) {
@@ -279,7 +279,7 @@ select.ct-input:focus {
   border-radius: 9999px;
   background-color: var(--color-bg-dark);
   border: 1px solid var(--color-border);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--color-pink);
 }
@@ -301,7 +301,7 @@ select.ct-input:focus {
   align-items: center;
   padding: 4px 12px;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -342,7 +342,7 @@ select.ct-input:focus {
 }
 
 .ct-summary-item__label {
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--color-slate-400);
   font-weight: 600;
 }
@@ -405,7 +405,7 @@ select.ct-input:focus {
 }
 
 .ct-payload__label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -425,7 +425,7 @@ select.ct-input:focus {
   border-radius: 12px;
   background-color: var(--color-bg-deep);
   border: 1px solid var(--color-border);
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--color-slate-200);
   overflow-x: auto;
   line-height: 1.6;
@@ -433,7 +433,7 @@ select.ct-input:focus {
 
 @media (min-width: 640px) {
   .ct-payload__pre {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 }
 
@@ -442,7 +442,7 @@ select.ct-input:focus {
   border-radius: 12px;
   background-color: var(--color-bg-deep);
   border: 1px solid var(--color-border);
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--color-slate-200);
   display: flex;
   flex-direction: column;
@@ -451,7 +451,7 @@ select.ct-input:focus {
 
 @media (min-width: 640px) {
   .ct-email-box {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 }
 
@@ -493,7 +493,7 @@ select.ct-input:focus {
   border-radius: 9999px;
   background-color: var(--color-bg-dark);
   border: 1px solid var(--color-border);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--color-slate-200);
   transition: border-color 0.2s ease, color 0.2s ease;
@@ -509,7 +509,7 @@ select.ct-input:focus {
   height: 44px;
   border-radius: 9999px;
   background-color: var(--color-pink);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--color-white);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);

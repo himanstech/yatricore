@@ -26,7 +26,7 @@
   border-radius: 16px;
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
 }
 
@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .booking-card__id {
@@ -102,7 +102,7 @@
 }
 
 .booking-card__title {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--color-white);
 }
@@ -114,7 +114,7 @@
 }
 
 .booking-card__meta {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-400);
 }
 
@@ -126,7 +126,7 @@
   border-radius: 12px;
   background-color: rgba(251, 191, 36, 0.08);
   border: 1px solid rgba(251, 191, 36, 0.25);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
@@ -160,7 +160,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 
@@ -176,7 +176,7 @@
 
 .booking-card__amount {
   color: var(--color-white);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .booking-action-btn {
@@ -186,7 +186,7 @@
   height: 32px;
   padding: 0 12px;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -234,7 +234,7 @@
 }
 
 .bookings-empty__sub {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-400);
 }
 
@@ -244,6 +244,6 @@
   border-radius: 9999px;
   background-color: var(--color-pink);
   color: var(--color-white);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
 }

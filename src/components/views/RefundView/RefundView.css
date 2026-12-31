@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-slate-300);
   line-height: 1.65;
 }
@@ -19,7 +19,7 @@
 @media (min-width: 640px) {
   .refund-container {
     padding: 20px 24px 0;
-    font-size: 14px;
+    font-size: 15.5px;
   }
 }
 
