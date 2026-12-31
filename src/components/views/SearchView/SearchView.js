@@ -2,9 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { HostBadge } from '@/components/HostBadge/HostBadge';
 import { SearchSkeleton } from '@/components/Loaders/Loaders';
 import { useApp } from '@/context/AppContext';
-import { fmtDate, getFromPrice, getPlaceholderImg, inr } from '@/lib/helpers';
+import {
+  fmtDate,
+  getCategoryLabel,
+  getFromPrice,
+  getPlaceholderImg,
+  inr,
+} from '@/lib/helpers';
 import './SearchView.css';
 
 export function SearchView() {
@@ -285,8 +292,9 @@ export function SearchView() {
                     }}
                   />
                   <div className="search-result-card__info">
+                    <HostBadge ev={ev} variant="surface" />
                     <div className="search-result-card__cat">
-                      {ev.category} · {ev.city}
+                      {getCategoryLabel(ev.category)} · {ev.city}
                     </div>
                     <div className="search-result-card__title">{ev.title}</div>
                     <div className="search-result-card__meta">

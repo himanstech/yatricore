@@ -12,6 +12,7 @@ import {
   calcGst,
   fmtDate,
   fmtTimeAMPM,
+  getCategoryLabel,
   getEventDepartureCity,
   getEventDurationLabel,
   getEventTime,
@@ -386,7 +387,7 @@ export function DetailView({ headerMode = 'top' }) {
         <div className="detail-hero__content">
           <div className="detail-hero__meta">
             <div className="detail-hero__pill">
-              {ev.category} · {ev.subcategory}
+              {getCategoryLabel(ev.category)} · {ev.subcategory}
             </div>
             <h1 className="detail-hero__title">{ev.title}</h1>
             <p className="detail-hero__sub">

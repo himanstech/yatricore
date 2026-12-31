@@ -106,6 +106,14 @@ export function getEventTime(ev) {
   return ev?.departureTime || ev?.startTime || '';
 }
 
+export function getCategoryLabel(cat) {
+  if (cat === 'Group Trips') return 'Trips';
+  if (cat === 'Group Experiences') return 'Experiences';
+  if (cat === 'Things to Do') return 'Activities';
+  if (cat === 'All') return 'All Events';
+  return cat || '';
+}
+
 export function getPlaceholderImg(title, size = '800x500') {
-  return `https://placehold.co/${size}/162038/FF3D9A?text=${encodeURIComponent(title)}`;
+  return `https://placehold.co/${size}/141416/FF3D9A?text=${encodeURIComponent(title)}`;
 }

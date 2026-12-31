@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Compass, MapPin } from 'lucide-react';
+import { HostBadge } from '@/components/HostBadge/HostBadge';
 import { CategorySkeleton } from '@/components/Loaders/Loaders';
 import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
@@ -9,6 +10,7 @@ import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
   fmtTimeAMPM,
+  getCategoryLabel,
   getEventDepartureCity,
   getEventDurationLabel,
   getEventTime,
@@ -116,16 +118,7 @@ export function CategoryView() {
     return <CategorySkeleton />;
   }
 
-  const displayCatLabel =
-    cat === 'Group Trips'
-      ? 'Trips'
-      : cat === 'Group Experiences'
-        ? 'Experiences'
-        : cat === 'Things to Do'
-          ? 'Activities'
-          : cat === 'All'
-            ? 'All Events'
-            : cat;
+  const displayCatLabel = getCategoryLabel(cat);
 
   return (
     <div className="cat-page">
@@ -256,18 +249,14 @@ export function CategoryView() {
                         );
                       }}
                     />
-                    <span className="cat-card__cat">{ev.category}</span>
+                    <span className="cat-card__cat">{getCategoryLabel(ev.category)}</span>
                     <div className="cat-card__seats">
                       {Number(ev.seatsLeft) <= 0 ? 'Sold Out' : `${ev.seatsLeft} seats left`}
                     </div>
                   </div>
                   <div className="cat-card__body">
                     <div className="cat-card__meta">
-                      {ev.hostName && (
-                        <span className="cat-card__host-badge">
-                          Hosted by {ev.hostName}
-                        </span>
-                      )}
+                      <HostBadge ev={ev} variant="surface" />
                       <div className="cat-card__sub">
                         {ev.subcategory} · {getEventDepartureCity(ev)}
                       </div>
