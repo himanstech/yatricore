@@ -25,7 +25,8 @@ export function CustomTripView() {
   const [fullName, setFullName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
-  const [departureCity, setDepartureCity] = useState(location);
+  const [departureCity, setDepartureCity] = useState(location || cities[0] || '');
+  const [customDepartureCity, setCustomDepartureCity] = useState('');
   const [destination, setDestination] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -43,6 +44,12 @@ export function CustomTripView() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const resolvedDepartureCity =
+      departureCity === 'Other' ? customDepartureCity.trim() : departureCity;
+    if (!resolvedDepartureCity) {
+      setError('Please enter your departure city.');
+      return;
+    }
     if (startDate && endDate && endDate < startDate) {
       setError('Preferred End Date must be on or after the Preferred Start Date.');
       return;
@@ -50,7 +57,7 @@ export function CustomTripView() {
     setError('');
     submitCustomTrip({
       destination: destination.trim(),
-      departureCity,
+      departureCity: resolvedDepartureCity,
       startDate,
       endDate,
       travellers: Math.max(1, parseInt(travellers || '4', 10)),
@@ -295,6 +302,21 @@ export function CustomTripView() {
                 <option value="Other">Other</option>
               </select>
             </div>
+            {departureCity === 'Other' && (
+              <div className="ct-field">
+                <label className="ct-label">
+                  Specify Departure City <span className="ct-req">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={customDepartureCity}
+                  onChange={(e) => setCustomDepartureCity(e.target.value)}
+                  placeholder="e.g. Pune, Jaipur, Kochi..."
+                  className="ct-input"
+                />
+              </div>
+            )}
             <div className="ct-field">
               <label className="ct-label">
                 Destination <span className="ct-req">*</span>
