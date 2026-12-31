@@ -183,7 +183,7 @@ export function AboutView() {
 
         {/* What We Offer */}
         <section className="about-section">
-          <SectionHeading eyebrow="What We Offer" eyebrowTone="blue" title="Experiences made for every vibe" />
+          <SectionHeading eyebrow="What We Offer" eyebrowTone="pink" title="Experiences made for every vibe" />
           <div className="about-pillars">
             {PILLARS.map(({ title, desc, tone, Icon }) => (
               <div key={title} className="about-pillar">
