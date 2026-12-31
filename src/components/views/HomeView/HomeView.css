@@ -1255,8 +1255,10 @@
 .home-custom-banner__text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-width: 576px;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .home-custom-banner__badge {

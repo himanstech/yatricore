@@ -117,12 +117,15 @@ function normalizeBooking(b) {
       : b.cancelRequest && b.cancelRequest.status === 'Pending Review'
       ? 'Cancellation Requested'
       : 'Confirmed';
+  const eventDate = b.eventDate || b.event?.startDate || b.startDate || '';
   return {
     ...b,
     id: b.id || b._id,
     eventTitle: b.eventTitle || b.event?.title || 'Event',
     city: b.city || b.event?.city || 'India',
-    date: b.date || b.event?.startDate || '',
+    eventDate,
+    bookedDate: b.date || '',
+    date: eventDate || b.date || '',
     pax: Number(b.pax || b.qty || 1),
     totalAmt: Number(b.totalAmt ?? b.totalAmount ?? 0),
     contact: b.contact || {
@@ -268,7 +271,7 @@ export function AppProvider({
 
   const [view, setView] = useState(safeInitialView);
   const [theme, setTheme] = useState('dark');
-  const [location, setLocationState] = useState('Mumbai');
+  const [location, setLocationState] = useState('');
   const [category, setCategory] = useState(safeInitialCategory);
   const [homeAllFilter, setHomeAllFilter] = useState('All');
   const [subcategory, setSubcategory] = useState('All');
@@ -437,7 +440,7 @@ export function AppProvider({
           setLocationState((prev) =>
             prev && m.cities.some((c) => c.toLowerCase() === prev.toLowerCase())
               ? prev
-              : m.cities[0]
+              : ''
           );
         }
         if (m.cityToState && typeof m.cityToState === 'object') setCityToState(m.cityToState);
@@ -562,7 +565,7 @@ export function AppProvider({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    let initialCity = 'Mumbai';
+    let initialCity = '';
     try {
       const savedLocation = window.localStorage.getItem('yc_location');
       if (savedLocation) {
@@ -752,9 +755,13 @@ export function AppProvider({
     (city) => {
       setLocationState(city);
       setCatBannerIndex(0);
-      if (typeof window !== 'undefined' && city) {
+      if (typeof window !== 'undefined') {
         try {
-          window.localStorage.setItem('yc_location', city);
+          if (city) {
+            window.localStorage.setItem('yc_location', city);
+          } else {
+            window.localStorage.removeItem('yc_location');
+          }
         } catch {}
       }
       fetchPublicCatalog(city);
@@ -1371,6 +1378,7 @@ export function AppProvider({
         const slides = events.filter((ev) => {
           const matchCat = category === 'All' || ev.category === category;
           const matchLoc =
+            !location ||
             ev.category === 'Group Trips' ||
             ev.city.toLowerCase() === location.toLowerCase();
           return matchCat && matchLoc;

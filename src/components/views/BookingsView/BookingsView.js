@@ -12,6 +12,7 @@ import './BookingsView.css';
 export function BookingsView() {
   const {
     myBookings,
+    events,
     bookingsLoading,
     bookingTab,
     setBookingTab,
@@ -24,13 +25,46 @@ export function BookingsView() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const upcoming = myBookings
-    .filter((b) => new Date((b.date || '') + 'T00:00:00') >= today)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const getEventDateStr = (b) => {
+    if (b.eventDate) return b.eventDate;
+    const matched = events.find((e) => e.id === b.eventId);
+    if (matched?.startDate) return matched.startDate;
+    return b.date || '';
+  };
 
-  const past = myBookings
-    .filter((b) => new Date((b.date || '') + 'T00:00:00') < today)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const toLocalDate = (dateStr) => {
+    if (!dateStr) return null;
+    const normalized = String(dateStr).slice(0, 10);
+    const d = new Date(`${normalized}T00:00:00`);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+
+  const enrichedBookings = myBookings.map((b) => ({
+    ...b,
+    resolvedEventDate: getEventDateStr(b),
+  }));
+
+  const upcoming = enrichedBookings
+    .filter((b) => {
+      const d = toLocalDate(b.resolvedEventDate);
+      return !d || d >= today;
+    })
+    .sort((a, b) => {
+      const da = toLocalDate(a.resolvedEventDate)?.getTime() || 0;
+      const db = toLocalDate(b.resolvedEventDate)?.getTime() || 0;
+      return da - db;
+    });
+
+  const past = enrichedBookings
+    .filter((b) => {
+      const d = toLocalDate(b.resolvedEventDate);
+      return d && d < today;
+    })
+    .sort((a, b) => {
+      const da = toLocalDate(a.resolvedEventDate)?.getTime() || 0;
+      const db = toLocalDate(b.resolvedEventDate)?.getTime() || 0;
+      return db - da;
+    });
 
   const list = bookingTab === 'upcoming' ? upcoming : past;
 
@@ -93,7 +127,7 @@ export function BookingsView() {
                   </div>
                   <div className="booking-card__title">{b.eventTitle}</div>
                   <div className="booking-card__meta">
-                    {b.city} · {fmtDate(b.date)} · {String(b.pax).padStart(2, '0')}{' '}
+                    {b.city} · {fmtDate(b.resolvedEventDate)} · {String(b.pax).padStart(2, '0')}{' '}
                     {b.pax === 1 ? 'ticket' : 'tickets'}
                   </div>
 

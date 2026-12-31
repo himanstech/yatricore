@@ -324,7 +324,7 @@ export function AppShell() {
                     className="location-picker location-picker__btn"
                   >
                     <MapPin className="location-picker__pin" size={14} />
-                    <span className="location-picker__label">{location}</span>
+                    <span className="location-picker__label">{location || 'India'}</span>
                     <ChevronDown
                       className="location-picker__chevron--inline"
                       size={14}
@@ -360,7 +360,7 @@ export function AppShell() {
                     className="location-picker location-picker__btn"
                   >
                     <MapPin className="location-picker__pin" size={14} />
-                    <span className="location-picker__label">{location}</span>
+                    <span className="location-picker__label">{location || 'India'}</span>
                     <ChevronDown
                       className="location-picker__chevron--inline"
                       size={14}

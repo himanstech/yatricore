@@ -237,6 +237,7 @@ export function HomeView() {
 
   const eligibleHeroEvents = events.filter(
     (e) =>
+      !location ||
       e.category === 'Group Trips' ||
       (e.city || '').toLowerCase() === location.toLowerCase()
   );
@@ -302,20 +303,22 @@ export function HomeView() {
     setHeroDragging(false);
     heroPausedRef.current = false;
   };
+  const displayLocation = location || 'India';
   const groupExp = events.filter(
     (e) =>
       e.category === 'Group Experiences' &&
-      e.city.toLowerCase() === location.toLowerCase()
+      (!location || e.city.toLowerCase() === location.toLowerCase())
   );
   const thingsToDo = events.filter(
     (e) =>
       e.category === 'Things to Do' &&
-      e.city.toLowerCase() === location.toLowerCase()
+      (!location || e.city.toLowerCase() === location.toLowerCase())
   );
   const groupTrips = events.filter((e) => e.category === 'Group Trips');
 
   const allLocEvents = events.filter(
     (e) =>
+      !location ||
       e.category === 'Group Trips' ||
       e.city.toLowerCase() === location.toLowerCase()
   );
@@ -514,14 +517,14 @@ export function HomeView() {
 
         {renderRow(
           'Social & Mixers',
-          `Group Experiences in ${location}`,
+          `Group Experiences in ${displayLocation}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
           groupExp,
           'Group Experiences'
         )}
         {renderRow(
           'City Activities',
-          `Things to Do in ${location}`,
+          `Things to Do in ${displayLocation}`,
           'Handpicked activities, food walks, and adventures around the city.',
           thingsToDo,
           'Things to Do'
@@ -861,7 +864,7 @@ export function HomeView() {
             </h2>
             <p className="home-newsletter__sub">
               Join 8,000+ subscribers for early-bird seats and weekend guides in{' '}
-              {location}.
+              {displayLocation}.
             </p>
           </div>
           <form

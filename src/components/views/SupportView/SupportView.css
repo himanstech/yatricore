@@ -37,7 +37,7 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.support-tab:hover {
+.support-tab:not(.support-tab--active):hover {
   color: var(--color-white);
 }
 

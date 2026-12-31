@@ -37,7 +37,7 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.bookings-tab:hover {
+.bookings-tab:not(.bookings-tab--active):hover {
   color: var(--color-white);
 }
 

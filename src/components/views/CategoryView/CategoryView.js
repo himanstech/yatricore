@@ -45,6 +45,7 @@ export function CategoryView() {
   const baseForCat = events.filter((ev) => {
     const matchCat = cat === 'All' || ev.category === cat;
     const matchLoc =
+      !location ||
       ev.category === 'Group Trips' ||
       ev.city.toLowerCase() === location.toLowerCase();
     return matchCat && matchLoc;
@@ -270,7 +271,7 @@ export function CategoryView() {
             })
           ) : (
             <div className="cat-empty">
-              No events match your current filters in {location}.
+              No events match your current filters in {location || 'India'}.
             </div>
           )}
         </div>
