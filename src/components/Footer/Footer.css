@@ -209,7 +209,7 @@
 
 @media (min-width: 1024px) {
   .footer-col {
-    border-left: 1px solid rgba(38, 51, 82, 0.8);
+    border-left: 1px solid rgba(38, 38, 42, 0.8);
     padding-left: 24px;
   }
 }
@@ -312,7 +312,7 @@
 
 .site-footer__bottom {
   padding-top: 16px;
-  border-top: 1px solid rgba(38, 51, 82, 0.7);
+  border-top: 1px solid rgba(38, 38, 42, 0.7);
   display: flex;
   flex-direction: column;
   align-items: center;

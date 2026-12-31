@@ -56,7 +56,7 @@
   background: linear-gradient(
     to top,
     var(--color-bg-dark),
-    rgba(16, 23, 42, 0.3),
+    rgba(12, 12, 13, 0.3),
     transparent
   );
   pointer-events: none;
@@ -116,7 +116,7 @@
   width: 40px;
   height: 40px;
   border-radius: 9999px;
-  background-color: rgba(16, 23, 42, 0.7);
+  background-color: rgba(12, 12, 13, 0.7);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -206,7 +206,7 @@
 .detail-hero__seats {
   padding: 4px 12px;
   border-radius: 9999px;
-  background-color: rgba(16, 23, 42, 0.8);
+  background-color: rgba(12, 12, 13, 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -249,7 +249,7 @@
   gap: 8px;
   overflow-x: auto;
   border-bottom: 1px solid var(--color-border);
-  background-color: rgba(16, 23, 42, 0.95);
+  background-color: rgba(12, 12, 13, 0.95);
 }
 
 .detail-tab {
@@ -466,7 +466,7 @@
   font-size: 13.5px;
   color: var(--color-slate-300);
   line-height: 1.65;
-  border-top: 1px solid rgba(38, 51, 82, 0.5);
+  border-top: 1px solid rgba(38, 38, 42, 0.5);
 }
 
 @media (min-width: 640px) {
@@ -561,7 +561,7 @@
 }
 
 .detail-prose__table th {
-  background-color: rgba(11, 16, 32, 0.7);
+  background-color: rgba(7, 7, 7, 0.7);
   color: var(--color-white);
   font-weight: 700;
 }
@@ -574,7 +574,7 @@
   list-style: none;
   margin: 12px 0 0;
   padding: 12px 0 0;
-  border-top: 1px solid rgba(38, 51, 82, 0.55);
+  border-top: 1px solid rgba(38, 38, 42, 0.55);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -786,7 +786,7 @@
 
 .detail-similar {
   padding-top: 24px;
-  border-top: 1px solid rgba(38, 51, 82, 0.7);
+  border-top: 1px solid rgba(38, 38, 42, 0.7);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -806,7 +806,7 @@
   left: 0;
   right: 0;
   z-index: 40;
-  background-color: rgba(16, 23, 42, 0.95);
+  background-color: rgba(12, 12, 13, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--color-border);

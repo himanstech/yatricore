@@ -231,7 +231,7 @@
   background: linear-gradient(
     to top,
     var(--color-bg-dark),
-    rgba(16, 23, 42, 0.3),
+    rgba(12, 12, 13, 0.3),
     transparent
   );
   pointer-events: none;
@@ -430,7 +430,7 @@
   background: linear-gradient(
     to top,
     var(--color-bg-dark),
-    rgba(16, 23, 42, 0.3),
+    rgba(12, 12, 13, 0.3),
     transparent
   );
   pointer-events: none;
@@ -667,7 +667,7 @@
   background: linear-gradient(
     to top,
     var(--color-bg-dark),
-    rgba(16, 23, 42, 0.3),
+    rgba(12, 12, 13, 0.3),
     transparent
   );
   pointer-events: none;
@@ -816,11 +816,11 @@
   color: var(--color-white);
   white-space: nowrap;
   border-bottom: 1px solid var(--color-border);
-  background-color: rgba(16, 23, 42, 0.6);
+  background-color: rgba(12, 12, 13, 0.6);
 }
 
 .blog-table__tr + .blog-table__tr .blog-table__td {
-  border-top: 1px solid rgba(38, 51, 82, 0.6);
+  border-top: 1px solid rgba(38, 38, 42, 0.6);
 }
 
 .blog-table__td {
@@ -996,7 +996,7 @@
   background: linear-gradient(
     to top,
     var(--color-bg-dark),
-    rgba(16, 23, 42, 0.3),
+    rgba(12, 12, 13, 0.3),
     transparent
   );
   pointer-events: none;

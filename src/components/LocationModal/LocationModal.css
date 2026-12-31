@@ -8,7 +8,7 @@
 .loc-modal-backdrop {
   position: absolute;
   inset: 0;
-  background-color: rgba(4, 6, 12, 0.72);
+  background-color: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -29,7 +29,7 @@
   width: 100%;
   max-width: 440px;
   max-height: 88vh;
-  background-color: rgba(12, 16, 28, 0.9);
+  background-color: rgba(18, 18, 20, 0.9);
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.14);

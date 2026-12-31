@@ -46,7 +46,7 @@
   font-size: 14.5px;
   font-weight: 700;
   color: var(--color-white);
-  background-color: rgba(22, 32, 56, 0.78);
+  background-color: rgba(20, 20, 22, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.12);

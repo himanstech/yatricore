@@ -1,10 +1,10 @@
 :root {
   --font-sans: var(--font-roboto), 'Roboto', system-ui, -apple-system, sans-serif;
   --font-editorial: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
-  --color-bg-deep: #0b1020;
-  --color-bg-dark: #10172a;
-  --color-bg-card: #162038;
-  --color-border: #263352;
+  --color-bg-deep: #070707;
+  --color-bg-dark: #0c0c0d;
+  --color-bg-card: #141416;
+  --color-border: #26262a;
   --color-blue: #2563eb;
   --color-blue-hover: #3b82f6;
   --color-pink: #ff3d9a;
@@ -21,13 +21,13 @@
   --color-purple-soft: #c084fc;
   --color-white: #ffffff;
   --color-pure-white: #ffffff;
-  --color-text: #f8fafc;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
+  --color-text: #fafafa;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
   --color-skeleton: rgba(255, 255, 255, 0.08);
   --color-skeleton-wave: rgba(255, 255, 255, 0.08);
   --radius-md: 8px;

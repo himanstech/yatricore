@@ -30,8 +30,8 @@
   opacity: 1;
   background: linear-gradient(
     to bottom,
-    rgba(16, 23, 42, 0.8),
-    rgba(16, 23, 42, 0.4),
+    rgba(12, 12, 13, 0.8),
+    rgba(12, 12, 13, 0.4),
     transparent
   );
 }
@@ -39,10 +39,10 @@
 .site-header--solid {
   transform: translateY(0);
   opacity: 1;
-  background-color: rgba(16, 23, 42, 0.9);
+  background-color: rgba(12, 12, 13, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(38, 51, 82, 0.6);
+  border-bottom: 1px solid rgba(38, 38, 42, 0.6);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
 }
 
@@ -301,10 +301,10 @@
   right: 0;
   display: flex;
   height: 64px;
-  background-color: rgba(16, 23, 42, 0.9);
+  background-color: rgba(12, 12, 13, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(38, 51, 82, 0.6);
+  border-top: 1px solid rgba(38, 38, 42, 0.6);
   box-shadow: 0 -10px 15px -3px rgba(0, 0, 0, 0.3);
   padding: 0 8px;
   align-items: center;

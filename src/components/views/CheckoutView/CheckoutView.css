@@ -125,7 +125,7 @@
   flex-shrink: 0;
   width: 100%;
   padding-top: 12px;
-  border-top: 1px solid rgba(38, 51, 82, 0.7);
+  border-top: 1px solid rgba(38, 38, 42, 0.7);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -351,7 +351,7 @@
   left: 0;
   right: 0;
   z-index: 40;
-  background-color: rgba(16, 23, 42, 0.95);
+  background-color: rgba(12, 12, 13, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--color-border);
