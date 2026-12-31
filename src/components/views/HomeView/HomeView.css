@@ -426,7 +426,7 @@
   position: relative;
   z-index: 10;
   height: 100%;
-  padding: 18px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -446,12 +446,21 @@
 
 .mood-card__title {
   font-family: var(--font-editorial);
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-white);
   letter-spacing: -0.01em;
   line-height: 1.15;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 380px) {
+  .mood-card__title {
+    font-size: 18px;
+  }
 }
 
 .mood-card__title::before {
@@ -490,12 +499,12 @@
 
 .mood-card__sub {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.015em;
   color: rgba(255, 255, 255, 0.88);
-  margin-top: 6px;
-  line-height: 1.4;
+  margin-top: 5px;
+  line-height: 1.35;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
 }
 

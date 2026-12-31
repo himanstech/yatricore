@@ -292,7 +292,7 @@
 
 .event-card__footer {
   margin-top: auto;
-  padding-top: 12px;
+  padding: 12px 6px 4px;
   border-top: 1px solid var(--color-border);
   display: flex;
   align-items: center;

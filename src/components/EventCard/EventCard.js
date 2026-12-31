@@ -110,22 +110,22 @@ export function EventCard({ ev }) {
         )}
 
         <div className="event-card__more">More details</div>
+      </div>
 
-        <div className="event-card__footer">
-          <div className="event-card__price-wrap">
-            <span className="event-card__price tabular-nums">
-              {inr(fromPrice)}
+      <div className="event-card__footer">
+        <div className="event-card__price-wrap">
+          <span className="event-card__price tabular-nums">
+            {inr(fromPrice)}
+          </span>
+          <span className="event-card__fees">+ taxes</span>
+        </div>
+        <div className="event-card__when">
+          <span className="event-card__date">{fmtDate(ev.startDate)}</span>
+          {getEventTime(ev) && (
+            <span className="event-card__time">
+              {fmtTimeAMPM(getEventTime(ev))}
             </span>
-            <span className="event-card__fees">+ taxes</span>
-          </div>
-          <div className="event-card__when">
-            <span className="event-card__date">{fmtDate(ev.startDate)}</span>
-            {getEventTime(ev) && (
-              <span className="event-card__time">
-                {fmtTimeAMPM(getEventTime(ev))}
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </article>
