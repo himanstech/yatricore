@@ -705,7 +705,12 @@ export function DetailView({ headerMode = 'top' }) {
 
         {similarEvents.length > 0 && (
           <section className="detail-similar">
-            <SectionHeading title={`Similar ${ev.category}`} />
+            <SectionHeading
+              eyebrow="Keep Exploring"
+              eyebrowTone="pink"
+              title={`Similar ${ev.category}`}
+              subtitle={`More curated ${(ev.category || 'experiences').toLowerCase()} you might love.`}
+            />
             <ScrollCarousel rowClassName="detail-similar__row no-scrollbar">
               {similarEvents.map((item) => (
                 <EventCard key={item.id} ev={item} />

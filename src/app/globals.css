@@ -502,6 +502,27 @@ ul {
   color: #9f1239;
 }
 
+[data-theme='light'] .cancel-policy-alert,
+[data-theme='light'] .booking-cancel-note {
+  background-color: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+[data-theme='light'] .cancel-policy-alert__icon,
+[data-theme='light'] .booking-cancel-note__icon {
+  color: #b45309;
+}
+
+[data-theme='light'] .cancel-policy-alert__text strong,
+[data-theme='light'] .booking-cancel-note__title {
+  color: #78350f;
+}
+
+[data-theme='light'] .booking-cancel-note__sub {
+  color: #92400e;
+}
+
 [data-theme='light'] .toast-item--success {
   background-color: #ecfdf5;
   border-color: #6ee7b7;
