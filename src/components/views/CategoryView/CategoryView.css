@@ -19,15 +19,15 @@
 
 @media (min-width: 640px) {
   .cat-banner {
-    height: 74vh;
-    max-height: 640px;
+    height: 62vh;
+    max-height: 520px;
   }
 }
 
 @media (min-width: 1024px) {
   .cat-banner {
-    height: 82vh;
-    max-height: 740px;
+    height: 66vh;
+    max-height: 560px;
   }
 }
 

@@ -56,20 +56,28 @@
 }
 
 @media (min-width: 640px) {
-  .sk-home-hero,
-  .sk-cat-banner,
-  .sk-detail-hero {
+  .sk-home-hero {
     height: 74vh;
     max-height: 640px;
+  }
+
+  .sk-cat-banner,
+  .sk-detail-hero {
+    height: 62vh;
+    max-height: 520px;
   }
 }
 
 @media (min-width: 1024px) {
-  .sk-home-hero,
-  .sk-cat-banner,
-  .sk-detail-hero {
+  .sk-home-hero {
     height: 82vh;
     max-height: 740px;
+  }
+
+  .sk-cat-banner,
+  .sk-detail-hero {
+    height: 66vh;
+    max-height: 560px;
   }
 }
 
