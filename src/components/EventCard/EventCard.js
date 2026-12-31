@@ -55,6 +55,32 @@ export function EventCard({ ev }) {
         </div>
         <div className="event-card__overlay">
           <h3 className="event-card__title">{ev.title}</h3>
+          {ev.hostName && (() => {
+            const avatarUrl = ev.hostInfo?.avatarUrl || '';
+            const initials = ev.hostName
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((p) => p[0].toUpperCase())
+              .join('');
+            return (
+              <span className="event-card__host-badge">
+                <span className="event-card__host-avatar" aria-hidden="true">
+                  {avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={avatarUrl}
+                      alt=""
+                      className="event-card__host-avatar-img"
+                    />
+                  ) : (
+                    initials || 'H'
+                  )}
+                </span>
+                <span className="event-card__host-name">{ev.hostName}</span>
+              </span>
+            );
+          })()}
           <div className="event-card__loc">
             <MapPin size={12} strokeWidth={2.2} className="event-card__pin" />
             <span>{getEventDepartureCity(ev)}</span>

@@ -232,6 +232,7 @@
 
 .footer-col__link {
   color: var(--color-pink);
+  font-weight: 600;
   transition: color 0.2s ease;
   text-align: left;
 }

@@ -11,12 +11,12 @@
 }
 
 .detail-page {
-  padding-bottom: 96px;
+  padding-bottom: 16px;
 }
 
-@media (min-width: 1024px) {
-  .detail-page {
-    padding-bottom: 16px;
+@media (max-width: 1023px) {
+  .detail-page + .site-footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
 
@@ -311,6 +311,223 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.detail-guests-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+}
+
+.detail-guests-bar__avatars {
+  display: flex;
+  align-items: center;
+}
+
+.detail-guests-bar__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  border: 2px solid var(--color-bg-card);
+  flex-shrink: 0;
+}
+
+.detail-guests-bar__avatar + .detail-guests-bar__avatar {
+  margin-left: -10px;
+}
+
+.detail-guests-bar__avatar--0 {
+  background-color: #ff3d9a;
+}
+
+.detail-guests-bar__avatar--1 {
+  background-color: #6366f1;
+}
+
+.detail-guests-bar__avatar--2 {
+  background-color: #10b981;
+}
+
+.detail-guests-bar__text {
+  font-size: 14.5px;
+  color: var(--color-slate-300);
+}
+
+.detail-guests-bar__text strong {
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+.detail-host-card {
+  background-color: var(--color-bg-card);
+  border-radius: 18px;
+  border: 1px solid var(--color-border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 480px) {
+  .detail-host-card {
+    padding: 20px;
+    gap: 16px;
+  }
+}
+
+.detail-host-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (min-width: 480px) {
+  .detail-host-card__top {
+    gap: 14px;
+  }
+}
+
+.detail-host-card__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-pink), #8b5cf6);
+  color: #ffffff;
+  font-family: var(--font-editorial);
+  font-size: 17px;
+  font-weight: 700;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+}
+
+@media (min-width: 480px) {
+  .detail-host-card__avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 19px;
+  }
+}
+
+.detail-host-card__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-host-card__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detail-host-card__name {
+  font-family: var(--font-editorial);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-white);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 480px) {
+  .detail-host-card__name {
+    font-size: 19px;
+  }
+}
+
+.detail-host-card__meta {
+  font-size: 13px;
+  color: var(--color-slate-400);
+  line-height: 1.4;
+}
+
+@media (min-width: 480px) {
+  .detail-host-card__meta {
+    font-size: 13.5px;
+  }
+}
+
+.detail-host-card__bio {
+  font-size: 13.5px;
+  color: var(--color-slate-300);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.detail-host-card__actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 360px) {
+  .detail-host-card__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 480px) {
+  .detail-host-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.detail-host-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-white);
+  background-color: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@media (min-width: 480px) {
+  .detail-host-btn {
+    width: auto;
+    height: 40px;
+    padding: 0 18px;
+    font-size: 13.5px;
+  }
+}
+
+.detail-host-btn:hover {
+  border-color: var(--color-pink);
+}
+
+.detail-host-btn--primary {
+  background-color: rgba(255, 61, 154, 0.14);
+  border-color: rgba(255, 61, 154, 0.4);
+  color: var(--color-pink);
+}
+
+.detail-host-btn--primary:hover {
+  background-color: rgba(255, 61, 154, 0.22);
+  border-color: var(--color-pink);
 }
 
 .detail-card__title {

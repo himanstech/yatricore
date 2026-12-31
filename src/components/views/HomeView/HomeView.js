@@ -116,8 +116,6 @@ export function HomeView() {
   const [activeFaqCat, setActiveFaqCat] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState(-1);
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [homeAllPage, setHomeAllPage] = useState(1);
-  const [homeAllPerPage, setHomeAllPerPage] = useState(8);
   const homeAllRef = useRef(null);
 
   useEffect(() => {
@@ -127,19 +125,6 @@ export function HomeView() {
       setOpenFaqIdx(-1);
     }
   }, [activeFaqCat, faqCategoriesList]);
-
-  useEffect(() => {
-    const updateAllPerPage = () => {
-      setHomeAllPerPage(window.innerWidth < 768 ? 6 : 8);
-    };
-    updateAllPerPage();
-    window.addEventListener('resize', updateAllPerPage);
-    return () => window.removeEventListener('resize', updateAllPerPage);
-  }, []);
-
-  useEffect(() => {
-    setHomeAllPage(1);
-  }, [homeAllFilter, location]);
 
   const activeFaqs = faqsSource[activeFaqCat] || [];
 
@@ -330,10 +315,17 @@ export function HomeView() {
     'Things to Do': thingsToDo.length,
   };
 
+  const tabImages = {
+    All: allLocEvents[0]?.image || events[0]?.image || '',
+    'Group Trips': groupTrips[0]?.image || '',
+    'Group Experiences': groupExp[0]?.image || '',
+    'Things to Do': thingsToDo[0]?.image || '',
+  };
+
   const tabs = [
     { key: 'All', label: 'All events' },
-    { key: 'Group Trips', label: 'Group Trips' },
-    { key: 'Group Experiences', label: 'Group experiences' },
+    { key: 'Group Trips', label: 'Trips' },
+    { key: 'Group Experiences', label: 'Experiences' },
     { key: 'Things to Do', label: 'Things to do' },
   ];
 
@@ -341,35 +333,6 @@ export function HomeView() {
     homeAllFilter === 'All'
       ? allLocEvents
       : allLocEvents.filter((e) => e.category === homeAllFilter);
-
-  const totalAllItems = gridItems.length;
-  const totalAllPages = Math.max(1, Math.ceil(totalAllItems / homeAllPerPage));
-  const safeAllPage = Math.min(Math.max(1, homeAllPage), totalAllPages);
-  const allStartIdx = (safeAllPage - 1) * homeAllPerPage;
-  const allEndIdx = Math.min(allStartIdx + homeAllPerPage, totalAllItems);
-  const allProgressPct = totalAllItems ? (allEndIdx / totalAllItems) * 100 : 0;
-  const paginatedAllItems = gridItems.slice(allStartIdx, allEndIdx);
-
-  const getPaginationItems = () => {
-    if (totalAllPages <= 5) {
-      return Array.from({ length: totalAllPages }, (_, i) => i + 1);
-    }
-    const items = [1];
-    if (safeAllPage > 3) items.push('ellipsis-start');
-    const start = Math.max(2, safeAllPage - 1);
-    const end = Math.min(totalAllPages - 1, safeAllPage + 1);
-    for (let p = start; p <= end; p++) items.push(p);
-    if (safeAllPage < totalAllPages - 2) items.push('ellipsis-end');
-    items.push(totalAllPages);
-    return items;
-  };
-
-  const handleHomeAllPageChange = (page) => {
-    const next = Math.min(Math.max(1, page), totalAllPages);
-    if (next === safeAllPage) return;
-    setHomeAllPage(next);
-    homeAllRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   const renderRow = (eyebrow, title, subtitle, items, catKey) => {
     if (!items.length) return null;
@@ -516,25 +479,25 @@ export function HomeView() {
         )}
 
         {renderRow(
+          'Weekend Getaways',
+          'Trips & Getaways',
+          'Planned weekend escapes and expeditions with verified trip captains.',
+          groupTrips,
+          'Group Trips'
+        )}
+        {renderRow(
           'Social & Mixers',
-          `Group Experiences in ${displayLocation}`,
+          `Experiences in ${displayLocation}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
           groupExp,
           'Group Experiences'
         )}
         {renderRow(
           'City Activities',
-          `Things to Do in ${displayLocation}`,
+          `Activities in ${displayLocation}`,
           'Handpicked activities, food walks, and adventures around the city.',
           thingsToDo,
           'Things to Do'
-        )}
-        {renderRow(
-          'Weekend Getaways',
-          'Group Trips',
-          'Planned weekend escapes and expeditions with verified trip captains.',
-          groupTrips,
-          'Group Trips'
         )}
 
         <section ref={homeAllRef} className="home-all">
@@ -547,127 +510,38 @@ export function HomeView() {
           <div className="home-all__tabs no-scrollbar">
             {tabs.map((t) => {
               const isActive = homeAllFilter === t.key;
+              const thumb = tabImages[t.key];
               return (
                 <button
                   key={t.key}
                   type="button"
-                  onClick={() => {
-                    setHomeAllFilter(t.key);
-                    setHomeAllPage(1);
-                  }}
+                  onClick={() => setHomeAllFilter(t.key)}
                   className={`home-all__tab ${isActive ? 'home-all__tab--active' : ''
                     }`}
                 >
-                  {t.label}{' '}
+                  {thumb && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={thumb}
+                      alt=""
+                      className="home-all__tab-img"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  )}
+                  <span className="home-all__tab-label">{t.label}</span>
                   <span className="home-all__tab-count">{tabCounts[t.key]}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="home-all__grid">
-            {paginatedAllItems.map((ev) => {
-              const fromPrice = getFromPrice(ev);
-              return (
-                <article
-                  key={ev.id}
-                  onClick={() => openDetail(ev.id)}
-                  className="home-square-card fade-in"
-                >
-                  <div className="home-square-card__media">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={ev.image}
-                      alt={ev.title}
-                      className="home-square-card__img"
-                      onError={(e) => {
-                        e.currentTarget.src = getPlaceholderImg(
-                          ev.title,
-                          '600x600'
-                        );
-                      }}
-                    />
-                  </div>
-                  <div className="home-square-card__meta">
-                    <h3 className="home-square-card__title">{ev.title}</h3>
-                    <div className="home-square-card__sub">
-                      {inr(fromPrice)} ·{' '}
-                      {Number(ev.seatsLeft) <= 0 ? (
-                        <span style={{ color: '#fb7185', fontWeight: 700 }}>Sold Out</span>
-                      ) : (
-                        `${ev.seatsLeft} seats left`
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {totalAllPages > 1 && (
-            <nav className="home-all__pagination" aria-label="Events pagination">
-              <div className="home-all__pagination-dock">
-                <button
-                  type="button"
-                  aria-label="Previous page"
-                  onClick={() => handleHomeAllPageChange(safeAllPage - 1)}
-                  disabled={safeAllPage <= 1}
-                  className="home-all__page-nav"
-                >
-                  <ChevronLeft size={16} strokeWidth={2.2} />
-                </button>
-                <span className="home-all__page-divider" aria-hidden="true" />
-                <div className="home-all__page-numbers">
-                  {getPaginationItems().map((item) =>
-                    typeof item === 'string' ? (
-                      <span
-                        key={item}
-                        className="home-all__page-ellipsis"
-                        aria-hidden="true"
-                      >
-                        …
-                      </span>
-                    ) : (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => handleHomeAllPageChange(item)}
-                        aria-label={`Page ${item}`}
-                        aria-current={item === safeAllPage ? 'page' : undefined}
-                        className={`home-all__page-num tabular-nums ${item === safeAllPage
-                          ? 'home-all__page-num--active'
-                          : ''
-                          }`}
-                      >
-                        {item}
-                      </button>
-                    )
-                  )}
-                </div>
-                <span className="home-all__page-divider" aria-hidden="true" />
-                <button
-                  type="button"
-                  aria-label="Next page"
-                  onClick={() => handleHomeAllPageChange(safeAllPage + 1)}
-                  disabled={safeAllPage >= totalAllPages}
-                  className="home-all__page-nav"
-                >
-                  <ChevronRight size={16} strokeWidth={2.2} />
-                </button>
-              </div>
-              <div className="home-all__pagination-meta">
-                <div className="home-all__progress-track" aria-hidden="true">
-                  <div
-                    className="home-all__progress-fill"
-                    style={{ width: `${allProgressPct}%` }}
-                  />
-                </div>
-                <span className="home-all__pagination-info tabular-nums">
-                  {allStartIdx + 1}–{allEndIdx} of {totalAllItems} events
-                </span>
-              </div>
-            </nav>
-          )}
+          <ScrollCarousel rowClassName="home-all__grid no-scrollbar">
+            {gridItems.map((ev) => (
+              <EventCard key={ev.id} ev={ev} />
+            ))}
+          </ScrollCarousel>
         </section>
 
         {/* Why YatraCore */}

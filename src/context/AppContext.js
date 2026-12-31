@@ -45,6 +45,7 @@ const VALID_VIEWS = new Set([
   'terms',
   'privacy',
   'refund',
+  'sitemap',
   'support',
   'bookings',
   'editProfile',
@@ -56,10 +57,27 @@ const VALID_VIEWS = new Set([
 
 function normalizeEvent(ev) {
   if (!ev) return ev;
+  const hostObj = ev.host && typeof ev.host === 'object' ? ev.host : null;
+  const hostName = hostObj?.name || ev.hostName || '';
+  const hostInfo =
+    hostObj || hostName
+      ? {
+          id: hostObj?.id || ev.hostId || '',
+          name: hostName,
+          role: hostObj?.role || 'Trip Host',
+          phone: hostObj?.phone || '',
+          email: hostObj?.email || '',
+          city: hostObj?.city || '',
+          bio: hostObj?.bio || '',
+          avatarUrl: hostObj?.avatarUrl || '',
+        }
+      : null;
   return {
     ...ev,
     id: ev.id || ev._id,
     slug: ev.slug || toSlug(ev.title || ev.id || ev._id),
+    hostName,
+    hostInfo,
     image: ev.image || ev.coverImage || '',
     coverImage: ev.coverImage || ev.image || '',
     seatsLeft:
@@ -1420,7 +1438,7 @@ export function AppProvider({
         return;
       }
     }
-    document.title = 'YatraCore — Discover Group Trips, Experiences & Things to Do';
+    document.title = 'YatraCore — Discover Trips, Experiences & Things to Do';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(

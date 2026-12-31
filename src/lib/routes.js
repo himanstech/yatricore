@@ -45,6 +45,7 @@ const STATIC_VIEW_PATHS = {
   privacy: '/privacy-policy',
   terms: '/terms-and-conditions',
   refund: '/refund-policy',
+  sitemap: '/sitemap',
 };
 
 const PATH_TO_VIEW = Object.fromEntries(

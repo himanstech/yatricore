@@ -34,6 +34,7 @@ import { PrivacyView } from '@/components/views/PrivacyView/PrivacyView';
 import { ProfileView } from '@/components/views/ProfileView/ProfileView';
 import { RefundView } from '@/components/views/RefundView/RefundView';
 import { SearchView } from '@/components/views/SearchView/SearchView';
+import { SitemapView } from '@/components/views/SitemapView/SitemapView';
 import { SupportView } from '@/components/views/SupportView/SupportView';
 import { TermsView } from '@/components/views/TermsView/TermsView';
 import { useApp } from '@/context/AppContext';
@@ -183,6 +184,13 @@ export function AppShell() {
         return (
           <div className="fade-in">
             <RefundView />
+          </div>
+        );
+      case 'sitemap':
+        return (
+          <div className="fade-in">
+            <SitemapView />
+            <Footer />
           </div>
         );
       case 'support':

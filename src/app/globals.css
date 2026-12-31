@@ -309,6 +309,7 @@ ul {
 }
 
 @media (min-width: 1024px) {
+  [data-theme='light'] .footer-col,
   [data-theme='light'] .footer-col--contact {
     border-left-color: #e2e8f0;
   }

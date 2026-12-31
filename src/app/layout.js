@@ -16,7 +16,7 @@ const roboto = Roboto({
 });
 
 export const metadata = {
-  title: 'YatraCore — Discover Group Trips, Experiences & Things to Do',
+  title: 'YatraCore — Discover Trips, Experiences & Things to Do',
   description:
     'Discover curated group trips, local social experiences, and weekend things to do across India. Transparent pricing with instant booking confirmation.',
   keywords: [
@@ -35,7 +35,7 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
-    title: 'YatraCore — Discover Group Trips, Experiences & Things to Do',
+    title: 'YatraCore — Discover Trips, Experiences & Things to Do',
     description:
       'Book curated group trips, mixers, workshops, and city walks across India.',
     url: 'https://yatracore.in/',

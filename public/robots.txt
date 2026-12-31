@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /profile
+Disallow: /profile/edit
+Disallow: /bookings
+Disallow: /account-settings
+Disallow: /change-password
+Disallow: /checkout/
+Disallow: /api/
+
+Sitemap: https://yatra.himanstech.com/sitemap.xml
+Host: https://yatra.himanstech.com

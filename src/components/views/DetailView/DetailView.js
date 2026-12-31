@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef } from 'react';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { Check, ChevronDown, Mail, MessageSquare, User, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
@@ -157,6 +157,7 @@ export function DetailView({ headerMode = 'top' }) {
     femaleCount,
     paxCount,
     user,
+    siteInfo,
     navigate,
     proceedToCheckout,
     scrollerRef,
@@ -426,6 +427,32 @@ export function DetailView({ headerMode = 'top' }) {
 
         <div className="detail-grid">
           <div ref={mainRef} className="detail-main no-scrollbar">
+            {(() => {
+              const capacity = Number(ev.capacity || 0);
+              const seatsLeftNum = Number(ev.seatsLeft ?? capacity);
+              const goingCount =
+                capacity > 0 ? Math.max(0, capacity - seatsLeftNum) : 0;
+              if (goingCount <= 0) return null;
+              const badgeCount = Math.min(3, goingCount);
+              return (
+                <div className="detail-guests-bar">
+                  <div className="detail-guests-bar__avatars" aria-hidden="true">
+                    {Array.from({ length: badgeCount }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`detail-guests-bar__avatar detail-guests-bar__avatar--${i}`}
+                      >
+                        <User size={14} strokeWidth={2.2} />
+                      </span>
+                    ))}
+                  </div>
+                  <span className="detail-guests-bar__text">
+                    <strong>+{goingCount}</strong> going
+                  </span>
+                </div>
+              );
+            })()}
+
             <section id="detail-sec-overview" className="detail-section">
               <div className="detail-heading-row">
                 <span className="detail-heading-bar" />
@@ -435,6 +462,95 @@ export function DetailView({ headerMode = 'top' }) {
                 <DescriptionContent content={ev.description} />
               </div>
             </section>
+
+            {ev.hostName && (() => {
+              const h = ev.hostInfo || { name: ev.hostName };
+              const hostDisplayName = h.name || ev.hostName;
+              const initials = hostDisplayName
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((p) => p[0].toUpperCase())
+                .join('');
+              const hostEventsCount = events.filter(
+                (item) =>
+                  (h.id && item.hostId === h.id) ||
+                  (item.hostName || '').toLowerCase() ===
+                    hostDisplayName.toLowerCase()
+              ).length;
+              const metaParts = [
+                h.role || 'Host',
+                h.city || '',
+                hostEventsCount > 0
+                  ? `${hostEventsCount} ${hostEventsCount === 1 ? 'event' : 'events'}`
+                  : '',
+              ].filter(Boolean);
+              const contactPhone = h.phone || siteInfo?.supportPhone || '';
+              const contactEmail = h.email || siteInfo?.supportEmail || '';
+              const mailHref = contactEmail
+                ? `mailto:${contactEmail}?subject=${encodeURIComponent(
+                    `Question about ${ev.title}`
+                  )}`
+                : '';
+              const waDigits = contactPhone.replace(/\D/g, '');
+              const waText = encodeURIComponent(
+                `Hi ${hostDisplayName}, I have a question about "${ev.title}".`
+              );
+              const chatHref = waDigits
+                ? `https://wa.me/${waDigits}?text=${waText}`
+                : '';
+
+              return (
+                <section className="detail-host-card" aria-label="Event host">
+                  <div className="detail-host-card__top">
+                    <div className="detail-host-card__avatar" aria-hidden="true">
+                      {h.avatarUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={h.avatarUrl}
+                          alt={hostDisplayName}
+                          className="detail-host-card__avatar-img"
+                        />
+                      ) : (
+                        initials || 'H'
+                      )}
+                    </div>
+                    <div className="detail-host-card__info">
+                      <div className="detail-host-card__name">
+                        {hostDisplayName}
+                      </div>
+                      <div className="detail-host-card__meta">
+                        {metaParts.join(' · ')}
+                      </div>
+                      {h.bio && (
+                        <p className="detail-host-card__bio">{h.bio}</p>
+                      )}
+                    </div>
+                  </div>
+                  {(mailHref || chatHref) && (
+                    <div className="detail-host-card__actions">
+                      {mailHref && (
+                        <a href={mailHref} className="detail-host-btn">
+                          <Mail size={15} strokeWidth={2.2} />
+                          <span>Email Host</span>
+                        </a>
+                      )}
+                      {chatHref && (
+                        <a
+                          href={chatHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="detail-host-btn detail-host-btn--primary"
+                        >
+                          <MessageSquare size={15} strokeWidth={2.2} />
+                          <span>Chat with Host</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
 
             {ev.dayList && ev.dayList.length > 0 && (
               <section id="detail-sec-itinerary" className="detail-section">
@@ -703,21 +819,29 @@ export function DetailView({ headerMode = 'top' }) {
           </aside>
         </div>
 
-        {similarEvents.length > 0 && (
-          <section className="detail-similar">
-            <SectionHeading
-              eyebrow="Keep Exploring"
-              eyebrowTone="pink"
-              title={`Similar ${ev.category}`}
-              subtitle={`More curated ${(ev.category || 'experiences').toLowerCase()} you might love.`}
-            />
-            <ScrollCarousel rowClassName="detail-similar__row no-scrollbar">
-              {similarEvents.map((item) => (
-                <EventCard key={item.id} ev={item} />
-              ))}
-            </ScrollCarousel>
-          </section>
-        )}
+        {similarEvents.length > 0 && (() => {
+          const similarLabel =
+            ev.category === 'Group Trips'
+              ? 'Trips & Getaways'
+              : ev.category === 'Group Experiences'
+                ? 'Experiences'
+                : ev.category || 'Experiences';
+          return (
+            <section className="detail-similar">
+              <SectionHeading
+                eyebrow="Keep Exploring"
+                eyebrowTone="pink"
+                title={`Similar ${similarLabel}`}
+                subtitle={`More curated ${similarLabel.toLowerCase()} you might love.`}
+              />
+              <ScrollCarousel rowClassName="detail-similar__row no-scrollbar">
+                {similarEvents.map((item) => (
+                  <EventCard key={item.id} ev={item} />
+                ))}
+              </ScrollCarousel>
+            </section>
+          );
+        })()}
       </div>
 
       <div className="detail-bottom-bar">

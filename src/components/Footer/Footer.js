@@ -86,7 +86,7 @@ export function Footer() {
                   onClick={() => openCategoryPage('Group Trips')}
                   className="footer-col__link"
                 >
-                  Group Trips
+                  Trips &amp; Getaways
                 </button>
               </li>
               <li>
@@ -95,7 +95,7 @@ export function Footer() {
                   onClick={() => openCategoryPage('Group Experiences')}
                   className="footer-col__link"
                 >
-                  Group Experiences
+                  Experiences
                 </button>
               </li>
               <li>
@@ -149,6 +149,12 @@ export function Footer() {
                   Contact Us
                 </button>
               </li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h3 className="footer-col__heading">Quick Links</h3>
+            <ul className="footer-col__list">
               <li>
                 <button
                   type="button"
@@ -174,6 +180,15 @@ export function Footer() {
                   className="footer-col__link"
                 >
                   Refund &amp; Cancellation Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('sitemap')}
+                  className="footer-col__link"
+                >
+                  Sitemap
                 </button>
               </li>
             </ul>

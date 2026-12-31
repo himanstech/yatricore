@@ -243,6 +243,11 @@ export function CategoryView() {
                   </div>
                   <div className="cat-card__body">
                     <div className="cat-card__meta">
+                      {ev.hostName && (
+                        <span className="cat-card__host-badge">
+                          Hosted by {ev.hostName}
+                        </span>
+                      )}
                       <div className="cat-card__sub">
                         {ev.subcategory} · {getEventDepartureCity(ev)}
                       </div>

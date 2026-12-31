@@ -59,13 +59,13 @@ function StatCounter({ target, suffix, duration = 1200, start }) {
 
 const PILLARS = [
   {
-    title: 'Group Trips',
+    title: 'Trips & Getaways',
     desc: 'Weekend mountain escapes, 4x4 winter expeditions, and heritage getaways designed for solo travelers and squads.',
     tone: 'emerald',
     Icon: TrendingUp,
   },
   {
-    title: 'Group Experiences',
+    title: 'Experiences',
     desc: 'Board game & chai nights, rooftop acoustic mixers, and local socials where strangers become weekend friends.',
     tone: 'pink',
     Icon: Users,
