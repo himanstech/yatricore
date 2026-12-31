@@ -1,18 +1,17 @@
-import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
+import { Bricolage_Grotesque, Roboto } from 'next/font/google';
 import './globals.css';
 
-const jakarta = Plus_Jakarta_Sans({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  variable: '--font-bricolage',
   display: 'swap',
 });
 
-const playfair = Playfair_Display({
+const roboto = Roboto({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-display',
+  weight: ['400', '500', '700'],
+  variable: '--font-roboto',
   display: 'swap',
 });
 
@@ -64,7 +63,7 @@ const themeInitScript = `
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${playfair.variable}`} data-theme="dark" suppressHydrationWarning>
+    <html lang="en" className={`${bricolage.variable} ${roboto.variable}`} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

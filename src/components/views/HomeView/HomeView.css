@@ -121,7 +121,7 @@
   font-weight: 800;
   color: var(--color-white);
   letter-spacing: -0.025em;
-  max-width: 672px;
+  max-width: 100%;
 }
 
 .home-hero__meta {

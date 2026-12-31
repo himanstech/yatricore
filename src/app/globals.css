@@ -1,6 +1,6 @@
 :root {
-  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-editorial: var(--font-display), 'Playfair Display', Georgia, serif;
+  --font-sans: var(--font-roboto), 'Roboto', system-ui, -apple-system, sans-serif;
+  --font-editorial: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
   --color-bg-deep: #0b1020;
   --color-bg-dark: #10172a;
   --color-bg-card: #162038;
@@ -826,7 +826,7 @@ ul {
 }
 
 /* ==========================================================================
-   Editorial Typography System (Playfair Display + Plus Jakarta Sans)
+   Typography System (Bricolage Grotesque + Roboto)
    ========================================================================== */
 
 html .home-hero__title,
@@ -883,36 +883,70 @@ html .search-empty__title,
 html .edit-profile-empty__title,
 html .cp-empty__title {
   font-family: var(--font-editorial);
-  font-weight: 600;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Pricing & numeric highlights in Bricolage Grotesque */
+html .event-card__price,
+html .cat-card__price,
+html .cat-banner__meta-price,
+html .detail-book-card__price,
+html .detail-bottom-bar__price,
+html .checkout-bar__price,
+html .checkout-summary__total,
+html .checkout-summary__val,
+html .checkout-summary__paid,
+html .booking-card__amount,
+html .cancel-booking-mini__amt,
+html .search-result-card__price,
+html .profile-stat__val,
+html .tabular-nums {
+  font-family: var(--font-editorial);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Subheadings, timeline items & sub-texts in Roboto */
+html .section-head__subtitle,
+html .event-card__step-label,
+html .event-card__step-meta,
+html .event-card__more,
+html .home-square-card__sub,
+html .mood-card__sub {
+  font-family: var(--font-sans);
 }
 
 /* Hero & Page Titles */
 html .home-hero__title {
-  font-size: clamp(24px, 5vw, 44px);
-  line-height: 1.14;
+  font-size: clamp(32px, 6vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 html .cat-banner__title,
 html .detail-hero__title,
 html .blog-single__title {
-  font-size: clamp(24px, 4.8vw, 42px);
-  line-height: 1.14;
+  font-size: clamp(30px, 5.6vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 html .blog-hero__title {
-  font-size: clamp(28px, 5.2vw, 48px);
-  line-height: 1.12;
+  font-size: clamp(32px, 5.8vw, 60px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 html .about-hero__title {
-  font-size: clamp(26px, 5.2vw, 52px);
-  line-height: 1.14;
+  font-size: clamp(32px, 6vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 /* Section & Block Headings */
 html .section-head__title {
-  font-size: clamp(24px, 3.6vw, 36px);
+  font-size: clamp(26px, 3.6vw, 40px);
   line-height: 1.2;
 }
 
@@ -931,6 +965,18 @@ html .section-head__subtitle {
   font-size: 15px;
   line-height: 1.6;
   max-width: 720px;
+  padding-bottom: 20px;
+}
+
+html .home-hero__meta,
+html .cat-banner__meta,
+html .detail-hero__sub {
+  font-weight: 700;
+}
+
+html .blog-hero__sub,
+html .about-hero__desc {
+  padding-bottom: 18px;
 }
 
 @media (min-width: 640px) {
@@ -944,6 +990,12 @@ html .section-head__subtitle {
 
   html .section-head__subtitle {
     font-size: 17.5px;
+    padding-bottom: 28px;
+  }
+
+  html .blog-hero__sub,
+  html .about-hero__desc {
+    padding-bottom: 24px;
   }
 }
 
@@ -953,7 +1005,7 @@ html .contact-heading,
 html .home-lg-heading,
 html .blog-related__title,
 html .home-newsletter__title {
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.25;
 }
 
@@ -964,14 +1016,14 @@ html .home-newsletter__title {
   html .home-lg-heading,
   html .blog-related__title,
   html .home-newsletter__title {
-    font-size: 23px;
+    font-size: 26px;
   }
 }
 
 html .home-custom-banner__title,
 html .blog-cta__title,
 html .about-cta__title {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.2;
 }
 
@@ -979,7 +1031,7 @@ html .about-cta__title {
   html .home-custom-banner__title,
   html .blog-cta__title,
   html .about-cta__title {
-    font-size: 28px;
+    font-size: 32px;
   }
 }
 

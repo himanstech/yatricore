@@ -114,7 +114,7 @@
   font-weight: 800;
   color: var(--color-white);
   line-height: 1.2;
-  max-width: 672px;
+  max-width: 100%;
 }
 
 .cat-banner__meta {
