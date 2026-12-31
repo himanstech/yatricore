@@ -692,13 +692,13 @@ export function DetailView({ headerMode = 'top' }) {
               >
                 {ctaLabel}
               </button>
-              <div className="detail-book-card__note">
-                {isSoldOut
-                  ? 'No seats left for this event'
-                  : user
-                    ? 'Opens Checkout'
+              {(isSoldOut || !user) && (
+                <div className="detail-book-card__note">
+                  {isSoldOut
+                    ? 'No seats left for this event'
                     : 'Sign in to continue to Checkout'}
-              </div>
+                </div>
+              )}
             </div>
           </aside>
         </div>
