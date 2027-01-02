@@ -321,7 +321,7 @@ export function AppProvider({
   const [femaleCount, setFemaleCount] = useState(0);
   const [detailTab, setDetailTab] = useState('overview');
   const [openItineraryIdx, setOpenItineraryIdx] = useState(0);
-  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState(-1);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [checkoutContact, setCheckoutContact] = useState({
     mobile: '',
@@ -1033,7 +1033,7 @@ export function AppProvider({
       setFemaleCount(0);
       setDetailTab('overview');
       setOpenItineraryIdx(0);
-      setOpenFaqIdx(0);
+      setOpenFaqIdx(-1);
       navigate('detail', { selectedEventId: key });
     },
     [navigate]

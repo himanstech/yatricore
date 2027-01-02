@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Mail, MessageSquare, User, X } from 'lucide-react';
+import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, MessageSquare, Navigation, Tag, User, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
@@ -9,7 +9,6 @@ import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { ShareButton } from '@/components/ShareButton/ShareButton';
 import { useApp } from '@/context/AppContext';
 import {
-  calcGst,
   fmtDate,
   fmtTimeAMPM,
   getCategoryLabel,
@@ -157,7 +156,6 @@ export function DetailView({ headerMode = 'top' }) {
     maleCount,
     femaleCount,
     paxCount,
-    user,
     siteInfo,
     navigate,
     proceedToCheckout,
@@ -378,8 +376,6 @@ export function DetailView({ headerMode = 'top' }) {
   const baseAmt = gender
     ? maleCount * ev.malePrice + femaleCount * ev.femalePrice
     : paxCount * ev.price;
-  const gstAmt = calcGst(baseAmt);
-  const totalAmt = baseAmt + gstAmt;
 
   const isSoldOut = Number(ev.seatsLeft) <= 0;
   const ctaLabel = isSoldOut
@@ -582,6 +578,96 @@ export function DetailView({ headerMode = 'top' }) {
                 <DescriptionContent content={ev.description} />
               </div>
             </section>
+
+            {(() => {
+              const isTrip = ev.category === 'Group Trips';
+              const depCity = getEventDepartureCity(ev);
+              const durationLabel = getEventDurationLabel(ev);
+              const timeStr = getEventTime(ev);
+              const dateRange = ev.startDate
+                ? ev.endDate && ev.endDate !== ev.startDate
+                  ? `${fmtDate(ev.startDate)} – ${fmtDate(ev.endDate)}`
+                  : fmtDate(ev.startDate)
+                : '';
+              const departureValue = [
+                isTrip && ev.startDate ? fmtDate(ev.startDate) : '',
+                timeStr ? fmtTimeAMPM(timeStr) : '',
+                isTrip && depCity ? `from ${depCity}` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
+
+              const rows = [];
+              if (dateRange) {
+                rows.push({
+                  key: 'dates',
+                  Icon: Calendar,
+                  label: isTrip ? 'Trip Dates' : 'Date',
+                  value: dateRange,
+                });
+              }
+              if (departureValue) {
+                rows.push({
+                  key: 'departure',
+                  Icon: Clock,
+                  label: isTrip ? 'Departure' : 'Timing',
+                  value: departureValue,
+                });
+              }
+              if (durationLabel) {
+                rows.push({
+                  key: 'duration',
+                  Icon: Navigation,
+                  label: 'Duration',
+                  value: durationLabel,
+                });
+              }
+              if (ev.venue) {
+                rows.push({
+                  key: 'venue',
+                  Icon: MapPin,
+                  label: isTrip ? 'Meeting Point' : 'Venue',
+                  value: ev.venue,
+                });
+              } else if (ev.city) {
+                rows.push({
+                  key: 'city',
+                  Icon: MapPin,
+                  label: isTrip ? 'Destination' : 'City',
+                  value: ev.city,
+                });
+              }
+              if (gender) {
+                rows.push({
+                  key: 'pricing',
+                  Icon: Tag,
+                  label: 'Pricing',
+                  value: `Female: ${inr(ev.femalePrice)} · Male: ${inr(ev.malePrice)} (+ taxes)`,
+                });
+              }
+              if (rows.length === 0) return null;
+
+              return (
+                <section className="detail-info-card" aria-label={isTrip ? 'Trip details' : 'Event details'}>
+                  <h3 className="detail-info-card__title">
+                    {isTrip ? 'Trip Details' : 'Event Details'}
+                  </h3>
+                  <div className="detail-info-card__grid">
+                    {rows.map(({ key, Icon, label, value }) => (
+                      <div key={key} className="detail-info-card__item">
+                        <span className="detail-info-card__icon" aria-hidden="true">
+                          <Icon size={16} strokeWidth={2.2} />
+                        </span>
+                        <div className="detail-info-card__text">
+                          <span className="detail-info-card__label">{label}</span>
+                          <span className="detail-info-card__value">{value}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
 
             {ev.hostName && (() => {
               const h = ev.hostInfo || { name: ev.hostName };
@@ -914,11 +1000,13 @@ export function DetailView({ headerMode = 'top' }) {
                   <div className="detail-book-card__label">
                     {gender ? 'Starts from' : 'Price per person'}
                   </div>
-                  <div className="detail-book-card__price">
-                    {inr(baseAmt > 0 ? totalAmt : fromPrice)}
+                  <div className="detail-book-card__price-row">
+                    <span className="detail-book-card__price">
+                      {inr(baseAmt > 0 ? baseAmt : fromPrice)}
+                    </span>
+                    <span className="detail-book-card__gst">+ taxes</span>
                   </div>
                 </div>
-                <span className="detail-book-card__gst">incl. 5% GST</span>
               </div>
               <button
                 type="button"
@@ -928,11 +1016,9 @@ export function DetailView({ headerMode = 'top' }) {
               >
                 {ctaLabel}
               </button>
-              {(isSoldOut || !user) && (
+              {isSoldOut && (
                 <div className="detail-book-card__note">
-                  {isSoldOut
-                    ? 'No seats left for this event'
-                    : 'Sign in to continue to Checkout'}
+                  No seats left for this event
                 </div>
               )}
             </div>
@@ -973,8 +1059,8 @@ export function DetailView({ headerMode = 'top' }) {
               {gender ? 'Starts from' : `Total for ${paxCount} pax`}
             </div>
             <div className="detail-bottom-bar__price">
-              {inr(baseAmt > 0 ? totalAmt : fromPrice)}{' '}
-              <span className="detail-bottom-bar__gst">incl. GST</span>
+              {inr(baseAmt > 0 ? baseAmt : fromPrice)}{' '}
+              <span className="detail-bottom-bar__gst">+ taxes</span>
             </div>
           </div>
           <button

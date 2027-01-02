@@ -404,6 +404,8 @@ ul {
 [data-theme='light'] .detail-hero__sub,
 [data-theme='light'] .detail-hero__pill,
 [data-theme='light'] .detail-hero__seats,
+[data-theme='light'] .detail-hero__nav,
+[data-theme='light'] .detail-hero__counter,
 [data-theme='light'] .about-hero__title,
 [data-theme='light'] .about-hero__desc,
 [data-theme='light'] .event-card__overlay,
