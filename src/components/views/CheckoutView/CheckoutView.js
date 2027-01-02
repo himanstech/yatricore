@@ -42,7 +42,6 @@ export function CheckoutView() {
     ticketQty,
     updateTicketQty,
     goBack,
-    navigate,
     openAuthModal,
     completeCheckoutBooking,
     calculateBookingPrice,
@@ -266,16 +265,6 @@ export function CheckoutView() {
                 className="checkout-razorpay-logo checkout-razorpay-logo--light"
               />
               <span>· UPI, Cards, Netbanking &amp; Wallets</span>
-            </div>
-            <div className="checkout-trust__sub">
-              100% refund 7+ days before event · 50% refund 3–6 days before.{' '}
-              <button
-                type="button"
-                className="checkout-trust__link"
-                onClick={() => navigate('refund')}
-              >
-                View Refund Policy
-              </button>
             </div>
           </div>
         </section>

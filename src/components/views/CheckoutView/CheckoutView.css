@@ -327,7 +327,7 @@
 
 .checkout-trust {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 12px 14px;
   border-radius: 14px;
@@ -338,7 +338,6 @@
 .checkout-trust__icon {
   color: var(--color-emerald-light);
   flex-shrink: 0;
-  margin-top: 2px;
 }
 
 .checkout-trust__body {
