@@ -401,7 +401,7 @@ export function AppShell() {
           {!hideBottomBar && (
             <nav
               id="mobile-bottom-bar"
-              className={`mobile-bottom-bar ${showBottomBar
+              className={`mobile-bottom-bar ${showBottomBar || view === 'search'
                   ? 'mobile-bottom-bar--visible'
                   : 'mobile-bottom-bar--hidden'
                 }`}
