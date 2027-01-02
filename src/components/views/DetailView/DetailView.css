@@ -48,6 +48,124 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.detail-hero__track {
+  position: absolute;
+  inset: 0;
+}
+
+.detail-hero__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.55s ease, transform 0.7s ease;
+  pointer-events: none;
+}
+
+.detail-hero__slide--active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.detail-hero__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background-color: rgba(12, 12, 13, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.detail-hero__nav:hover {
+  background-color: rgba(255, 61, 154, 0.85);
+  border-color: var(--color-pink);
+}
+
+.detail-hero__nav--prev {
+  left: 12px;
+}
+
+.detail-hero__nav--next {
+  right: 12px;
+}
+
+@media (min-width: 640px) {
+  .detail-hero__nav {
+    width: 42px;
+    height: 42px;
+  }
+  .detail-hero__nav--prev {
+    left: 20px;
+  }
+  .detail-hero__nav--next {
+    right: 20px;
+  }
+}
+
+.detail-hero__indicators {
+  position: absolute;
+  right: 16px;
+  bottom: 20px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .detail-hero__indicators {
+    right: 32px;
+    bottom: 32px;
+  }
+}
+
+.detail-hero__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-hero__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.42);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.detail-hero__dot--active {
+  width: 22px;
+  background-color: var(--color-pink);
+}
+
+.detail-hero__counter {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background-color: rgba(12, 12, 13, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-white);
 }
 
 .detail-hero__scrim {

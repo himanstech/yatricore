@@ -81,6 +81,11 @@ function normalizeEvent(ev) {
     hostInfo,
     image: ev.image || ev.coverImage || '',
     coverImage: ev.coverImage || ev.image || '',
+    galleryImages: Array.isArray(ev.galleryImages)
+      ? ev.galleryImages
+          .map((img) => (typeof img === 'string' ? img : img?.url || ''))
+          .filter(Boolean)
+      : [],
     seatsLeft:
       ev.seatsLeft !== undefined && ev.seatsLeft !== null
         ? Number(ev.seatsLeft)

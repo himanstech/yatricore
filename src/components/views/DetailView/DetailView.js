@@ -1,7 +1,7 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useRef } from 'react';
-import { Check, ChevronDown, Mail, MessageSquare, User, X } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Mail, MessageSquare, User, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
@@ -176,6 +176,61 @@ export function DetailView({ headerMode = 'top' }) {
   }, [fetchEventById, selectedEventId]);
 
   const ev = findEventByKey(events, selectedEventId);
+
+  const heroImages = useMemo(() => {
+    if (!ev) return [];
+    const urls = [];
+    const seen = new Set();
+    const push = (raw) => {
+      const url = typeof raw === 'string' ? raw.trim() : raw?.url?.trim?.() || '';
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      urls.push(url);
+    };
+    push(ev.image || ev.coverImage);
+    if (Array.isArray(ev.galleryImages)) {
+      ev.galleryImages.forEach(push);
+    }
+    return urls.length ? urls : [getPlaceholderImg(ev.title, '1600x1000')];
+  }, [ev]);
+
+  const [heroIdx, setHeroIdx] = useState(0);
+  const heroPausedRef = useRef(false);
+  const heroSwipeStartXRef = useRef(null);
+
+  useEffect(() => {
+    setHeroIdx(0);
+  }, [ev?.id]);
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      if (heroPausedRef.current) return;
+      setHeroIdx((prev) => (prev + 1) % heroImages.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [heroImages.length]);
+
+  const safeHeroIdx = heroImages.length ? heroIdx % heroImages.length : 0;
+  const shiftHero = (delta) => {
+    if (heroImages.length <= 1) return;
+    setHeroIdx((prev) => (prev + delta + heroImages.length) % heroImages.length);
+  };
+
+  const handleHeroPointerDown = (e) => {
+    if (heroImages.length <= 1 || e.target.closest('button, a')) return;
+    heroSwipeStartXRef.current = e.clientX;
+    heroPausedRef.current = true;
+  };
+
+  const handleHeroPointerUp = (e) => {
+    if (heroSwipeStartXRef.current === null) return;
+    const diff = e.clientX - heroSwipeStartXRef.current;
+    heroSwipeStartXRef.current = null;
+    heroPausedRef.current = false;
+    if (diff <= -45) shiftHero(1);
+    else if (diff >= 45) shiftHero(-1);
+  };
 
   const tabs = useMemo(() => {
     if (!ev) return [];
@@ -372,17 +427,81 @@ export function DetailView({ headerMode = 'top' }) {
 
   return (
     <div className="detail-page">
-      <div className="detail-hero">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={ev.image}
-          alt={ev.title}
-          className="detail-hero__img"
-          onError={(e) => {
-            e.currentTarget.src = getPlaceholderImg(ev.title, '1600x1000');
-          }}
-        />
+      <div
+        className="detail-hero"
+        onMouseEnter={() => {
+          heroPausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          heroPausedRef.current = false;
+          heroSwipeStartXRef.current = null;
+        }}
+        onPointerDown={handleHeroPointerDown}
+        onPointerUp={handleHeroPointerUp}
+        onPointerCancel={() => {
+          heroSwipeStartXRef.current = null;
+          heroPausedRef.current = false;
+        }}
+      >
+        <div className="detail-hero__track">
+          {heroImages.map((src, idx) => (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              key={`${src}-${idx}`}
+              src={src}
+              alt={`${ev.title}${idx > 0 ? ` — photo ${idx + 1}` : ''}`}
+              draggable={false}
+              className={`detail-hero__img detail-hero__slide ${
+                idx === safeHeroIdx ? 'detail-hero__slide--active' : ''
+              }`}
+              onError={(e) => {
+                e.currentTarget.src = getPlaceholderImg(ev.title, '1600x1000');
+              }}
+            />
+          ))}
+        </div>
         <div className="detail-hero__scrim" />
+
+        {heroImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous image"
+              className="detail-hero__nav detail-hero__nav--prev"
+              onClick={() => shiftHero(-1)}
+            >
+              <ChevronLeft size={20} strokeWidth={2.4} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next image"
+              className="detail-hero__nav detail-hero__nav--next"
+              onClick={() => shiftHero(1)}
+            >
+              <ChevronRight size={20} strokeWidth={2.4} />
+            </button>
+            <div className="detail-hero__indicators">
+              <div className="detail-hero__dots" role="tablist" aria-label="Event photos">
+                {heroImages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === safeHeroIdx}
+                    aria-label={`View image ${idx + 1} of ${heroImages.length}`}
+                    className={`detail-hero__dot ${
+                      idx === safeHeroIdx ? 'detail-hero__dot--active' : ''
+                    }`}
+                    onClick={() => setHeroIdx(idx)}
+                  />
+                ))}
+              </div>
+              <span className="detail-hero__counter tabular-nums">
+                {safeHeroIdx + 1} / {heroImages.length}
+              </span>
+            </div>
+          </>
+        )}
 
         <div className="detail-hero__content">
           <div className="detail-hero__meta">
