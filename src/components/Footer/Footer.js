@@ -40,8 +40,8 @@ export function Footer() {
               <CheckCircle2 size={16} />
             </div>
             <div className="trust-item__text">
-              <div className="trust-item__label">Certified</div>
-              <div className="trust-item__value">ISO 27001 Ready</div>
+              <div className="trust-item__label">Transparent</div>
+              <div className="trust-item__value">No Hidden Fees</div>
             </div>
           </div>
 
