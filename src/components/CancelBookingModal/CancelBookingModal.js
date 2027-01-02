@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { bookingsApi } from '@/lib/api';
 import { fmtDate, inr } from '@/lib/helpers';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 import { useModalHistory } from '@/lib/useModalHistory';
@@ -22,38 +23,62 @@ export function CancelBookingModal({ booking, onClose }) {
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [receipt, setReceipt] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [refundPreview, setRefundPreview] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   useBodyScrollLock(Boolean(booking));
   useModalHistory(Boolean(booking), onClose, 'cancelBooking');
 
   useEffect(() => {
-    if (booking) {
-      setReason('');
-      setNote('');
-      setReceipt(null);
-    }
+    if (!booking) return;
+    setReason('');
+    setNote('');
+    setReceipt(null);
+    setSubmitting(false);
+    setRefundPreview(null);
+    setPreviewLoading(true);
+    let active = true;
+    bookingsApi
+      .getRefundPreview(booking.id)
+      .then((res) => {
+        if (active && res?.data) setRefundPreview(res.data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setPreviewLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [booking]);
 
   if (!booking) return null;
 
   const matchedEvent = events.find(
-    (ev) => ev.title.toLowerCase() === (booking.eventTitle || '').toLowerCase()
+    (ev) => ev.id === booking.eventId || ev.title.toLowerCase() === (booking.eventTitle || '').toLowerCase()
   );
   const policyText =
+    refundPreview?.eventPolicy ||
     matchedEvent?.policy ||
-    'Eligible refunds are processed back to the original payment method within 5–7 business days.';
+    'Eligible refunds are processed back to the original payment method within 5–7 business days via Razorpay.';
 
   const requiresNote = reason === 'Other';
-  const canSubmit = Boolean(reason) && (!requiresNote || note.trim().length > 0);
+  const canSubmit = Boolean(reason) && (!requiresNote || note.trim().length > 0) && !submitting;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!canSubmit) return;
-    const req = requestBookingCancellation(booking.id, {
-      reason,
-      note: note.trim(),
-    });
-    if (req) setReceipt(req);
+    setSubmitting(true);
+    try {
+      const req = await requestBookingCancellation(booking.id, {
+        reason,
+        note: note.trim(),
+      });
+      if (req) setReceipt(req);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -187,6 +212,49 @@ export function CancelBookingModal({ booking, onClose }) {
                 </div>
               </div>
 
+              {(previewLoading || refundPreview) && (
+                <div
+                  className={`cancel-refund-est ${
+                    refundPreview?.percentage === 100
+                      ? 'cancel-refund-est--full'
+                      : refundPreview?.percentage > 0
+                        ? 'cancel-refund-est--partial'
+                        : 'cancel-refund-est--none'
+                  }`}
+                >
+                  {previewLoading ? (
+                    <div className="cancel-refund-est__loading">
+                      Calculating refund eligibility...
+                    </div>
+                  ) : (
+                    <>
+                      <div className="cancel-refund-est__top">
+                        <span>Estimated Refund ({refundPreview.percentage}%)</span>
+                        <strong className="tabular-nums">
+                          {inr(refundPreview.refundAmount)}
+                        </strong>
+                      </div>
+                      <div className="cancel-refund-est__meta">
+                        {refundPreview.policyTier}
+                        {refundPreview.daysUntilEvent !== null
+                          ? ` · ${Math.max(0, refundPreview.daysUntilEvent)} day${refundPreview.daysUntilEvent === 1 ? '' : 's'} remaining`
+                          : ''}
+                      </div>
+                      {refundPreview.cancellationFee > 0 && (
+                        <div className="cancel-refund-est__meta">
+                          Cancellation fee: {inr(refundPreview.cancellationFee)}
+                        </div>
+                      )}
+                      <div className="cancel-refund-est__sub">
+                        {refundPreview.eligible
+                          ? `Returned to your original ${refundPreview.method || 'Razorpay'} payment method within ${refundPreview.timelineText || '5–7 business days'} once approved.`
+                          : 'This booking falls in the non-refundable window. Final decision rests with admin review.'}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
               <div className="cancel-policy-alert">
                 <AlertTriangle
                   size={16}
@@ -277,7 +345,7 @@ export function CancelBookingModal({ booking, onClose }) {
                 disabled={!canSubmit}
                 className="cancel-modal-submit"
               >
-                Submit Request
+                {submitting ? 'Submitting...' : 'Submit Request'}
               </button>
             </div>
           </form>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ShieldCheck } from 'lucide-react';
 import { AppSkeleton, InlineLoader } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
@@ -27,6 +27,7 @@ export function CheckoutView() {
     summaryOpen,
     setSummaryOpen,
     goBack,
+    navigate,
     openAuthModal,
     completeCheckoutBooking,
     calculateBookingPrice,
@@ -34,6 +35,7 @@ export function CheckoutView() {
 
   const [pricing, setPricing] = useState(null);
   const [pricingLoading, setPricingLoading] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -252,6 +254,25 @@ export function CheckoutView() {
             {[profileMobile, profileEmail].filter(Boolean).join(' • ')}
           </div>
         </section>
+
+        <section className="checkout-trust">
+          <ShieldCheck size={18} strokeWidth={2.2} className="checkout-trust__icon" />
+          <div className="checkout-trust__body">
+            <div className="checkout-trust__title">
+              Secured by Razorpay · UPI, Cards, Netbanking &amp; Wallets
+            </div>
+            <div className="checkout-trust__sub">
+              100% refund 7+ days before event · 50% refund 3–6 days before.{' '}
+              <button
+                type="button"
+                className="checkout-trust__link"
+                onClick={() => navigate('refund')}
+              >
+                View Refund Policy
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
 
       <div className="checkout-bar">
@@ -270,18 +291,24 @@ export function CheckoutView() {
           </div>
           <button
             type="button"
-            disabled={pricingLoading || !breakdown || Number(ev.seatsLeft) <= 0}
-            onClick={() =>
-              completeCheckoutBooking(ev.id, qty, breakdown.amountPaid)
-            }
+            disabled={paying || pricingLoading || !breakdown || Number(ev.seatsLeft) <= 0}
+            onClick={async () => {
+              if (paying) return;
+              setPaying(true);
+              try {
+                await completeCheckoutBooking(ev.id, qty, breakdown.amountPaid);
+              } finally {
+                setPaying(false);
+              }
+            }}
             className="checkout-bar__cta"
           >
             {Number(ev.seatsLeft) <= 0 ? (
               'Sold Out'
-            ) : pricingLoading ? (
+            ) : pricingLoading || paying ? (
               <InlineLoader size={18} />
             ) : (
-              'Book Now'
+              'Pay with Razorpay'
             )}
           </button>
         </div>

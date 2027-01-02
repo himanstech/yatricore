@@ -19,10 +19,12 @@ import {
   leadsApi,
   newsletterApi,
   notificationsApi,
+  paymentsApi,
   setUserToken,
   supportApi,
   testimonialsApi,
 } from '@/lib/api';
+import { loadRazorpayScript, openRazorpayCheckout } from '@/lib/razorpay';
 import { getUserSocket, syncUserSocketAuth } from '@/lib/socket';
 import { getEventGstState, isGenderPricing } from '@/lib/helpers';
 import {
@@ -136,11 +138,15 @@ function normalizeUser(u) {
 function normalizeBooking(b) {
   if (!b) return b;
   const status =
-    b.eventCancelled || b.status === 'Refunded' || b.status === 'Cancelled'
+    b.status === 'Refunded'
+      ? 'Refunded'
+      : b.eventCancelled || b.status === 'Cancelled'
       ? 'Cancelled'
       : b.cancelRequest && b.cancelRequest.status === 'Pending Review'
       ? 'Cancellation Requested'
-      : 'Confirmed';
+      : b.status === 'Paid'
+      ? 'Confirmed'
+      : b.status || 'Confirmed';
   const eventDate = b.eventDate || b.event?.startDate || b.startDate || '';
   return {
     ...b,
@@ -152,6 +158,10 @@ function normalizeBooking(b) {
     date: eventDate || b.date || '',
     pax: Number(b.pax || b.qty || 1),
     totalAmt: Number(b.totalAmt ?? b.totalAmount ?? 0),
+    paymentId: b.paymentId || '',
+    razorpayOrderId: b.razorpayOrderId || '',
+    razorpayPaymentStatus: b.razorpayPaymentStatus || '',
+    refundDetails: b.refundDetails || null,
     contact: b.contact || {
       mobile: b.phone || '',
       email: b.email || '',
@@ -1139,33 +1149,95 @@ export function AppProvider({
   );
 
   const completeCheckoutBooking = useCallback(
-    async (eventId, qty, totalAmt) => {
+    async (eventId, qty) => {
       const ev = findEventByKey(events, eventId);
-      if (!ev) return;
+      if (!ev) return { ok: false };
+      const customerName = user?.name || 'Guest';
+      const customerEmail = user?.email || checkoutContact.email || '';
+      const customerPhone = user?.phone || checkoutContact.mobile || '';
+      const customerState = getEventGstState(ev, cityToState);
+      const male = isGenderPricing(ev.category) ? maleCount : 0;
+      const female = isGenderPricing(ev.category) ? femaleCount : 0;
+
       try {
-        const res = await bookingsApi.create({
+        const orderRes = await paymentsApi.createOrder({
           eventId: ev.id,
           pax: qty,
-          maleCount: isGenderPricing(ev.category) ? maleCount : 0,
-          femaleCount: isGenderPricing(ev.category) ? femaleCount : 0,
-          customer: user?.name || 'Guest',
-          email: user?.email || checkoutContact.email,
-          phone: user?.phone || checkoutContact.mobile,
-          state: getEventGstState(ev, cityToState),
-          method: 'Razorpay / UPI',
-          paymentId: `pay_${Date.now()}`,
+          maleCount: male,
+          femaleCount: female,
+          customer: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+          state: customerState,
         });
-        const created = normalizeBooking(res?.data);
-        if (created) setMyBookings((prev) => [created, ...prev]);
+        const order = orderRes?.data;
+        const razorpayKeyId = order?.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
+        if (!order?.orderId || !razorpayKeyId) {
+          throw new Error('Could not initialize Razorpay order.');
+        }
+
+        const sdkReady = await loadRazorpayScript();
+        if (!sdkReady) {
+          throw new Error('Unable to load Razorpay Checkout. Check your internet connection.');
+        }
+
+        const rzpResponse = await openRazorpayCheckout({
+          key: razorpayKeyId,
+          amount: order.amount,
+          currency: order.currency || 'INR',
+          name: 'YatraCore',
+          description: `${ev.title} (${qty} ${qty === 1 ? 'ticket' : 'tickets'})`,
+          order_id: order.orderId,
+          prefill: {
+            name: customerName,
+            email: customerEmail,
+            contact: customerPhone,
+          },
+          notes: {
+            eventId: ev.id,
+            pax: String(qty),
+          },
+          theme: {
+            color: '#FF3D9A',
+          },
+        });
+
+        const verifyRes = await paymentsApi.verifyPayment({
+          razorpay_order_id: rzpResponse.razorpay_order_id,
+          razorpay_payment_id: rzpResponse.razorpay_payment_id,
+          razorpay_signature: rzpResponse.razorpay_signature,
+          eventId: ev.id,
+          pax: qty,
+          maleCount: male,
+          femaleCount: female,
+          customer: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+          state: customerState,
+        });
+
+        const created = normalizeBooking(verifyRes?.data);
+        if (created) {
+          setMyBookings((prev) => {
+            const exists = prev.some((b) => b.id === created.id);
+            return exists ? prev.map((b) => (b.id === created.id ? created : b)) : [created, ...prev];
+          });
+        }
         fetchPublicCatalog(location);
         showToast(
-          'Booking Confirmed!',
-          res?.message || `${ev.title} (${String(qty).padStart(2, '0')} tickets) confirmed.`,
+          'Payment Successful!',
+          verifyRes?.message || `${ev.title} (${String(qty).padStart(2, '0')} tickets) confirmed.`,
           'success'
         );
         navigate('bookings');
+        return { ok: true, booking: created };
       } catch (err) {
-        showToast('Booking Failed', err.message || 'Could not complete booking.', 'error');
+        if (err?.code === 'PAYMENT_CANCELLED') {
+          showToast('Payment Cancelled', 'Your booking was not completed. No amount was charged.', 'info');
+        } else {
+          showToast('Payment Failed', err.message || 'Could not complete Razorpay payment.', 'error');
+        }
+        return { ok: false, error: err.message };
       }
     },
     [checkoutContact, cityToState, events, femaleCount, fetchPublicCatalog, location, maleCount, navigate, showToast, user]

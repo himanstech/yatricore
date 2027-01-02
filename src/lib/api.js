@@ -128,6 +128,8 @@ export const bookingsApi = {
     apiRequest('/api/bookings/calculate-price', { method: 'POST', body: payload, token: null }),
   create: (payload) => apiRequest('/api/bookings', { method: 'POST', body: payload }),
   my: (tab) => apiRequest(`/api/bookings/my${buildQuery(tab ? { tab } : {})}`),
+  getRefundPreview: (bookingId) =>
+    apiRequest(`/api/bookings/${encodeURIComponent(bookingId)}/refund-preview`),
   requestCancellation: ({ bookingId, reason, note }) =>
     apiRequest('/api/bookings/cancel-request', {
       method: 'POST',
@@ -137,6 +139,15 @@ export const bookingsApi = {
     apiRequest(`/api/bookings/${encodeURIComponent(bookingId)}/cancel-request`, {
       method: 'DELETE',
     }),
+};
+
+export const paymentsApi = {
+  getConfig: () => apiRequest('/api/payments/config', { token: null }),
+  getRefundPolicy: () => apiRequest('/api/payments/refund-policy', { token: null }),
+  createOrder: (payload) =>
+    apiRequest('/api/payments/create-order', { method: 'POST', body: payload }),
+  verifyPayment: (payload) =>
+    apiRequest('/api/payments/verify', { method: 'POST', body: payload }),
 };
 
 export const blogsApi = {

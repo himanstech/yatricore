@@ -103,16 +103,23 @@ export function BookingsView() {
             {list.map((b) => {
               const isUpcoming = bookingTab === 'upcoming';
               const isCancelPending = b.status === 'Cancellation Requested';
-              const isCancelled = b.status === 'Cancelled';
+              const isRefunded = b.status === 'Refunded';
+              const isCancelled = b.status === 'Cancelled' || isRefunded;
               const statusClass = !isUpcoming
                 ? 'booking-card__status--past'
-                : isCancelled
-                  ? 'booking-card__status--cancelled'
-                  : isCancelPending
-                    ? 'booking-card__status--pending'
-                    : 'booking-card__status--upcoming';
+                : isRefunded
+                  ? 'booking-card__status--refunded'
+                  : isCancelled
+                    ? 'booking-card__status--cancelled'
+                    : isCancelPending
+                      ? 'booking-card__status--pending'
+                      : 'booking-card__status--upcoming';
               const statusLabel = !isUpcoming
-                ? 'Completed'
+                ? isRefunded
+                  ? 'Refunded'
+                  : isCancelled
+                    ? 'Cancelled'
+                    : 'Completed'
                 : isCancelPending
                   ? 'Cancel Requested'
                   : b.status || 'Confirmed';
@@ -130,6 +137,30 @@ export function BookingsView() {
                     {b.city} · {fmtDate(b.resolvedEventDate)} · {String(b.pax).padStart(2, '0')}{' '}
                     {b.pax === 1 ? 'ticket' : 'tickets'}
                   </div>
+                  {b.paymentId && (
+                    <div className="booking-card__payment-ref tabular-nums">
+                      Payment ID: {b.paymentId}
+                      {b.method ? ` · ${b.method}` : ''}
+                    </div>
+                  )}
+
+                  {isRefunded && b.refundDetails && (
+                    <div className="booking-refund-note">
+                      <div className="booking-refund-note__title">
+                        Refunded {inr(b.refundDetails.amount ?? b.totalAmt)}
+                        {b.refundDetails.percentage !== undefined
+                          ? ` (${b.refundDetails.percentage}%)`
+                          : ''}
+                      </div>
+                      <div className="booking-refund-note__sub tabular-nums">
+                        {b.refundDetails.refundId && b.refundDetails.refundId !== 'NO_REFUND'
+                          ? `Refund ID: ${b.refundDetails.refundId}`
+                          : 'Refund initiated'}
+                        {b.refundDetails.policyTier ? ` · ${b.refundDetails.policyTier}` : ''}
+                        {b.refundDetails.status ? ` · Status: ${b.refundDetails.status}` : ''}
+                      </div>
+                    </div>
+                  )}
 
                   {isUpcoming && isCancelPending && b.cancelRequest && (
                     <div className="booking-cancel-note">

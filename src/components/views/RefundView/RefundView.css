@@ -38,3 +38,114 @@
   font-weight: 800;
   color: var(--color-white);
 }
+
+.refund-item--emerald {
+  border-left-color: var(--color-emerald-light);
+}
+
+.refund-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background-color: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.refund-hero__icon {
+  color: var(--color-emerald-light);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.refund-hero__title {
+  font-weight: 800;
+  color: var(--color-white);
+  margin-bottom: 4px;
+}
+
+.refund-hero__sub {
+  font-size: 13.5px;
+  color: var(--color-slate-300);
+}
+
+.refund-tiers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.refund-tier {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.refund-tier--full {
+  border-left: 3px solid var(--color-emerald-light);
+}
+
+.refund-tier--partial {
+  border-left: 3px solid var(--color-amber);
+}
+
+.refund-tier--none {
+  border-left: 3px solid var(--color-rose);
+}
+
+.refund-tier__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.refund-tier__label {
+  font-weight: 800;
+  color: var(--color-white);
+}
+
+.refund-tier__pct {
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 800;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-white);
+}
+
+.refund-tier--full .refund-tier__pct {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: var(--color-emerald-soft);
+}
+
+.refund-tier--partial .refund-tier__pct {
+  background-color: rgba(251, 191, 36, 0.16);
+  color: var(--color-amber);
+}
+
+.refund-tier--none .refund-tier__pct {
+  background-color: rgba(244, 63, 94, 0.16);
+  color: var(--color-rose-soft);
+}
+
+.refund-tier__desc {
+  font-size: 13.5px;
+  color: var(--color-slate-300);
+}
+
+.refund-notes-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: disc;
+  font-size: 13.5px;
+}

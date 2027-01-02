@@ -178,6 +178,69 @@
   color: var(--color-slate-400);
 }
 
+.cancel-refund-est {
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.cancel-refund-est--full {
+  background-color: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.cancel-refund-est--partial {
+  background-color: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.cancel-refund-est--none {
+  background-color: rgba(244, 63, 94, 0.08);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.cancel-refund-est__loading {
+  color: var(--color-slate-400);
+}
+
+.cancel-refund-est__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 800;
+  color: var(--color-white);
+  font-size: 13.5px;
+}
+
+.cancel-refund-est--full .cancel-refund-est__top strong {
+  color: var(--color-emerald-soft);
+}
+
+.cancel-refund-est--partial .cancel-refund-est__top strong {
+  color: var(--color-amber);
+}
+
+.cancel-refund-est--none .cancel-refund-est__top strong {
+  color: var(--color-rose-soft);
+}
+
+.cancel-refund-est__meta {
+  color: var(--color-slate-300);
+  font-weight: 600;
+}
+
+.cancel-refund-est__sub {
+  color: var(--color-slate-400);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
 .cancel-policy-alert {
   display: flex;
   align-items: flex-start;
