@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronDown, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { AppSkeleton, InlineLoader } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
@@ -17,6 +17,25 @@ import {
 import { findEventByKey } from '@/lib/routes';
 import './CheckoutView.css';
 
+function RazorpayMark({ size = 16, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M22.436 0l-11.91 7.773-1.174 4.276 6.625-4.297L11.65 24h4.391l6.395-24zM14.26 10.098L3.389 17.166 1.564 24h9.008l3.688-13.902Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export function CheckoutView() {
   const {
     events,
@@ -24,8 +43,6 @@ export function CheckoutView() {
     user,
     ticketQty,
     updateTicketQty,
-    summaryOpen,
-    setSummaryOpen,
     goBack,
     navigate,
     openAuthModal,
@@ -78,8 +95,10 @@ export function CheckoutView() {
   const breakdown = pricing
     ? {
         ticketPrice: Number(pricing.ticketPrice ?? pricing.baseAmount ?? 0),
-        spotlyteFee: Number(pricing.spotlyteFee ?? pricing.platformFee ?? 0),
-        gstOnFee: Number(pricing.gstOnFee ?? 0),
+        gstAmount: Number(
+          pricing.gstAmount ??
+            Number((Number(pricing.ticketPrice ?? pricing.baseAmount ?? 0) * 0.05).toFixed(2))
+        ),
         roundOff: Number(pricing.roundOff ?? 0),
         amountPaid: Number(pricing.amountPaid ?? pricing.totalAmount ?? 0),
       }
@@ -184,35 +203,22 @@ export function CheckoutView() {
         </section>
 
         <section className="checkout-summary">
-          <button
-            type="button"
-            onClick={() => setSummaryOpen(!summaryOpen)}
-            className="checkout-summary__trigger"
-          >
+          <div className="checkout-summary__header">
             <div>
               <div className="checkout-summary__eyebrow">Payment Summary</div>
               <div className="checkout-summary__title">Grand total</div>
             </div>
-            <div className="checkout-summary__right">
-              <span className="checkout-summary__total tabular-nums">
-                {pricingLoading || !breakdown ? (
-                  <AppSkeleton variant="text" width={72} height={22} />
-                ) : (
-                  inr(breakdown.amountPaid)
-                )}
-              </span>
-              <ChevronDown
-                size={16}
-                strokeWidth={2.5}
-                className={`checkout-summary__chevron ${
-                  summaryOpen ? 'checkout-summary__chevron--open' : ''
-                }`}
-              />
-            </div>
-          </button>
+            <span className="checkout-summary__total tabular-nums">
+              {pricingLoading || !breakdown ? (
+                <AppSkeleton variant="text" width={72} height={22} />
+              ) : (
+                inr(breakdown.amountPaid)
+              )}
+            </span>
+          </div>
 
-          {summaryOpen && breakdown && (
-            <div className="checkout-summary__body fade-in">
+          {breakdown && (
+            <div className="checkout-summary__body">
               <div className="checkout-summary__row">
                 <span>Ticket price</span>
                 <span className="checkout-summary__val tabular-nums">
@@ -220,24 +226,20 @@ export function CheckoutView() {
                 </span>
               </div>
               <div className="checkout-summary__row">
-                <span>Spotlyte fee (5%)</span>
+                <span>GST (5%)</span>
                 <span className="checkout-summary__val tabular-nums">
-                  {inrExact(breakdown.spotlyteFee)}
+                  {inrExact(breakdown.gstAmount)}
                 </span>
               </div>
-              <div className="checkout-summary__row">
-                <span>GST on fee (18%)</span>
-                <span className="checkout-summary__val tabular-nums">
-                  {inrExact(breakdown.gstOnFee)}
-                </span>
-              </div>
-              <div className="checkout-summary__row">
-                <span>Round off</span>
-                <span className="checkout-summary__val tabular-nums">
-                  {breakdown.roundOff >= 0 ? '+' : ''}
-                  {inrExact(breakdown.roundOff)}
-                </span>
-              </div>
+              {breakdown.roundOff !== 0 && (
+                <div className="checkout-summary__row">
+                  <span>Round off</span>
+                  <span className="checkout-summary__val tabular-nums">
+                    {breakdown.roundOff >= 0 ? '+' : ''}
+                    {inrExact(breakdown.roundOff)}
+                  </span>
+                </div>
+              )}
               <div className="checkout-summary__total-row">
                 <span>Amount paid</span>
                 <span className="checkout-summary__paid tabular-nums">
@@ -248,18 +250,24 @@ export function CheckoutView() {
           )}
         </section>
 
-        <section className="checkout-contact">
-          <div className="checkout-contact__title">Send Booking Details to</div>
-          <div className="checkout-contact__line">
-            {[profileMobile, profileEmail].filter(Boolean).join(' • ')}
-          </div>
-        </section>
-
         <section className="checkout-trust">
           <ShieldCheck size={18} strokeWidth={2.2} className="checkout-trust__icon" />
           <div className="checkout-trust__body">
             <div className="checkout-trust__title">
-              Secured by Razorpay · UPI, Cards, Netbanking &amp; Wallets
+              <span>Secured by</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/razorpay-logo-white.svg"
+                alt="Razorpay"
+                className="checkout-razorpay-logo checkout-razorpay-logo--dark"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/razorpay-logo.svg"
+                alt="Razorpay"
+                className="checkout-razorpay-logo checkout-razorpay-logo--light"
+              />
+              <span>· UPI, Cards, Netbanking &amp; Wallets</span>
             </div>
             <div className="checkout-trust__sub">
               100% refund 7+ days before event · 50% refund 3–6 days before.{' '}
@@ -271,6 +279,13 @@ export function CheckoutView() {
                 View Refund Policy
               </button>
             </div>
+          </div>
+        </section>
+
+        <section className="checkout-contact">
+          <div className="checkout-contact__title">Send Booking Details to</div>
+          <div className="checkout-contact__line">
+            {[profileMobile, profileEmail].filter(Boolean).join(' • ')}
           </div>
         </section>
       </div>
@@ -308,7 +323,10 @@ export function CheckoutView() {
             ) : pricingLoading || paying ? (
               <InlineLoader size={18} />
             ) : (
-              'Pay with Razorpay'
+              <>
+                <RazorpayMark size={15} />
+                <span>Pay with Razorpay</span>
+              </>
             )}
           </button>
         </div>

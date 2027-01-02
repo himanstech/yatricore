@@ -6,9 +6,9 @@ const API_BASE =
 
 const STATIC_ROUTES = [
   { path: '/', priority: 1.0, changeFrequency: 'daily' },
-  { path: '/group-trips', priority: 0.9, changeFrequency: 'daily' },
-  { path: '/group-experiences', priority: 0.9, changeFrequency: 'daily' },
-  { path: '/things-to-do', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/trips', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/experiences', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/activities', priority: 0.9, changeFrequency: 'daily' },
   { path: '/custom-trip', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/blogs', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/about', priority: 0.7, changeFrequency: 'monthly' },

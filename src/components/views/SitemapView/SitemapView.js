@@ -2,6 +2,7 @@
 
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
+import { getCategoryLabel } from '@/lib/helpers';
 import './SitemapView.css';
 
 export function SitemapView() {
@@ -50,7 +51,7 @@ export function SitemapView() {
                     onClick={() => openCategoryPage(cat)}
                     className="sitemap-card__link"
                   >
-                    {cat}
+                    {getCategoryLabel(cat)}
                   </button>
                 </li>
               ))}

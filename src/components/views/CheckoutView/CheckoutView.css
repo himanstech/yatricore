@@ -219,7 +219,7 @@
   overflow: hidden;
 }
 
-.checkout-summary__trigger {
+.checkout-summary__header {
   width: 100%;
   padding: 16px;
   display: flex;
@@ -227,17 +227,12 @@
   justify-content: space-between;
   gap: 12px;
   text-align: left;
-  transition: background-color 0.2s ease;
 }
 
 @media (min-width: 640px) {
-  .checkout-summary__trigger {
+  .checkout-summary__header {
     padding: 20px;
   }
-}
-
-.checkout-summary__trigger:hover {
-  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .checkout-summary__eyebrow {
@@ -255,12 +250,6 @@
   margin-top: 2px;
 }
 
-.checkout-summary__right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .checkout-summary__total {
   font-size: 16px;
   font-weight: 800;
@@ -271,16 +260,6 @@
   .checkout-summary__total {
     font-size: 18px;
   }
-}
-
-.checkout-summary__chevron {
-  color: var(--color-slate-400);
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.checkout-summary__chevron--open {
-  transform: rotate(180deg);
-  color: var(--color-white);
 }
 
 .checkout-summary__body {
@@ -326,7 +305,8 @@
 }
 
 .checkout-contact {
-  padding: 4px;
+  margin-top: 8px;
+  padding: 6px 4px 2px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -372,6 +352,29 @@
 .checkout-trust__title {
   font-weight: 700;
   color: var(--color-white);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.checkout-razorpay-logo {
+  height: 16px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.checkout-razorpay-logo--light {
+  display: none;
+}
+
+[data-theme='light'] .checkout-razorpay-logo--dark {
+  display: none;
+}
+
+[data-theme='light'] .checkout-razorpay-logo--light {
+  display: block;
 }
 
 .checkout-trust__sub {
@@ -459,6 +462,10 @@
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
   transition: background-color 0.2s ease;
 }

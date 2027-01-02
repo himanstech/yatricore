@@ -1,0 +1,143 @@
+.notfound-page {
+  min-height: calc(100dvh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 20px 64px;
+  background-color: var(--color-bg-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.notfound-page::before {
+  content: '';
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 90vw);
+  height: 280px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 61, 154, 0.14) 0%,
+    rgba(139, 92, 246, 0.06) 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+
+.notfound-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  padding: 40px 24px;
+  border-radius: 24px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .notfound-card {
+    padding: 48px 40px;
+  }
+}
+
+.notfound-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background-color: rgba(255, 61, 154, 0.12);
+  border: 1px solid rgba(255, 61, 154, 0.28);
+  color: var(--color-pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notfound-code {
+  font-family: var(--font-editorial), var(--font-sans), sans-serif;
+  font-size: clamp(64px, 14vw, 96px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #ff3d9a 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-top: 2px;
+}
+
+.notfound-title {
+  margin: 0;
+  font-family: var(--font-editorial), var(--font-sans), sans-serif;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 800;
+  color: var(--color-white);
+  line-height: 1.2;
+}
+
+.notfound-message {
+  margin: 0;
+  max-width: 380px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--color-slate-400);
+}
+
+.notfound-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.notfound-btn {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.notfound-btn--primary {
+  background-color: var(--color-pink);
+  color: #ffffff;
+  border: 1px solid transparent;
+}
+
+.notfound-btn--primary:hover {
+  background-color: var(--color-pink-hover);
+}
+
+.notfound-btn--secondary {
+  background-color: transparent;
+  color: var(--color-white);
+  border: 1px solid var(--color-border);
+}
+
+.notfound-btn--secondary:hover {
+  border-color: var(--color-pink);
+}
+
+@media (max-width: 420px) {
+  .notfound-btn {
+    width: 100%;
+  }
+}

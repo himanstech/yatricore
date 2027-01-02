@@ -29,12 +29,19 @@ export function getFromPrice(ev) {
 export function calcPaymentBreakdown(unitTicketPrice, qty) {
   const safeQty = Math.max(1, Number(qty || 1));
   const ticketPrice = Number((unitTicketPrice * safeQty).toFixed(2));
-  const spotlyteFee = Number((ticketPrice * 0.05).toFixed(2));
-  const gstOnFee = Number((spotlyteFee * 0.18).toFixed(2));
-  const rawTotal = ticketPrice + spotlyteFee + gstOnFee;
+  const gstAmount = Number((ticketPrice * 0.05).toFixed(2));
+  const rawTotal = ticketPrice + gstAmount;
   const amountPaid = Math.round(rawTotal);
   const roundOff = Number((amountPaid - rawTotal).toFixed(2));
-  return { ticketPrice, spotlyteFee, gstOnFee, roundOff, amountPaid };
+  return {
+    ticketPrice,
+    platformFee: 0,
+    spotlyteFee: 0,
+    gstOnFee: 0,
+    gstAmount,
+    roundOff,
+    amountPaid,
+  };
 }
 
 export function getEventGstState(ev, cityToState = {}) {

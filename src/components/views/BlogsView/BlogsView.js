@@ -7,7 +7,16 @@ import { SeeMoreButton } from '@/components/SeeMoreButton/SeeMoreButton';
 import { ShareButton } from '@/components/ShareButton/ShareButton';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
+import { fmtDate } from '@/lib/helpers';
 import './BlogsView.css';
+
+function formatBlogDate(post) {
+  const iso = post?.publishDate || post?.publishedDate || '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(iso)) {
+    return fmtDate(iso.slice(0, 10));
+  }
+  return post?.publishedDate || iso;
+}
 
 const BLOGS_STEP = 6;
 
@@ -23,12 +32,24 @@ export function BlogsView() {
     openCategoryPage,
   } = useApp();
 
-  const categoryOptions = ['All Stories', ...(blogCategories || [])];
+  const activeCats = new Set(BLOG_POSTS.map((p) => p.category).filter(Boolean));
+  const orderedCats = [
+    ...(blogCategories || []).filter((c) => activeCats.has(c)),
+    ...Array.from(activeCats).filter((c) => !(blogCategories || []).includes(c)),
+  ];
+  const categoryOptions = ['All Stories', ...orderedCats];
 
   const mode = selectedBlogId ? 'single' : 'listing';
   const [category, setCategory] = useState('All Stories');
   const [query, setQuery] = useState('');
   const [visiblePosts, setVisiblePosts] = useState(BLOGS_STEP);
+
+  useEffect(() => {
+    if (category !== 'All Stories' && !activeCats.has(category)) {
+      setCategory('All Stories');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [BLOG_POSTS.length, category]);
 
   useEffect(() => {
     setVisiblePosts(BLOGS_STEP);
@@ -177,17 +198,34 @@ export function BlogsView() {
         <article className="blog-single fade-in">
           <header className="blog-single__header">
             <div className="blog-single__eyebrow">
-              {post.category} · {post.city}
+              {post.category}
             </div>
             <h1 className="blog-single__title">{post.title}</h1>
             <p className="blog-single__excerpt">{post.excerpt}</p>
             <div className="blog-single__meta-row">
               <div className="blog-author">
-                <div className="blog-author__avatar">{post.author.initials}</div>
+                <div className="blog-author__avatar">
+                  {post.author.avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={post.author.avatarUrl}
+                      alt={post.author.name}
+                      className="blog-avatar__img"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        if (e.currentTarget.parentElement) {
+                          e.currentTarget.parentElement.textContent = post.author.initials;
+                        }
+                      }}
+                    />
+                  ) : (
+                    post.author.initials
+                  )}
+                </div>
                 <div className="blog-author__text">
                   <div className="blog-author__name">{post.author.name}</div>
                   <div className="blog-author__date">
-                    {post.publishedDate} · {post.readTime}
+                    {formatBlogDate(post)} · {post.readTime}
                   </div>
                 </div>
               </div>
@@ -287,7 +325,7 @@ export function BlogsView() {
                       <div className="blog-related-card__cat">{r.category}</div>
                       <div className="blog-related-card__title">{r.title}</div>
                       <div className="blog-related-card__meta">
-                        {r.readTime} · {r.publishedDate}
+                        {r.readTime} · {formatBlogDate(r)}
                       </div>
                     </div>
                   </article>
@@ -311,8 +349,20 @@ export function BlogsView() {
     return matchCat && matchSearch;
   });
 
-  const featured = filtered.find((p) => p.featured) || filtered[0] || null;
-  const gridPosts = featured ? filtered.filter((p) => p.id !== featured.id) : [];
+  const getBlogSortTime = (p) => {
+    const raw = p.createdAt || p.publishDate || 0;
+    const t = new Date(raw).getTime();
+    return Number.isNaN(t) ? 0 : t;
+  };
+  const sortedFiltered = [...filtered].sort((a, b) => {
+    const pubA = String(a.publishDate || '').slice(0, 10);
+    const pubB = String(b.publishDate || '').slice(0, 10);
+    if (pubA !== pubB) return pubB.localeCompare(pubA);
+    return getBlogSortTime(b) - getBlogSortTime(a);
+  });
+
+  const featured = sortedFiltered[0] || null;
+  const gridPosts = featured ? sortedFiltered.filter((p) => p.id !== featured.id) : [];
   const shownGridCount = Math.min(visiblePosts, gridPosts.length);
   const visibleGridPosts = gridPosts.slice(0, shownGridCount);
 
@@ -421,7 +471,22 @@ export function BlogsView() {
                   <p className="blog-featured__excerpt">{featured.excerpt}</p>
                   <div className="blog-featured__meta">
                     <span className="blog-featured__avatar">
-                      {featured.author.initials}
+                      {featured.author.avatarUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={featured.author.avatarUrl}
+                          alt={featured.author.name}
+                          className="blog-avatar__img"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            if (e.currentTarget.parentElement) {
+                              e.currentTarget.parentElement.textContent = featured.author.initials;
+                            }
+                          }}
+                        />
+                      ) : (
+                        featured.author.initials
+                      )}
                     </span>
                     <span className="blog-featured__author">
                       {featured.author.name}
@@ -429,7 +494,7 @@ export function BlogsView() {
                     <span>·</span>
                     <span>{featured.readTime}</span>
                     <span>·</span>
-                    <span>{featured.publishedDate}</span>
+                    <span>{formatBlogDate(featured)}</span>
                   </div>
                   <div className="blog-featured__cta-wrap">
                     <span className="blog-featured__cta">Read Article →</span>
@@ -468,11 +533,31 @@ export function BlogsView() {
                           <p className="blog-card__excerpt">{post.excerpt}</p>
                         </div>
                         <div className="blog-card__meta">
+                          <span className="blog-card__avatar">
+                            {post.author.avatarUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={post.author.avatarUrl}
+                                alt={post.author.name}
+                                className="blog-avatar__img"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                  if (e.currentTarget.parentElement) {
+                                    e.currentTarget.parentElement.textContent = post.author.initials;
+                                  }
+                                }}
+                              />
+                            ) : (
+                              post.author.initials
+                            )}
+                          </span>
                           <span className="blog-card__author">
                             {post.author.name}
                           </span>
                           <span>·</span>
-                          <span className="blog-card__read">{post.readTime}</span>
+                          <span className="blog-card__read">
+                            {formatBlogDate(post)}
+                          </span>
                         </div>
                       </div>
                     </article>

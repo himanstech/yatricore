@@ -56,6 +56,7 @@ const VALID_VIEWS = new Set([
   'changePassword',
   'customTrip',
   'profile',
+  'notFound',
 ]);
 
 function normalizeEvent(ev) {
@@ -224,17 +225,24 @@ function normalizeBlog(p) {
         .filter(Boolean)
     : [];
 
+  const authorAvatarUrl =
+    (p.author && typeof p.author === 'object' ? p.author.avatarUrl : '') ||
+    p.avatarUrl ||
+    '';
+
   const authorObj =
     p.author && typeof p.author === 'object'
       ? {
           name: p.author.name || p.authorName || 'YatraCore Editorial',
           initials: p.author.initials || p.authorInitials || 'YC',
           role: p.author.role || p.authorRole || '',
+          avatarUrl: authorAvatarUrl,
         }
       : {
           name: p.authorName || (typeof p.author === 'string' ? p.author : '') || 'YatraCore Editorial',
           initials: p.authorInitials || 'YC',
           role: p.authorRole || '',
+          avatarUrl: authorAvatarUrl,
         };
 
   const coverImage = p.coverImage || p.image || '';

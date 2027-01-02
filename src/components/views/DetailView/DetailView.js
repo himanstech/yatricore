@@ -1,10 +1,11 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, MessageSquare, Navigation, Tag, User, X } from 'lucide-react';
+import { BadgeCheck, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, MessageSquare, Navigation, Tag, User, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
+import { NotFoundView } from '@/components/views/NotFoundView/NotFoundView';
 import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { ShareButton } from '@/components/ShareButton/ShareButton';
 import { useApp } from '@/context/AppContext';
@@ -157,7 +158,6 @@ export function DetailView({ headerMode = 'top' }) {
     femaleCount,
     paxCount,
     siteInfo,
-    navigate,
     proceedToCheckout,
     scrollerRef,
   } = useApp();
@@ -358,16 +358,10 @@ export function DetailView({ headerMode = 'top' }) {
       return <DetailSkeleton />;
     }
     return (
-      <div className="detail-not-found">
-        Event not found.{' '}
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          className="detail-not-found__link"
-        >
-          Go home
-        </button>
-      </div>
+      <NotFoundView
+        title="Experience not found"
+        message="This trip or experience may have been removed, closed, or the link might be incorrect."
+      />
     );
   }
 
@@ -723,7 +717,11 @@ export function DetailView({ headerMode = 'top' }) {
                     </div>
                     <div className="detail-host-card__info">
                       <div className="detail-host-card__name">
-                        {hostDisplayName}
+                        <span>{hostDisplayName}</span>
+                        <span className="detail-host-card__verified">
+                          <BadgeCheck size={13} strokeWidth={2.4} />
+                          <span>Verified</span>
+                        </span>
                       </div>
                       <div className="detail-host-card__meta">
                         {metaParts.join(' · ')}

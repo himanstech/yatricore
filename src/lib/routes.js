@@ -9,10 +9,33 @@ export function toSlug(value = '') {
     .replace(/^-+|-+$/g, '');
 }
 
+const CATEGORY_SLUG_MAP = {
+  'Group Trips': 'trips',
+  'Group Experiences': 'experiences',
+  'Things to Do': 'activities',
+};
+
+const SLUG_TO_CATEGORY = {
+  trips: 'Group Trips',
+  experiences: 'Group Experiences',
+  activities: 'Things to Do',
+  // Legacy aliases so old links keep working and canonicalize cleanly
+  'group-trips': 'Group Trips',
+  'group-experiences': 'Group Experiences',
+  'things-to-do': 'Things to Do',
+};
+
+export function categorySlug(category = '') {
+  if (!category || category === 'All') return '';
+  return CATEGORY_SLUG_MAP[category] || toSlug(category);
+}
+
 export function categoryFromSlug(slug, categories = []) {
   if (!slug) return 'All';
   const target = toSlug(slug);
   if (!target || target === 'all') return 'All';
+
+  if (SLUG_TO_CATEGORY[target]) return SLUG_TO_CATEGORY[target];
 
   if (Array.isArray(categories) && categories.length) {
     const matched = categories.find((c) => toSlug(c) === target);
@@ -62,16 +85,10 @@ export function findBlogByKey(blogs = [], key) {
   return blogs.find((b) => b.id === key || b.slug === key) || null;
 }
 
-const DEFAULT_CATEGORY_SLUGS = new Set([
-  'group-trips',
-  'group-experiences',
-  'things-to-do',
-]);
-
 export function isCategorySlug(slug, categories = []) {
   const target = toSlug(slug);
   if (!target) return false;
-  if (DEFAULT_CATEGORY_SLUGS.has(target)) return true;
+  if (SLUG_TO_CATEGORY[target]) return true;
   if (Array.isArray(categories) && categories.length) {
     return categories.some((c) => toSlug(c) === target);
   }
@@ -84,7 +101,7 @@ export function buildPath(navState, { events = [], blogs = [] } = {}) {
   if (navState.view === 'category') {
     const cat = navState.category;
     if (!cat || cat === 'All') return '/category';
-    return `/${toSlug(cat)}`;
+    return `/${categorySlug(cat)}`;
   }
 
   if (navState.view === 'detail') {
@@ -103,6 +120,10 @@ export function buildPath(navState, { events = [], blogs = [] } = {}) {
     const post = findBlogByKey(blogs, navState.selectedBlogId);
     const key = post?.slug || navState.selectedBlogId;
     return key ? `/blogs/${encodeURIComponent(key)}` : '/blogs';
+  }
+
+  if (navState.view === 'notFound') {
+    return typeof window !== 'undefined' ? window.location.pathname : '/404';
   }
 
   return STATIC_VIEW_PATHS[navState.view] || '/';
@@ -206,7 +227,7 @@ export function parseRoute(pathname = '/', searchParams = null, categories = [])
   }
 
   return {
-    view: 'home',
+    view: 'notFound',
     category: 'All',
     selectedEventId: '',
     selectedBlogId: '',

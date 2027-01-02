@@ -30,6 +30,7 @@ import { CustomTripView } from '@/components/views/CustomTripView/CustomTripView
 import { DetailView } from '@/components/views/DetailView/DetailView';
 import { EditProfileView } from '@/components/views/EditProfileView/EditProfileView';
 import { HomeView } from '@/components/views/HomeView/HomeView';
+import { NotFoundView } from '@/components/views/NotFoundView/NotFoundView';
 import { PrivacyView } from '@/components/views/PrivacyView/PrivacyView';
 import { ProfileView } from '@/components/views/ProfileView/ProfileView';
 import { RefundView } from '@/components/views/RefundView/RefundView';
@@ -233,6 +234,13 @@ export function AppShell() {
         return (
           <div className="fade-in">
             <ProfileView />
+          </div>
+        );
+      case 'notFound':
+        return (
+          <div className="fade-in">
+            <NotFoundView />
+            <Footer />
           </div>
         );
       default:
