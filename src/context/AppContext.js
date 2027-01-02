@@ -383,11 +383,36 @@ export function AppProvider({
       return next;
     };
 
-    const onEventCreated = (raw) => setEvents((prev) => upsertById(prev, normalizeEvent(raw)));
-    const onEventUpdated = (raw) => setEvents((prev) => upsertById(prev, normalizeEvent(raw)));
-    const onEventDeleted = ({ id } = {}) => {
-      if (!id) return;
-      setEvents((prev) => prev.filter((e) => e.id !== id));
+    const onEventCreated = (raw) => {
+      if (!raw) return;
+      setEvents((prev) => upsertById(prev, normalizeEvent(raw)));
+    };
+    const onEventUpdated = (raw) => {
+      if (!raw) return;
+      const incoming = normalizeEvent(raw);
+      if (!incoming?.id) return;
+      const hasPopulatedHost = Boolean(raw.host && typeof raw.host === 'object' && raw.host.name);
+      setEvents((prev) => {
+        const idx = prev.findIndex((x) => x.id === incoming.id);
+        if (idx === -1) return [incoming, ...prev];
+        const current = prev[idx];
+        const preserveHostInfo =
+          !hasPopulatedHost &&
+          incoming.hostId &&
+          incoming.hostId === current.hostId &&
+          current.hostInfo;
+        const next = [...prev];
+        next[idx] = {
+          ...current,
+          ...incoming,
+          hostInfo: preserveHostInfo ? current.hostInfo : incoming.hostInfo,
+        };
+        return next;
+      });
+    };
+    const onEventDeleted = ({ id, _id } = {}) => {
+      if (!id && !_id) return;
+      setEvents((prev) => prev.filter((e) => (id ? e.id !== id : true) && (_id ? e._id !== _id : true)));
     };
 
     const onHostUpdated = (host) => {
@@ -447,13 +472,30 @@ export function AppProvider({
         .catch(() => {});
     };
 
-    const onTestimonialCreated = (raw) =>
-      setTestimonials((prev) => upsertById(prev, { ...raw, id: raw.id || raw._id }));
-    const onTestimonialUpdated = (raw) =>
-      setTestimonials((prev) => upsertById(prev, { ...raw, id: raw.id || raw._id }));
-    const onTestimonialDeleted = ({ id } = {}) => {
-      if (!id) return;
-      setTestimonials((prev) => prev.filter((t) => (t.id || t._id) !== id));
+    const sortTestimonials = (list) =>
+      [...list].sort((a, b) => {
+        const orderDiff = Number(a.order ?? 0) - Number(b.order ?? 0);
+        if (orderDiff !== 0) return orderDiff;
+        const tA = new Date(a.createdAt || 0).getTime();
+        const tB = new Date(b.createdAt || 0).getTime();
+        return tB - tA;
+      });
+
+    const onTestimonialCreated = (raw) => {
+      if (!raw) return;
+      const item = { ...raw, id: raw.id || raw._id };
+      setTestimonials((prev) => sortTestimonials(upsertById(prev, item)));
+    };
+    const onTestimonialUpdated = (raw) => {
+      if (!raw) return;
+      const item = { ...raw, id: raw.id || raw._id };
+      setTestimonials((prev) => sortTestimonials(upsertById(prev, item)));
+    };
+    const onTestimonialDeleted = ({ id, _id } = {}) => {
+      if (!id && !_id) return;
+      setTestimonials((prev) =>
+        prev.filter((t) => (id ? (t.id || t._id) !== id : true) && (_id ? t._id !== _id : true))
+      );
     };
 
     const onBookingCreated = (raw) => {

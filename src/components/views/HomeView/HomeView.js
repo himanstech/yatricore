@@ -92,7 +92,8 @@ export function HomeView() {
   } = useApp();
 
   const testimonialsList = Array.isArray(liveTestimonials)
-    ? liveTestimonials.map((t) => ({
+    ? liveTestimonials.map((t, i) => ({
+      id: t.id || t._id || `${t.customerName || t.name || 'traveler'}-${i}`,
       name: t.customerName || t.name || 'Traveler',
       initials:
         t.initials ||
@@ -653,7 +654,7 @@ export function HomeView() {
               rowClassName="home-testimonials__grid no-scrollbar"
             >
               {testimonialsList.map((t) => (
-                <article key={t.name} className="home-testimonial-card">
+                <article key={t.id} className="home-testimonial-card">
                   <div className="home-testimonial-card__top">
                     <p className="home-testimonial-card__quote">“{t.quote}”</p>
                   </div>

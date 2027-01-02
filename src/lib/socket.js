@@ -11,11 +11,14 @@ export function getUserSocket() {
   if (!socketInstance) {
     socketInstance = io(API_BASE_URL, {
       auth: { token: token || '' },
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
       autoConnect: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
+    });
+    socketInstance.on('connect_error', (err) => {
+      console.warn('[Socket.IO] connection error:', err?.message || err);
     });
   } else {
     socketInstance.auth = { token: token || '' };
