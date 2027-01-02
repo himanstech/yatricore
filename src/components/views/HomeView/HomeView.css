@@ -51,12 +51,10 @@
 .home-hero__scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    var(--color-bg-dark),
-    rgba(12, 12, 13, 0.3),
-    transparent
-  );
+  background: linear-gradient(to top,
+      var(--color-bg-dark),
+      rgba(12, 12, 13, 0.3),
+      transparent);
 }
 
 .home-hero__content {
@@ -387,39 +385,31 @@
 }
 
 .mood-card__grad--blue {
-  background: linear-gradient(
-    to top,
-    rgba(29, 78, 216, 0.88),
-    rgba(12, 12, 13, 0.48) 55%,
-    rgba(12, 12, 13, 0.16)
-  );
+  background: linear-gradient(to top,
+      rgba(29, 78, 216, 0.88),
+      rgba(12, 12, 13, 0.48) 55%,
+      rgba(12, 12, 13, 0.16));
 }
 
 .mood-card__grad--pink {
-  background: linear-gradient(
-    to top,
-    rgba(219, 39, 119, 0.88),
-    rgba(12, 12, 13, 0.48) 55%,
-    rgba(12, 12, 13, 0.16)
-  );
+  background: linear-gradient(to top,
+      rgba(219, 39, 119, 0.88),
+      rgba(12, 12, 13, 0.48) 55%,
+      rgba(12, 12, 13, 0.16));
 }
 
 .mood-card__grad--emerald {
-  background: linear-gradient(
-    to top,
-    rgba(4, 120, 87, 0.88),
-    rgba(12, 12, 13, 0.48) 55%,
-    rgba(12, 12, 13, 0.16)
-  );
+  background: linear-gradient(to top,
+      rgba(4, 120, 87, 0.88),
+      rgba(12, 12, 13, 0.48) 55%,
+      rgba(12, 12, 13, 0.16));
 }
 
 .mood-card__grad--indigo {
-  background: linear-gradient(
-    to top,
-    rgba(67, 56, 202, 0.88),
-    rgba(12, 12, 13, 0.48) 55%,
-    rgba(12, 12, 13, 0.16)
-  );
+  background: linear-gradient(to top,
+      rgba(67, 56, 202, 0.88),
+      rgba(12, 12, 13, 0.48) 55%,
+      rgba(12, 12, 13, 0.16));
 }
 
 .mood-card__body {
@@ -446,7 +436,7 @@
 
 .mood-card__title {
   font-family: var(--font-editorial);
-  font-size: 16px;
+  font-size: 16.32px;
   font-weight: 600;
   color: var(--color-white);
   letter-spacing: -0.01em;
@@ -459,7 +449,7 @@
 
 @media (min-width: 380px) {
   .mood-card__title {
-    font-size: 18px;
+    font-size: 18.36px;
   }
 }
 
@@ -481,19 +471,19 @@
 
 @media (min-width: 480px) {
   .mood-card__title {
-    font-size: 22px;
+    font-size: 22.44px;
   }
 }
 
 @media (min-width: 640px) {
   .mood-card__title {
-    font-size: 24px;
+    font-size: 24.48px;
   }
 }
 
 @media (min-width: 1024px) {
   .mood-card__title {
-    font-size: 26px;
+    font-size: 30px;
   }
 }
 
@@ -670,12 +660,10 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    var(--color-bg-dark),
-    rgba(12, 12, 13, 0.3),
-    transparent
-  );
+  background: linear-gradient(to top,
+      var(--color-bg-dark),
+      rgba(12, 12, 13, 0.3),
+      transparent);
   pointer-events: none;
 }
 

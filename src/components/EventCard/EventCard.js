@@ -54,7 +54,6 @@ export function EventCard({ ev }) {
         </div>
         <div className="event-card__overlay">
           <h3 className="event-card__title">{ev.title}</h3>
-          <HostBadge ev={ev} variant="overlay" />
           <div className="event-card__loc">
             <MapPin size={12} strokeWidth={2.2} className="event-card__pin" />
             <span>{getEventDepartureCity(ev)}</span>
@@ -65,6 +64,7 @@ export function EventCard({ ev }) {
               </>
             )}
           </div>
+          <HostBadge ev={ev} variant="overlay" />
         </div>
       </div>
 

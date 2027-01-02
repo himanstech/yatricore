@@ -494,7 +494,7 @@ export function DetailView({ headerMode = 'top' }) {
             </div>
             <h1 className="detail-hero__title">{ev.title}</h1>
             <p className="detail-hero__sub">
-              {getEventDepartureCity(ev)} · {fmtDate(ev.startDate)}
+              {fmtDate(ev.startDate)}
               {getEventDurationLabel(ev) ? ` · ${getEventDurationLabel(ev)}` : ''}
             </p>
           </div>
