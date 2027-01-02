@@ -185,6 +185,19 @@
   color: var(--color-slate-300);
 }
 
+.booking-cancel-note--rejected {
+  background-color: rgba(244, 63, 94, 0.08);
+  border-color: rgba(244, 63, 94, 0.28);
+}
+
+.booking-cancel-note__icon--rejected {
+  color: var(--color-rose-soft);
+}
+
+.booking-cancel-note__title--rejected {
+  color: var(--color-rose-soft);
+}
+
 .booking-card__footer {
   padding-top: 12px;
   border-top: 1px solid var(--color-border);

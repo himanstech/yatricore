@@ -161,6 +161,8 @@ function normalizeBooking(b) {
     paymentId: b.paymentId || '',
     razorpayOrderId: b.razorpayOrderId || '',
     razorpayPaymentStatus: b.razorpayPaymentStatus || '',
+    cancelRequest: b.cancelRequest || null,
+    cancelRequestHistory: Array.isArray(b.cancelRequestHistory) ? b.cancelRequestHistory : [],
     refundDetails: b.refundDetails || null,
     contact: b.contact || {
       mobile: b.phone || '',
@@ -523,6 +525,15 @@ export function AppProvider({
         showToast('Refund Processed', `Your booking ${b.id} has been refunded.`, 'success');
       } else if (raw?.status === 'Cancelled') {
         showToast('Booking Updated', `Your booking ${b.id} was cancelled.`, 'info');
+      } else if (
+        raw?.cancelRequest?.status === 'Rejected' &&
+        raw?.status !== 'Cancellation Requested'
+      ) {
+        showToast(
+          'Cancellation Declined',
+          `Your cancellation request for ${b.id} was declined. Your booking remains confirmed.`,
+          'info'
+        );
       }
     };
     const onBookingDeleted = ({ id } = {}) => {

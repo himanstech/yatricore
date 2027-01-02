@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Clock, RotateCcw } from 'lucide-react';
+import { Clock, RotateCcw, XCircle } from 'lucide-react';
 import { CancelBookingModal } from '@/components/CancelBookingModal/CancelBookingModal';
 import { BookingsSkeleton } from '@/components/Loaders/Loaders';
 import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
@@ -187,6 +187,46 @@ export function BookingsView() {
                       </div>
                     </div>
                   )}
+
+                  {!isCancelled &&
+                    !isCancelPending &&
+                    (() => {
+                      const rejectedReq =
+                        b.cancelRequest?.status === 'Rejected'
+                          ? b.cancelRequest
+                          : Array.isArray(b.cancelRequestHistory)
+                            ? b.cancelRequestHistory.find((r) => r?.status === 'Rejected')
+                            : null;
+                      if (!rejectedReq) return null;
+                      return (
+                        <div className="booking-cancel-note booking-cancel-note--rejected">
+                          <XCircle
+                            size={14}
+                            strokeWidth={2.2}
+                            className="booking-cancel-note__icon booking-cancel-note__icon--rejected"
+                          />
+                          <div className="booking-cancel-note__body">
+                            <div className="booking-cancel-note__title booking-cancel-note__title--rejected">
+                              Cancellation request{' '}
+                              <span className="tabular-nums">
+                                {rejectedReq.requestId}
+                              </span>{' '}
+                              declined
+                            </div>
+                            <div className="booking-cancel-note__sub">
+                              Reason:{' '}
+                              {rejectedReq.rejectionReason ||
+                                rejectedReq.adminNote ||
+                                'Declined by organizer'}
+                              {rejectedReq.reviewedAt
+                                ? ` · Reviewed ${rejectedReq.reviewedAt}`
+                                : ''}
+                              . Your booking remains confirmed.
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                   <div className="booking-card__footer">
                     <div className="booking-card__paid">
