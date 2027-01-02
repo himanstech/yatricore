@@ -5,18 +5,18 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'https://yaatricore-backend.onrender.com';
 
 const STATIC_ROUTES = [
-  { path: '/', priority: 1.0, changeFrequency: 'daily' },
-  { path: '/trips', priority: 0.9, changeFrequency: 'daily' },
-  { path: '/experiences', priority: 0.9, changeFrequency: 'daily' },
-  { path: '/activities', priority: 0.9, changeFrequency: 'daily' },
-  { path: '/custom-trip', priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/', priority: 1.0, changeFrequency: 'weekly' },
+  { path: '/trips', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/experiences', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/activities', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/custom-trip', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/blogs', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/support', priority: 0.6, changeFrequency: 'monthly' },
-  { path: '/privacy-policy', priority: 0.4, changeFrequency: 'yearly' },
-  { path: '/terms-and-conditions', priority: 0.4, changeFrequency: 'yearly' },
   { path: '/refund-policy', priority: 0.4, changeFrequency: 'yearly' },
+  { path: '/privacy-policy', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/terms-and-conditions', priority: 0.3, changeFrequency: 'yearly' },
 ];
 
 export default async function sitemap() {

@@ -33,6 +33,12 @@ import {
   parseRoute,
   toSlug,
 } from '@/lib/routes';
+import {
+  buildAbsoluteUrl,
+  buildJsonLd,
+  getSeoForRoute,
+  SITE_NAME,
+} from '@/lib/seo';
 
 const AppContext = createContext(null);
 
@@ -1730,51 +1736,105 @@ export function AppProvider({
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
+
+    const setMeta = (selector, attr, name, content) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    const setCanonical = (href) => {
+      let el = document.querySelector('link[rel="canonical"]');
+      if (!el) {
+        el = document.createElement('link');
+        el.setAttribute('rel', 'canonical');
+        document.head.appendChild(el);
+      }
+      el.setAttribute('href', href);
+    };
+
+    const setJsonLd = (schema) => {
+      const ld = document.getElementById('json-ld-schema');
+      if (!ld) return;
+      ld.textContent = schema ? JSON.stringify(schema) : '';
+    };
+
     if (view === 'detail') {
       const ev = findEventByKey(events, selectedEventId);
       if (ev) {
-        document.title = `${ev.title} — YatraCore`;
-        const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) metaDesc.setAttribute('content', ev.description);
-        const ld = document.getElementById('json-ld-schema');
-        if (ld) {
-          ld.textContent = JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Event',
-            name: ev.title,
-            description: ev.description,
-            startDate: ev.startDate,
-            location: { '@type': 'Place', name: ev.city },
-            offers: {
-              '@type': 'Offer',
-              price: isGenderPricing(ev.category)
-                ? Math.min(ev.malePrice, ev.femalePrice)
-                : ev.price,
-              priceCurrency: 'INR',
-            },
-          });
-        }
+        const title = ev.seoTitle || `${ev.title} | ${SITE_NAME}`;
+        const desc = ev.seoDesc || ev.description || '';
+        const canonical = buildAbsoluteUrl(`/${ev.slug || ev.id}`);
+        document.title = title;
+        setMeta('meta[name="description"]', 'name', 'description', desc);
+        setMeta('meta[name="robots"]', 'name', 'robots', 'index, follow');
+        setCanonical(canonical);
+        setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+        setMeta('meta[property="og:description"]', 'property', 'og:description', desc);
+        setMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+        setJsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'Event',
+          name: ev.title,
+          description: ev.description,
+          startDate: ev.startDate,
+          location: { '@type': 'Place', name: ev.city },
+          offers: {
+            '@type': 'Offer',
+            price: isGenderPricing(ev.category)
+              ? Math.min(ev.malePrice, ev.femalePrice)
+              : ev.price,
+            priceCurrency: 'INR',
+          },
+        });
         return;
       }
     }
-    document.title = 'YatraCore — Discover Trips, Experiences & Things to Do';
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'Discover curated group trips, local social experiences, and weekend things to do across India.'
+
+    if (view === 'blogs' && selectedBlogId) {
+      const post = blogs.find(
+        (b) => b.id === selectedBlogId || b.slug === selectedBlogId
       );
+      if (post) {
+        const title = post.metaTitle || `${post.title} | ${SITE_NAME}`;
+        const desc = post.metaDesc || post.excerpt || '';
+        const canonical = buildAbsoluteUrl(`/blogs/${post.slug || post.id}`);
+        document.title = title;
+        setMeta('meta[name="description"]', 'name', 'description', desc);
+        setMeta('meta[name="robots"]', 'name', 'robots', 'index, follow');
+        setCanonical(canonical);
+        setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+        setMeta('meta[property="og:description"]', 'property', 'og:description', desc);
+        setMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+        setJsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: desc,
+          url: canonical,
+          author: { '@type': 'Person', name: post.author?.name || SITE_NAME },
+          datePublished: post.publishDate || undefined,
+        });
+        return;
+      }
     }
-    const ld = document.getElementById('json-ld-schema');
-    if (ld) {
-      ld.textContent = JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: 'YatraCore',
-        url: 'https://yatracore.in/',
-      });
-    }
-  }, [events, selectedEventId, view]);
+
+    const seo = getSeoForRoute(view, category);
+    const canonical = buildAbsoluteUrl(seo.path);
+    const robotsStr = `${seo.robots?.index ? 'index' : 'noindex'}, ${seo.robots?.follow ? 'follow' : 'nofollow'}`;
+    document.title = seo.title;
+    setMeta('meta[name="description"]', 'name', 'description', seo.description);
+    setMeta('meta[name="robots"]', 'name', 'robots', robotsStr);
+    setCanonical(canonical);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', seo.ogTitle || seo.title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', seo.ogDescription || seo.description);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+    setJsonLd(buildJsonLd(seo));
+  }, [blogs, category, events, selectedBlogId, selectedEventId, view]);
 
   return (
     <AppContext.Provider

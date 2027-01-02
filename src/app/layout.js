@@ -1,4 +1,5 @@
 import { Bricolage_Grotesque, Roboto } from 'next/font/google';
+import { SITE_URL, buildJsonLd, buildNextMetadata, getSeoForRoute } from '@/lib/seo';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -15,40 +16,22 @@ const roboto = Roboto({
   display: 'swap',
 });
 
+const homeSeo = getSeoForRoute('home');
+
 export const metadata = {
-  title: 'YatraCore — Discover Trips, Experiences & Things to Do',
-  description:
-    'Discover curated group trips, local social experiences, and weekend things to do across India. Transparent pricing with instant booking confirmation.',
+  metadataBase: new URL(SITE_URL),
+  ...buildNextMetadata(homeSeo),
   keywords: [
     'group trips India',
     'weekend getaways',
     'local experiences',
-    'things to do Mumbai',
-    'Delhi',
-    'Kolkata',
-    'Bengaluru',
+    'things to do India',
+    'Yatra by HimansTech',
     'YatraCore',
   ],
-  robots: 'index, follow',
-  alternates: {
-    canonical: 'https://yatracore.in/',
-  },
-  openGraph: {
-    type: 'website',
-    title: 'YatraCore — Discover Trips, Experiences & Things to Do',
-    description:
-      'Book curated group trips, mixers, workshops, and city walks across India.',
-    url: 'https://yatracore.in/',
-    siteName: 'YatraCore',
-  },
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'YatraCore',
-  url: 'https://yatracore.in/',
-};
+const jsonLd = buildJsonLd(homeSeo);
 
 const themeInitScript = `
 (function() {
