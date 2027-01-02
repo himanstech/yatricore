@@ -23,6 +23,7 @@ import {
   supportApi,
   testimonialsApi,
 } from '@/lib/api';
+import { getUserSocket, syncUserSocketAuth } from '@/lib/socket';
 import { getEventGstState, isGenderPricing } from '@/lib/helpers';
 import {
   buildPath,
@@ -362,6 +363,181 @@ export function AppProvider({
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3500);
   }, []);
+
+  // Keep Socket.IO auth room synced when user session changes
+  useEffect(() => {
+    syncUserSocketAuth(user ? getUserToken() : null);
+  }, [user]);
+
+  // Real-time Socket.IO sync for catalog + personal bookings & support tickets
+  useEffect(() => {
+    const socket = getUserSocket();
+    if (!socket) return;
+
+    const upsertById = (prev, item) => {
+      if (!item || !item.id) return prev;
+      const idx = prev.findIndex((x) => x.id === item.id);
+      if (idx === -1) return [item, ...prev];
+      const next = [...prev];
+      next[idx] = { ...next[idx], ...item };
+      return next;
+    };
+
+    const onEventCreated = (raw) => setEvents((prev) => upsertById(prev, normalizeEvent(raw)));
+    const onEventUpdated = (raw) => setEvents((prev) => upsertById(prev, normalizeEvent(raw)));
+    const onEventDeleted = ({ id } = {}) => {
+      if (!id) return;
+      setEvents((prev) => prev.filter((e) => e.id !== id));
+    };
+
+    const onHostUpdated = (host) => {
+      if (!host?.id) return;
+      setEvents((prev) =>
+        prev.map((ev) =>
+          ev.hostId === host.id
+            ? {
+                ...ev,
+                hostName: host.name || ev.hostName,
+                hostInfo: {
+                  id: host.id,
+                  name: host.name || ev.hostName || '',
+                  role: host.role ?? ev.hostInfo?.role ?? 'Trip Host',
+                  phone: host.phone ?? ev.hostInfo?.phone ?? '',
+                  email: host.email ?? ev.hostInfo?.email ?? '',
+                  city: host.city ?? ev.hostInfo?.city ?? '',
+                  bio: host.bio ?? ev.hostInfo?.bio ?? '',
+                  avatarUrl: host.avatarUrl ?? ev.hostInfo?.avatarUrl ?? '',
+                },
+              }
+            : ev
+        )
+      );
+    };
+    const onHostDeleted = ({ id } = {}) => {
+      if (!id) return;
+      setEvents((prev) =>
+        prev.map((ev) => (ev.hostId === id ? { ...ev, host: null, hostId: '', hostName: '', hostInfo: null } : ev))
+      );
+    };
+
+    const refreshMetaCities = () => {
+      homeApi
+        .getMeta()
+        .then((res) => {
+          const m = res?.data;
+          if (Array.isArray(m?.cities)) setCities(m.cities);
+          if (m?.cityToState) setCityToState(m.cityToState);
+        })
+        .catch(() => {});
+    };
+
+    const onBlogCreated = (raw) => setBlogs((prev) => upsertById(prev, normalizeBlog(raw)));
+    const onBlogUpdated = (raw) => setBlogs((prev) => upsertById(prev, normalizeBlog(raw)));
+    const onBlogDeleted = ({ id, slug } = {}) => {
+      setBlogs((prev) => prev.filter((b) => (id ? b.id !== id : true) && (slug ? b.slug !== slug : true)));
+    };
+
+    const onFaqUpdated = () => {
+      faqsApi
+        .list()
+        .then((res) => {
+          if (Array.isArray(res?.tabs)) setFaqTabs(res.tabs);
+          if (res?.grouped) setFaqsByCategory(res.grouped);
+        })
+        .catch(() => {});
+    };
+
+    const onTestimonialCreated = (raw) =>
+      setTestimonials((prev) => upsertById(prev, { ...raw, id: raw.id || raw._id }));
+    const onTestimonialUpdated = (raw) =>
+      setTestimonials((prev) => upsertById(prev, { ...raw, id: raw.id || raw._id }));
+    const onTestimonialDeleted = ({ id } = {}) => {
+      if (!id) return;
+      setTestimonials((prev) => prev.filter((t) => (t.id || t._id) !== id));
+    };
+
+    const onBookingCreated = (raw) => {
+      setMyBookings((prev) => upsertById(prev, normalizeBooking(raw)));
+    };
+    const onBookingUpdated = (raw) => {
+      const b = normalizeBooking(raw);
+      setMyBookings((prev) => upsertById(prev, b));
+      if (raw?.status === 'Refunded') {
+        showToast('Refund Processed', `Your booking ${b.id} has been refunded.`, 'success');
+      } else if (raw?.status === 'Cancelled') {
+        showToast('Booking Updated', `Your booking ${b.id} was cancelled.`, 'info');
+      }
+    };
+    const onBookingDeleted = ({ id } = {}) => {
+      if (!id) return;
+      setMyBookings((prev) => prev.filter((b) => b.id !== id));
+    };
+
+    const onSupportCreated = (raw) => {
+      if (!raw) return;
+      setMySupportTickets((prev) => upsertById(prev, { ...raw, id: raw.id || raw._id }));
+    };
+    const onSupportUpdated = (raw) => {
+      if (!raw) return;
+      const t = { ...raw, id: raw.id || raw._id };
+      setMySupportTickets((prev) => upsertById(prev, t));
+      if (t.status === 'Resolved') {
+        showToast('Ticket Resolved', `Support ticket ${t.id} has been marked as Resolved.`, 'success');
+      }
+    };
+    const onSupportDeleted = ({ id } = {}) => {
+      if (!id) return;
+      setMySupportTickets((prev) => prev.filter((t) => t.id !== id));
+    };
+
+    socket.on('event:created', onEventCreated);
+    socket.on('event:updated', onEventUpdated);
+    socket.on('event:deleted', onEventDeleted);
+    socket.on('host:updated', onHostUpdated);
+    socket.on('host:deleted', onHostDeleted);
+    socket.on('city:created', refreshMetaCities);
+    socket.on('city:updated', refreshMetaCities);
+    socket.on('city:deleted', refreshMetaCities);
+    socket.on('blog:created', onBlogCreated);
+    socket.on('blog:updated', onBlogUpdated);
+    socket.on('blog:deleted', onBlogDeleted);
+    socket.on('faq:updated', onFaqUpdated);
+    socket.on('faqTab:updated', onFaqUpdated);
+    socket.on('testimonial:created', onTestimonialCreated);
+    socket.on('testimonial:updated', onTestimonialUpdated);
+    socket.on('testimonial:deleted', onTestimonialDeleted);
+    socket.on('booking:created', onBookingCreated);
+    socket.on('booking:updated', onBookingUpdated);
+    socket.on('booking:deleted', onBookingDeleted);
+    socket.on('support:created', onSupportCreated);
+    socket.on('support:updated', onSupportUpdated);
+    socket.on('support:deleted', onSupportDeleted);
+
+    return () => {
+      socket.off('event:created', onEventCreated);
+      socket.off('event:updated', onEventUpdated);
+      socket.off('event:deleted', onEventDeleted);
+      socket.off('host:updated', onHostUpdated);
+      socket.off('host:deleted', onHostDeleted);
+      socket.off('city:created', refreshMetaCities);
+      socket.off('city:updated', refreshMetaCities);
+      socket.off('city:deleted', refreshMetaCities);
+      socket.off('blog:created', onBlogCreated);
+      socket.off('blog:updated', onBlogUpdated);
+      socket.off('blog:deleted', onBlogDeleted);
+      socket.off('faq:updated', onFaqUpdated);
+      socket.off('faqTab:updated', onFaqUpdated);
+      socket.off('testimonial:created', onTestimonialCreated);
+      socket.off('testimonial:updated', onTestimonialUpdated);
+      socket.off('testimonial:deleted', onTestimonialDeleted);
+      socket.off('booking:created', onBookingCreated);
+      socket.off('booking:updated', onBookingUpdated);
+      socket.off('booking:deleted', onBookingDeleted);
+      socket.off('support:created', onSupportCreated);
+      socket.off('support:updated', onSupportUpdated);
+      socket.off('support:deleted', onSupportDeleted);
+    };
+  }, [showToast]);
 
   const scrollToTop = useCallback(() => {
     if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
@@ -965,7 +1141,10 @@ export function AppProvider({
 
   const finishAuthSuccess = useCallback(
     async (nextUser, token, mode, remember = true) => {
-      if (token) setUserToken(token, remember);
+      if (token) {
+        setUserToken(token, remember);
+        syncUserSocketAuth(token);
+      }
       setUser(nextUser);
       setCheckoutContact((prev) => ({
         ...prev,
@@ -1089,6 +1268,7 @@ export function AppProvider({
 
   const signOutUser = useCallback(() => {
     setUserToken(null);
+    syncUserSocketAuth(null);
     setUser(null);
     setMyBookings([]);
     setMySupportTickets([]);
@@ -1145,6 +1325,7 @@ export function AppProvider({
       return;
     }
     setUserToken(null);
+    syncUserSocketAuth(null);
     setUser(null);
     setMyBookings([]);
     setMySupportTickets([]);
