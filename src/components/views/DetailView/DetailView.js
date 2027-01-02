@@ -613,7 +613,7 @@ export function DetailView({ headerMode = 'top' }) {
                 rows.push({
                   key: 'venue',
                   Icon: MapPin,
-                  label: isTrip ? 'Meeting Point' : 'Venue',
+                  label: isTrip ? 'Destination' : 'Venue',
                   value: ev.venue,
                 });
               } else if (ev.city) {

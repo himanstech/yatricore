@@ -126,7 +126,7 @@ export function CheckoutView() {
   const locLabel = isTrip
     ? 'Destination / Route'
     : isThingToDo
-      ? 'Meeting Point / Venue'
+      ? 'Venue'
       : 'Event Venue';
   const locationText = ev.venue || `${ev.city}, India`;
 
