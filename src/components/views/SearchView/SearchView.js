@@ -135,7 +135,7 @@ export function SearchView() {
   };
 
   return (
-    <div className="search-page">
+    <div className={`search-page ${!q ? 'search-page--idle' : ''}`}>
       <div className="search-header">
         <form onSubmit={handleSubmit} className="search-header__form">
           <div className="search-header__input-wrap">

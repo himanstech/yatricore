@@ -2,6 +2,12 @@
   min-height: 100%;
   background-color: var(--color-bg-dark);
   padding-bottom: 80px;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
+}
+
+.search-page--idle {
+  padding-bottom: 16px;
 }
 
 .search-header {
@@ -41,6 +47,7 @@
 .search-header__input-wrap {
   position: relative;
   flex: 1;
+  min-width: 0;
 }
 
 .search-header__icon {
@@ -59,7 +66,7 @@
   border-radius: 9999px;
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  font-size: 14.5px;
+  font-size: 16px;
   color: var(--color-white);
   outline: none;
   transition: border-color 0.2s ease;
