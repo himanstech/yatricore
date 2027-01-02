@@ -301,6 +301,10 @@ export function HomeView() {
   );
   const groupTrips = events.filter((e) => e.category === 'Group Trips');
 
+  const groupExpFeatured = groupExp.filter((e) => Boolean(e.featured));
+  const thingsToDoFeatured = thingsToDo.filter((e) => Boolean(e.featured));
+  const groupTripsFeatured = groupTrips.filter((e) => Boolean(e.featured));
+
   const allLocEvents = events.filter(
     (e) =>
       !location ||
@@ -513,21 +517,21 @@ export function HomeView() {
           'Weekend Getaways',
           'Trips & Getaways',
           'Planned weekend escapes and expeditions with verified trip captains.',
-          groupTrips,
+          groupTripsFeatured,
           'Group Trips'
         )}
         {renderRow(
           'Social & Mixers',
           `Experiences in ${displayLocation}`,
           'Social mixers, workshops, and icebreakers made for solo guests & squads.',
-          groupExp,
+          groupExpFeatured,
           'Group Experiences'
         )}
         {renderRow(
           'City Activities',
           `Activities in ${displayLocation}`,
           'Handpicked activities, food walks, and adventures around the city.',
-          thingsToDo,
+          thingsToDoFeatured,
           'Things to Do'
         )}
 
