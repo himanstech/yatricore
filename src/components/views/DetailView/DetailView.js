@@ -11,11 +11,9 @@ import { ShareButton } from '@/components/ShareButton/ShareButton';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
-  fmtTimeAMPM,
   getCategoryLabel,
   getEventDepartureCity,
   getEventDurationLabel,
-  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -502,7 +500,6 @@ export function DetailView({ headerMode = 'top' }) {
             <p className="detail-hero__sub">
               {getEventDepartureCity(ev)} · {fmtDate(ev.startDate)}
               {getEventDurationLabel(ev) ? ` · ${getEventDurationLabel(ev)}` : ''}
-              {getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''}
             </p>
           </div>
           <div className="detail-hero__actions">
@@ -577,7 +574,6 @@ export function DetailView({ headerMode = 'top' }) {
               const isTrip = ev.category === 'Group Trips';
               const depCity = getEventDepartureCity(ev);
               const durationLabel = getEventDurationLabel(ev);
-              const timeStr = getEventTime(ev);
               const dateRange = ev.startDate
                 ? ev.endDate && ev.endDate !== ev.startDate
                   ? `${fmtDate(ev.startDate)} – ${fmtDate(ev.endDate)}`
@@ -585,7 +581,6 @@ export function DetailView({ headerMode = 'top' }) {
                 : '';
               const departureValue = [
                 isTrip && ev.startDate ? fmtDate(ev.startDate) : '',
-                timeStr ? fmtTimeAMPM(timeStr) : '',
                 isTrip && depCity ? `from ${depCity}` : '',
               ]
                 .filter(Boolean)

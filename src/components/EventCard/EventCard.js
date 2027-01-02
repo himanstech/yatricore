@@ -5,10 +5,8 @@ import { HostBadge } from '@/components/HostBadge/HostBadge';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
-  fmtTimeAMPM,
   getEventDepartureCity,
   getEventDurationLabel,
-  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -97,11 +95,6 @@ export function EventCard({ ev }) {
         </div>
         <div className="event-card__when">
           <span className="event-card__date">{fmtDate(ev.startDate)}</span>
-          {getEventTime(ev) && (
-            <span className="event-card__time">
-              {fmtTimeAMPM(getEventTime(ev))}
-            </span>
-          )}
         </div>
       </div>
     </article>

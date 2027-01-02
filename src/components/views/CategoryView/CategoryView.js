@@ -9,11 +9,9 @@ import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
-  fmtTimeAMPM,
   getCategoryLabel,
   getEventDepartureCity,
   getEventDurationLabel,
-  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -162,7 +160,6 @@ export function CategoryView() {
                   <p className="cat-banner__meta">
                     {fmtDate(s.startDate)}
                     {getEventDurationLabel(s) ? ` · ${getEventDurationLabel(s)}` : ''}
-                    {getEventTime(s) ? ` · ${fmtTimeAMPM(getEventTime(s))}` : ''}
                     {' · '}
                     <span className="cat-banner__meta-price">{inr(fromPrice)}</span>
                     <span className="cat-banner__meta-tax"> + taxes</span>
@@ -264,7 +261,6 @@ export function CategoryView() {
                       <p className="cat-card__date">
                         {fmtDate(ev.startDate)}
                         {getEventDurationLabel(ev) ? ` · ${getEventDurationLabel(ev)}` : ''}
-                        {getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''}
                       </p>
                     </div>
                     <div className="cat-card__footer">

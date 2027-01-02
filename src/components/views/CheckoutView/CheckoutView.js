@@ -7,9 +7,7 @@ import { SubPageHeader } from '@/components/SubPageHeader/SubPageHeader';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
-  fmtTimeAMPM,
   getEventDepartureCity,
-  getEventTime,
   getPlaceholderImg,
   inr,
   inrExact,
@@ -121,11 +119,11 @@ export function CheckoutView() {
   const dateLabel = isTrip
     ? 'Start Date & Departure City'
     : isThingToDo
-      ? 'Activity Date & Slot'
-      : 'Event Date & Time';
+      ? 'Activity Date'
+      : 'Event Date';
   const dateTimeText = isTrip
-    ? `${fmtDate(ev.startDate)}${getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''} · Departure: ${getEventDepartureCity(ev)}`
-    : `${fmtDate(ev.startDate)}${getEventTime(ev) ? ` · ${fmtTimeAMPM(getEventTime(ev))}` : ''}`;
+    ? `${fmtDate(ev.startDate)} · Departure: ${getEventDepartureCity(ev)}`
+    : fmtDate(ev.startDate);
   const locLabel = isTrip
     ? 'Destination / Route'
     : isThingToDo

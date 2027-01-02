@@ -17,10 +17,8 @@ import { SectionHeading } from '@/components/SectionHeading/SectionHeading';
 import { useApp } from '@/context/AppContext';
 import {
   fmtDate,
-  fmtTimeAMPM,
   getEventDepartureCity,
   getEventDurationLabel,
-  getEventTime,
   getFromPrice,
   getPlaceholderImg,
   inr,
@@ -423,7 +421,6 @@ export function HomeView() {
               <p className="home-hero__meta">
                 {fmtDate(s.startDate)}
                 {getEventDurationLabel(s) ? ` · ${getEventDurationLabel(s)}` : ''}
-                {getEventTime(s) ? ` · ${fmtTimeAMPM(getEventTime(s))}` : ''}
                 {getEventDepartureCity(s) ? ` · ${getEventDepartureCity(s)}` : ''}
               </p>
               <div className="home-hero__actions">
