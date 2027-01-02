@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { BadgeCheck, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, MessageSquare, Navigation, Tag, User, X } from 'lucide-react';
+import { BadgeCheck, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, MessageSquare, Navigation, User, X } from 'lucide-react';
 import { ScrollCarousel } from '@/components/CarouselNav/CarouselNav';
 import { EventCard } from '@/components/EventCard/EventCard';
 import { DetailSkeleton } from '@/components/Loaders/Loaders';
@@ -19,7 +19,6 @@ import {
   getFromPrice,
   getPlaceholderImg,
   inr,
-  isGenderPricing,
 } from '@/lib/helpers';
 import { findEventByKey } from '@/lib/routes';
 import './DetailView.css';
@@ -154,8 +153,6 @@ export function DetailView({ headerMode = 'top' }) {
     toggleItineraryDay,
     openFaqIdx,
     toggleFaq,
-    maleCount,
-    femaleCount,
     paxCount,
     siteInfo,
     proceedToCheckout,
@@ -365,11 +362,8 @@ export function DetailView({ headerMode = 'top' }) {
     );
   }
 
-  const gender = isGenderPricing(ev.category);
   const fromPrice = getFromPrice(ev);
-  const baseAmt = gender
-    ? maleCount * ev.malePrice + femaleCount * ev.femalePrice
-    : paxCount * ev.price;
+  const baseAmt = paxCount * Number(ev.price || 0);
 
   const isSoldOut = Number(ev.seatsLeft) <= 0;
   const ctaLabel = isSoldOut
@@ -628,14 +622,6 @@ export function DetailView({ headerMode = 'top' }) {
                   Icon: MapPin,
                   label: isTrip ? 'Destination' : 'City',
                   value: ev.city,
-                });
-              }
-              if (gender) {
-                rows.push({
-                  key: 'pricing',
-                  Icon: Tag,
-                  label: 'Pricing',
-                  value: `Female: ${inr(ev.femalePrice)} · Male: ${inr(ev.malePrice)} (+ taxes)`,
                 });
               }
               if (rows.length === 0) return null;
@@ -995,7 +981,7 @@ export function DetailView({ headerMode = 'top' }) {
               <div className="detail-book-card__top">
                 <div>
                   <div className="detail-book-card__label">
-                    {gender ? 'Starts from' : 'Price per person'}
+                    Price per person
                   </div>
                   <div className="detail-book-card__price-row">
                     <span className="detail-book-card__price">
@@ -1053,7 +1039,7 @@ export function DetailView({ headerMode = 'top' }) {
         <div className="detail-bottom-bar__inner">
           <div>
             <div className="detail-bottom-bar__label">
-              {gender ? 'Starts from' : `Total for ${paxCount} pax`}
+              {`Total for ${paxCount} pax`}
             </div>
             <div className="detail-bottom-bar__price">
               {inr(baseAmt > 0 ? baseAmt : fromPrice)}{' '}

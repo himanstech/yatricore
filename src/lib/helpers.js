@@ -16,14 +16,12 @@ export function calcGst(base) {
   return Math.round(Number(base || 0) * 0.05);
 }
 
-export function isGenderPricing(cat) {
-  return cat === 'Group Experiences' || cat === 'Things to Do';
+export function isGenderPricing() {
+  return false;
 }
 
 export function getFromPrice(ev) {
-  return isGenderPricing(ev.category)
-    ? Math.min(ev.malePrice, ev.femalePrice)
-    : ev.price;
+  return Number(ev?.price || 0);
 }
 
 export function calcPaymentBreakdown(unitTicketPrice, qty) {

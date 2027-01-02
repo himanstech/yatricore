@@ -15,7 +15,6 @@ import {
   getFromPrice,
   getPlaceholderImg,
   inr,
-  isGenderPricing,
 } from '@/lib/helpers';
 import './CategoryView.css';
 
@@ -225,7 +224,6 @@ export function CategoryView() {
         <div className="cat-grid">
           {visibleItems.length > 0 ? (
             visibleItems.map((ev) => {
-              const gender = isGenderPricing(ev.category);
               const fromPrice = getFromPrice(ev);
               return (
                 <article
@@ -266,7 +264,7 @@ export function CategoryView() {
                     <div className="cat-card__footer">
                       <div>
                         <div className="cat-card__price-label">
-                          {gender ? 'Starts from' : 'Per person'}
+                          Per person
                         </div>
                         <div className="cat-card__price">
                           {inr(fromPrice)}{' '}
